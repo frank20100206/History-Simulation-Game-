@@ -1,0 +1,903 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>風暴前夕 ｜ 1936 戰略推演</title><link rel="icon" href="data:,"><style>*{box-sizing:border-box}
+:root{--gold:#e6bf75;--paper:#e6dabb;--ink:#282d24;--line:#636553;--serif:"PMingLiU","Noto Serif TC",serif}
+body{margin:0;color:#f1e8d0;background:repeating-linear-gradient(120deg,#fff1 0,transparent 1px,transparent 5px),radial-gradient(ellipse at 55% 20%,#454b3e,#1c241f 85%);font:15px/1.5 "Microsoft JhengHei",sans-serif;min-height:100vh}
+main{max-width:1680px;margin:auto;padding:16px 2.2vw 20px}
+button,select{font:inherit;cursor:pointer;border:1px solid #898b70;background:linear-gradient(#4c5444,#363f34);color:#faf0d5;padding:8px 15px;border-radius:2px;box-shadow:inset 0 0 0 2px #171d1726}
+button:hover:not(:disabled),button:focus-visible{color:#ffdf88;border-color:#f5d58e;filter:brightness(1.13)}
+button:disabled{opacity:.53;cursor:default}
+h1,h2,h3,p{margin:0}h1,h2,h3,.year,.sheet b,.folder{font-family:var(--serif);font-weight:900}
+h1{font-size:35px;letter-spacing:7px;line-height:1.2}h2{font-size:27px;letter-spacing:2px}small{display:block;font-size:13px}
+.mast,.hud,nav,.clock,.mapbar,.routes,.legend,.home,.identity,.stat,.row,.cards button,.sheet header{display:flex;align-items:center;gap:12px}
+em{flex:1}.mast,.hud{padding:0 0 13px;border-bottom:3px double #989074;margin-bottom:14px}.mast small,.stat small,.fine,footer small{color:#c9c6ae}
+.year{color:var(--gold);font-size:47px;letter-spacing:3px;border-left:1px solid #a59874;padding-left:20px;margin-left:10px}
+.seal{height:56px;width:56px;border:4px double var(--gold);border-radius:50%;color:var(--gold);font-size:42px;text-align:center;line-height:48px;transform:rotate(-15deg)}
+.layout{display:grid;grid-template-columns:clamp(254px,21vw,318px) minmax(0,1fr);gap:15px}
+aside,.modal{color:var(--ink);background:repeating-linear-gradient(0deg,#6e5c3509 0 1px,transparent 1px 4px),linear-gradient(112deg,#e9dbb9,#f4e8cb 55%,#d4c29b);box-shadow:inset 0 0 26px #6a503329,0 5px 15px #12170e55;border:1px solid #bfaf8a;position:relative;padding:16px 19px}
+.folder{font-size:14px;letter-spacing:2px;border-bottom:3px double #8b8166;padding-bottom:8px;color:#5c5945}
+.identity{margin:13px 0;border-bottom:1px solid #a79978;padding-bottom:11px;line-height:1.35}.identity .flag{width:64px;height:42px;font-size:23px}
+.row{justify-content:space-between;font-size:14px;min-height:27px}.row span{color:#605940;white-space:nowrap}.row strong{text-align:right}
+.bar{background:#9f977a77;height:5px;margin:3px 0 7px}.bar i{display:block;background:#697249;height:100%}
+.focusline{margin:9px 0 5px;color:#625537;padding:7px 0;border-block:1px solid #ab9e7d;font-size:14px}
+.solid,.choice{display:block;width:100%;margin-top:12px;font-weight:bold}.solid{background:linear-gradient(#9b5238,#763a2d);border:1px solid #65382a;padding:11px;font-size:17px;letter-spacing:3px}.plain{border:0;background:none;color:#514932;box-shadow:none;width:100%;padding:4px}.plain:disabled{display:none}.plain:hover:not(:disabled){color:#6c3521}
+.chart{border:1px solid #8e8b72;display:flex;flex-direction:column;min-width:0;background:#252e27;padding:0 10px 0;box-shadow:0 6px 15px #151a1566}
+.mapbar,.routes{flex-wrap:wrap;padding:10px 3px}.mapbar b{letter-spacing:3px;color:var(--gold)}.legend{margin-left:auto;font-size:13px}.legend i{display:inline-block;width:13px;height:13px;border:1px solid #ebe3ce66;vertical-align:-2px;margin-right:6px}
+.mapbar button,.sheet button,.routes button,footer button{padding:4px 9px;font-size:13px}
+.sheets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;flex:1}
+.sheet{border:1px solid #8189767a;min-width:0;background:radial-gradient(ellipse at 30% 33%,#465f59,#263d3e 75%);position:relative;display:flex;flex-direction:column;overflow:hidden}
+.sheet header{position:relative;justify-content:space-between;background:#384337;border-bottom:1px solid #8a8f76;padding:7px 10px;color:#ded8b9;font-size:15px;letter-spacing:2px}
+.sheet button{background:transparent;border:0;box-shadow:none;color:#d5caa9;padding:2px}
+.atlas{width:100%;margin:auto;display:block;overflow:hidden;max-height:62vh}
+.zoom{display:block}.zoom .atlas{height:clamp(510px,73vh,850px);max-height:none}
+.area{stroke:#2d372f;stroke-width:1.6;stroke-linejoin:round;cursor:pointer}
+.selected{stroke:#ffdb86;stroke-width:2.6;filter:brightness(1.17)}.area:hover,.area:focus,.chosen{stroke:#fff2b5;stroke-width:3;filter:brightness(1.35)}
+.pin{cursor:pointer}.pin text,.pin circle{font-weight:bold;text-anchor:middle;fill:#fff4d4;stroke:#202c28;stroke-width:3px;paint-order:stroke;stroke-linejoin:round}.pin:hover text{fill:#ffcf54}.sea{fill:none;stroke:#dfcf9f;stroke-dasharray:5 5;opacity:.6;pointer-events:none}
+.routes{color:#bebfa9;font-size:12px;gap:4px}.routes span{color:var(--gold)}.routes button{margin-left:auto}
+.cards{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:15px}.cards button{padding:15px 10px;text-align:left;gap:10px;font-weight:bold;justify-content:center}.cards small{font-size:12px;color:#d7d2b9;font-weight:400}.cards .picked,.on{background:linear-gradient(#edce8f,#c8a460);color:#24251c;border-color:#ffe1a3}.picked small{color:#554226}
+.fine{text-align:center;font-size:13px;margin-top:12px}
+.flag{width:44px;height:29px;flex-shrink:0;display:grid;place-items:center;position:relative;overflow:hidden;box-shadow:0 1px 4px #16181466,inset 0 0 4px #2224;font-style:normal;line-height:1}
+.de{background:radial-gradient(circle,#efe4c5 36%,#aa362d 37%);color:#262720}.fr{background:linear-gradient(90deg,#284671 33%,#efe8d4 33% 67%,#a9362c 67%)}
+.uk{background:linear-gradient(90deg,transparent 43%,#a2302c 43% 57%,transparent 57%),linear-gradient(transparent 40%,#a2302c 40% 60%,transparent 60%),linear-gradient(90deg,transparent 38%,white 38% 62%,transparent 62%),linear-gradient(transparent 33%,white 33% 67%,transparent 67%),linear-gradient(33deg,transparent 44%,white 44% 56%,transparent 56%),linear-gradient(-33deg,transparent 44%,white 44% 56%,transparent 56%),#243d62}
+.jp{background:radial-gradient(circle,#a6242c 32%,#eee9db 33%)}
+.su,.cn{background:#b32e29;color:#efd06a}.cn:before,.us:before{position:absolute;inset:0 50% 46% 0;background:#243b74;color:white;content:"✹";font-size:12px;text-align:center;line-height:1.3}.cn,.us{font-size:0!important}.us{background:repeating-linear-gradient(#ad3935 0 7.7%,#f2e8cf 7.7% 15.4%)}.us:before{content:"✦✦";font-size:9px}
+.hud{justify-content:space-between;gap:10px;margin-bottom:7px;flex-wrap:wrap}.hud b{font:700 19px Georgia,serif;color:#ffe1a2}.ico{width:23px;height:23px;fill:#d5b875}.stat{gap:7px}.clock{gap:4px}.clock b{margin-right:8px}.clock button,nav button{padding:6px 12px}
+nav{gap:6px;margin-bottom:10px;flex-wrap:wrap}
+footer{display:grid;grid-template-columns:1fr 1fr 1.5fr;gap:10px;margin-top:12px}footer section{border:1px solid var(--line);background:#273028;padding:12px 16px;min-width:0}footer b{color:var(--gold);letter-spacing:2px;margin-right:10px}footer small{margin-top:5px}footer .bar i{background:#d4ad64}
+.veil{position:fixed;inset:0;z-index:5;background:#0d150ec7;display:grid;place-items:center;padding:15px}.modal{width:min(490px,94vw);max-height:92vh;overflow:auto;padding:25px 30px}.modal h2{border-bottom:3px double #898164;margin:8px 0 14px;padding-bottom:9px}.modal p,.modal h3{margin:12px 0}.modal select{background:#464f40;width:100%}.close{float:right;padding:5px 10px}.choice{padding:10px 14px;text-align:left;margin:9px 0}.choice small{font-weight:400;color:#e2d8ba;margin-top:3px}.wide{width:min(960px,96vw)}.treewrap{overflow:auto}.tree{position:relative;width:880px;margin:auto}.tree>svg{position:absolute;width:100%;height:100%}.node{position:absolute;width:200px;height:108px;font-weight:bold;padding:5px}.node small{font-size:12px;color:#e3cf9e;margin:5px 0}.node.done,.node.working{opacity:1;background:#52673f}.node.working{background:#89472f}.working .bar i{background:#ffe693}
+#tip,#toast{position:fixed;z-index:10;background:#1e271f;color:#ffeac1;padding:9px 14px;border:1px solid #c2a875;pointer-events:none;font-size:14px}#toast{left:50%;bottom:26px;transform:translateX(-50%)}#toast:empty{display:none}
+@media(max-width:1150px){main{padding:10px}.cards button{flex-direction:column;padding:9px 3px;gap:4px;text-align:center}.layout{gap:8px}.sheet header{font-size:13px;letter-spacing:0}.legend{gap:6px}.hud{justify-content:flex-start;gap:15px}.stat small{font-size:11px}.ico{display:none}.chart{padding:0 5px}}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.chart{grid-row:1}.cards{grid-template-columns:repeat(4,1fr)}.mast{flex-wrap:wrap}.year{font-size:30px}.seal{display:none}footer{grid-template-columns:1fr}.sheets:not(.zoom){display:flex;overflow-x:auto;scroll-snap-type:x mandatory}.sheet{min-width:280px;flex:1;scroll-snap-align:start}.legend{margin:0;flex-wrap:wrap}.routes{font-size:11px}.mast button{padding:6px}.clock{flex-wrap:wrap}.modal{padding:17px}.hud{gap:9px}.stat b{font-size:16px}.zoom .atlas{height:auto}.mast h1{font-size:29px}}
+.sheets{position:relative}.bridge{position:absolute;inset:0;opacity:.58;stroke-width:1.3}.node:disabled:not(.done,.working){opacity:1;background:#747462;color:#fffbe8}.node:disabled small{color:#fff2cc}
+@media(min-width:901px){.sheets:not(.zoom) .local{display:none}}
+@media(max-width:900px){.chart{min-width:0}.sheets{min-width:0}.mapbar{gap:6px}.sheet{flex:1 0 280px}.cards{position:relative}.cards button{font-size:14px}}
+
+/* 戰時圖志 */
+body{background-color:#192520;background-image:radial-gradient(ellipse at 52% 32%,#51594360,transparent 78%),repeating-linear-gradient(0deg,#c3a87905 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,#c3a87905 0 1px,transparent 1px 3px);color:#e5ddbf}
+main{padding:10px 2vw 16px}.mast{position:relative;padding:0 4px;height:90px;border-block:1px solid #a08758;border-bottom:4px double #9f8b5e;gap:17px;isolation:isolate}
+.mast:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#212e24,transparent 55%,#212e24);z-index:-2}
+.sky{position:absolute;left:28%;width:54%;height:100%;top:0;mask-image:linear-gradient(to right,transparent,#000 32%,#000 75%,transparent 100%);z-index:-1}
+.mast h1{font:900 39px/1.2 var(--serif);color:#f1e3b9;letter-spacing:8px;text-shadow:0 2px 3px #161c14}.mast small{color:#cebb8c;font-size:12px;letter-spacing:2px}.year{font:italic 48px Georgia;color:#d8b879}.seal{border:none;transform:none;width:65px;height:70px}.seal svg{width:100%}.rose{color:#f8d58e;pointer-events:none}.mast button,nav button,.clock button{border-color:#8d835e;background:#344037;box-shadow:inset 0 0 0 2px #202a2455;letter-spacing:1px}
+.clock .on{background:#d7b776}.layout{gap:13px}.chart{background:#1b2824;border:1px solid #b69a61;outline:1px solid #81734b;outline-offset:-5px;padding:1px 13px 0;box-shadow:0 6px 22px #080e0a55}
+.mapbar{padding:11px 0}.mapbar b{font:900 17px var(--serif);color:#e2cc93}.legend span{display:flex;align-items:center}.legend i{border:1px solid #e1d4a4a1;width:14px;height:14px;transform:rotate(45deg) scale(.8)}
+.sheet{background-color:#264850;background-image:repeating-linear-gradient(-51deg,#ffecba06 0 1px,transparent 1px 3px),radial-gradient(ellipse at 38% 25%,#476866,#1f3e43 85%);border-color:#938861}
+.sheet header{background:linear-gradient(90deg,#3c4a3d,#293831);border-bottom:3px double #9f976b}.sheet header b{color:#ecdfb8;letter-spacing:3px}
+.sheet button{color:#eed6a0}.atlas{max-height:72vh}.area{stroke-width:1.05;stroke:#3a352a;filter:none}.selected{stroke:#ffe29a;stroke-width:2.25;filter:brightness(1.24)}.area:hover,.area.chosen{stroke:#ffeca7;stroke-width:2.25;filter:brightness(1.32)}
+.pin text{font-family:"Microsoft JhengHei",sans-serif;font-weight:700;stroke:#141e1bed;stroke-width:3.1px;fill:#fff6d9}.pin circle{stroke:#2d281d;stroke-width:2;fill:#fad086}.bridge{opacity:.62;stroke:#efd797;stroke-width:1.3;stroke-dasharray:4 5}.routes{color:#cfcaad}.zoom .atlas{height:clamp(565px,78vh,980px);max-height:none}.zoom .pin text{font-size:9px!important;stroke-width:2px}.zoom .pin circle{r:2.5}
+aside,.modal{background-color:#e7d6ad;background-image:repeating-linear-gradient(24deg,#795b3609 0 1px,transparent 1px 4px),repeating-linear-gradient(105deg,#673c0e08 0 1px,transparent 1px 3px),radial-gradient(ellipse at 40% 20%,#f7ebcd,#daca9f);outline:1px solid #89744488;outline-offset:-6px}
+aside{padding:15px 21px;display:flex;flex-direction:column}.stamp{font:900 16px var(--serif);border:3px double #853a2b;letter-spacing:1px;color:#853a2b;transform:rotate(-10deg);position:absolute;top:12px;right:18px;padding:2px 6px;opacity:.8}
+.folder{font-size:14px;letter-spacing:1.6px}.identity{gap:17px;margin:13px 0 8px}.identity h2{letter-spacing:3px}.identity .flag{width:68px;height:45px;outline:1px solid #8d7a50;outline-offset:3px}.flag:after{position:absolute;inset:0;content:'';background:linear-gradient(108deg,#0002,#fff1,#0002,transparent,#fff1),repeating-linear-gradient(0deg,#1111 0 1px,transparent 1px 3px)}
+.row{border-bottom:1px dotted #796c4738;flex:1;min-height:27px;font-size:14px}.row strong{color:#242d25}.focusline{background:#74663c13;text-align:center;font-size:14px;padding:6px}.bar{height:6px;background:#80704542}.bar i{background:repeating-linear-gradient(100deg,#596441 0 7px,#7c8157 7px 9px)}
+.solid{background:linear-gradient(#a45033,#793325);box-shadow:inset 0 0 0 3px #8b3925,inset 0 0 0 4px #bd8057,0 2px 3px #301d1244;color:#fff1cd}
+.sectionlabel{display:flex;align-items:center;gap:13px;color:#cdb885;font:700 14px var(--serif);margin:16px 0 9px}.sectionlabel:after{content:"";flex:1;border-top:1px solid #90805e88}.cards{margin-top:0;gap:10px}.cards button{border:1px solid #837855;position:relative;font-size:16px;background:linear-gradient(120deg,#414d40,#2b372d);box-shadow:inset 0 0 0 3px #202a2429,0 2px 4px #14191444;gap:13px}.cards button:before{content:"";position:absolute;top:4px;left:4px;bottom:4px;width:2px;background:#b29b61;opacity:.43}.cards button.picked{background:linear-gradient(120deg,#f4d79d,#bf9d60);color:#242a20;outline:1px solid #775d31;outline-offset:-5px}.picked .flag{outline:1px solid #745936;outline-offset:2px}.cards .flag{width:48px;height:32px}.fine{font-size:12px;color:#c3bb9f}
+.hud{padding:5px 0 12px;border-color:#897847}.hud .ico{color:#e2bd73}.clock .on{color:#20291d}.stat b{font:700 21px Georgia}.home{background:#1c2b21}.log b,footer b{font-family:var(--serif);font-size:17px;color:#e9ce93}footer section{border-color:#877953;background:linear-gradient(130deg,#354236,#222e27)}
+.modal{border:3px double #695933;box-shadow:0 15px 65px #0008;padding:26px 31px}.modal h2{color:#3b3425}.choice{border:1px solid #4e5238;box-shadow:inset 0 0 0 3px #30392d,inset 0 0 0 4px #a39a72;padding:13px 18px}.node{padding:4px 5px;line-height:1.2;box-shadow:inset 0 0 0 3px #344132,inset 0 0 0 4px #a7a074}.node small{margin:3px 0}.medal{width:21px;height:21px;color:#ebc77b;display:block;margin:auto}.node:disabled:not(.done,.working){background:#e0ceaa;color:#64543a;box-shadow:inset 0 0 0 3px #ded1b0,inset 0 0 0 4px #978560}.node:disabled:not(.done,.working) small,.node:disabled:not(.done,.working) .medal{color:#6a5d41}.node.working{background:#89422b}
+@media(max-width:1150px){.mast{height:76px}.mast h1{font-size:32px}.mast .year{font-size:34px}.sky{left:32%;width:49%}.cards button{gap:5px}.sheet header b{letter-spacing:0}.chart{padding-inline:10px}.cards button{font-size:14px}.cards .flag{width:40px;height:26px}}
+@media(max-width:900px){.mast{height:auto;padding:11px 0;gap:9px}.sky{left:40%;width:60%;max-height:69px}.mast em{display:none}.year{border:0;padding:0}.mast small{letter-spacing:0}.cards{gap:5px}.sheet header{font-size:15px}.zoom .atlas{height:auto}.stamp{top:14px}.layout{gap:10px}.legend{font-size:12px}.modal{padding:20px}.clock button{padding:5px 9px}.chart{padding:0 10px}.stat b{font-size:16px}.routes button{margin:0}.zoom .pin text{font-size:12px!important}}
+#board,#info{display:contents}.sheet .atlas{will-change:transform}.layout .sheet{contain:paint}.area.selected{filter:none;stroke:#ffe498}.area:hover{filter:brightness(1.18)}.row{min-height:26px}.sheet .pin text{font-family:"Microsoft JhengHei",sans-serif}.chart{contain:layout}.sheets{min-height:0}
+
+#locate{display:flex;gap:0;flex:1;max-width:300px}#query{width:100%;min-width:108px;font:inherit;font-size:14px;color:#f0e2bf;background:#13221e;border:1px solid #978a63;padding:5px 8px}#query::placeholder{color:#c3b794}#locate button{white-space:nowrap}
+.mapbar{gap:7px}.chart .legend{margin:0 0 12px;justify-content:center;color:#cbc3a8;flex-wrap:wrap}.mapbar .on{background:#ba9f68;color:#1f2b23}
+.pane{position:relative;flex:1;min-height:clamp(350px,30vw,495px);overflow:hidden}.zoom .pane{height:clamp(475px,66vh,820px);min-height:0;flex:none}.geo{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none;outline:none;-webkit-user-select:none}.geo:active,.geo:active *{cursor:grabbing!important}
+.geo .area{stroke-width:1.1;stroke-linejoin:round;cursor:pointer;vector-effect:non-scaling-stroke}
+.geo .area.selected{stroke-width:2;stroke:#ffdf8c;filter:brightness(1.16)}
+.geo .area:hover,.geo .area.chosen{stroke:#fff1ae;stroke-width:2.6;filter:brightness(1.38)}
+.geo .internal,.geo .outer,.lanes path{stroke-width:1.6;vector-effect:non-scaling-stroke;fill:none;stroke:#232820;stroke-linecap:round;pointer-events:none}
+.geo .internal{stroke:#473a2cd9;stroke-dasharray:3 2;stroke-width:.9}.noBorders .internal,.noLanes .lanes{display:none}.lanes path{stroke:#f2db9c;stroke-dasharray:4 6;stroke-width:1.1;opacity:.72}
+.geo text{fill:#fbf0ce;font-family:"Microsoft JhengHei",sans-serif;font-weight:700;paint-order:stroke;stroke:#152621e6;stroke-width:3px;stroke-linejoin:round;cursor:pointer}.markers text{text-anchor:middle}.markers .state{font-family:var(--serif);font-weight:900;letter-spacing:1px}.markers .district{fill:#ede1bd}.markers .capital{fill:#ffda75}.markers .marked{fill:#fff29e}.markers g{cursor:pointer;stroke:#28251c;stroke-width:1.2;fill:#fdf5d9}.markers .ring{fill:none;stroke:#ffe884;stroke-width:2}.markers text:hover{fill:#ffea4f}.tools{position:absolute;bottom:9px;right:8px;display:flex;gap:1px}.sheet .tools button{background:#1e2c24eb;min-width:30px;font:700 15px/29px Georgia,sans-serif;padding:1px 6px;color:#f5e5bb;border:1px solid #ab9b70}.sheet .tools .ratio{font-size:13px;min-width:54px}.north{position:absolute;top:8px;right:7px;width:41px;pointer-events:none;opacity:.85}.localfile{font-size:14px;background:#6c603418;padding:6px}.localfile small{color:#614831}
+@media(max-width:900px){.pane{height:399px;min-height:0;flex:auto}.sheets:not(.zoom) .sheet{flex:0 0 94%;scroll-snap-align:center}.zoom .pane{height:60vh}.chart .legend{font-size:11px}.sheet header{touch-action:pan-x pan-y}.north{width:33px}.mapbar{gap:5px}.mapbar button{padding:4px 7px}}
+</style></head><body><main id="app"></main><div id="tip" hidden></div><div id="toast" role="status"></div><script type="module">const blocs=['中立國','同盟國','軸心國','共產國際']
+const hues=['#96876f','#426e8e','#78494a','#a23634']
+const majors=['de','uk','fr','su','jp','cn','us']
+// 國名、領袖、政體、陣營、民廠、軍廠、兵力、人力（萬）、穩定度、戰爭支持度
+const countries                                                                                       ={
+ de:['德國','希特勒','國家社會主義',2,24,19,80,95,76,63],
+ uk:['英國','鮑德溫','議會民主',1,29,13,55,52,78,32],
+ fr:['法國','薩羅','議會民主',1,23,12,60,66,51,38],
+ su:['蘇聯','史達林','共產主義',3,30,21,92,180,65,52],
+ jp:['日本','岡田啟介','軍國主義',2,19,15,70,82,69,64],
+ cn:['中華民國','蔣中正','國民政府',0,13,6,57,255,43,53],
+ us:['美國','羅斯福','民主共和',0,48,12,51,130,84,22],
+ it:['義大利','墨索里尼','法西斯主義',2,15,10,47,44,62,61],
+ pl:['波蘭','莫希齊茨基','威權共和',0,10,6,33,39,56,45],
+ es:['西班牙','薩莫拉','共和制',0,9,4,27,30,35,44],
+ low:['荷蘭','科萊恩','議會民主',0,8,3,19,21,73,26],
+ cz:['捷克斯洛伐克','貝奈斯','民主共和',0,8,6,29,24,64,43],
+ ba:['南斯拉夫','攝政政府','君主制',0,9,5,30,44,52,42],
+ ca:['加拿大','麥肯齊・金','議會民主',1,12,4,23,22,81,23],
+ at:['奧地利','政府代表','簡化政體',0,5,2,16,12,60,32],
+ ch:['瑞士','政府代表','簡化政體',0,5,2,16,12,60,32],
+ pt:['葡萄牙','政府代表','簡化政體',0,5,2,16,12,60,32],
+ lu:['盧森堡','政府代表','簡化政體',0,5,2,16,12,60,32],
+ be:['比利時','政府代表','簡化政體',0,5,2,16,12,60,32],
+ dk:['丹麥','政府代表','簡化政體',0,5,2,16,12,60,32],
+ da:['但澤自由市','自由市議會','簡化政體',0,5,2,16,12,60,32],
+ se:['瑞典','政府代表','簡化政體',0,5,2,16,12,60,32],
+ no:['挪威','政府代表','簡化政體',0,5,2,16,12,60,32],
+ fi:['芬蘭','政府代表','簡化政體',0,5,2,16,12,60,32],
+ ee:['愛沙尼亞','政府代表','簡化政體',0,5,2,16,12,60,32],
+ lt:['立陶宛','政府代表','簡化政體',0,5,2,16,12,60,32],
+ lv:['拉脫維亞','政府代表','簡化政體',0,5,2,16,12,60,32],
+ ie:['愛爾蘭','政府代表','簡化政體',0,5,2,16,12,60,32],
+ al:['阿爾巴尼亞','政府代表','簡化政體',0,5,2,16,12,60,32],
+ hu:['匈牙利','政府代表','簡化政體',0,5,2,16,12,60,32],
+ ro:['羅馬尼亞','政府代表','簡化政體',0,5,2,16,12,60,32],
+ bg:['保加利亞','政府代表','簡化政體',0,5,2,16,12,60,32],
+ gr:['希臘','政府代表','簡化政體',0,5,2,16,12,60,32],
+ th:['暹羅','政府代表','簡化政體',0,5,2,16,12,60,32],
+ mx:['墨西哥','卡德納斯','共和制',0,7,3,20,26,58,33]
+}
+const names=(id       )=>countries[id][0]
+
+;
+// 各行：代碼 所屬 國土名稱 工業 城市:經度,緯度（*為劇本首都） | 邊界，/ 分隔離島
+const boards=[`
+brit uk 英格蘭 6 *倫敦:-.13,51.5 曼徹斯特:-2.24,53.48 利物浦:-3,53.4| -3,55 -2,55.8 -.5,54.5 .3,53.5 1.8,52.8 1.3,52 .35,51.5 1.4,51.2 .4,50.8 -1.5,50.7 -3.8,50.2 -5.7,50 -4.8,51 -2.7,51.6 -3.1,52.6 -3,53.4 -3.3,54
+scot uk 蘇格蘭 2 愛丁堡:-3.2,55.95 格拉斯哥:-4.25,55.86| -3,55 -2,55.8 -2.8,56.1 -2,57.6 -4,57.7 -3.1,58.7 -5.1,58.5 -6.4,57.4 -5.6,56.6 -5.8,55.3 -4.8,55.8 -5,54.9
+wal uk 威爾斯 1 卡地夫:-3.18,51.48| -2.7,51.6 -3.1,52.6 -3,53.4 -4.6,53.4 -4.1,52.4 -5.3,51.8 -4,51.5
+ul uk 北愛爾蘭 1 貝爾法斯特:-5.93,54.6| -7.4,55.2 -6,55.2 -5.5,54.5 -6.3,54 -7.6,54.2 -8,54.5
+ie ie 愛爾蘭 2 *都柏林:-6.26,53.35| -7.4,55.2 -8,54.5 -7.6,54.2 -6.3,54 -6,53.4 -6.4,52.1 -9.8,51.5 -10.4,52.3 -9,53 -10,53.8 -9.8,54.4 -8.4,54.7 -8.3,55.2
+nf fr 法蘭西島 4 *巴黎:2.35,48.86 里爾:3.06,50.63| .1,49.5 1.6,50.1 2.55,51.1 4.1,49.95 5.8,49.5 4,47.4 1.3,47 -.7,48
+norm fr 諾曼第與布列塔尼 2 瑟堡:-1.6,49.6 南特:-1.55,47.22| .1,49.5 -.7,48 1.3,47 -.8,46.3 -3.3,47.4 -4.8,48.5 -3,48.8 -1.4,48.6 -1.9,49.7
+als fr 亞爾薩斯與洛林 3 史特拉斯堡:7.75,48.58| 5.8,49.5 6.4,49.45 7.55,49.05 8.15,48.95 7.55,47.55 6.9,47.4 4,47.4
+bord fr 阿基坦 2 波爾多:-.58,44.84 土魯斯:1.44,43.6| -.8,46.3 1.3,47 4,47.4 2,44 3.1,42.45 .7,42.8 -1.8,43.4 -1.1,45.6
+sf fr 羅訥與普羅旺斯 3 里昂:4.83,45.76 馬賽:5.37,43.3| 4,47.4 6.9,47.4 6,46.2 7,45.9 6.7,44.7 7.5,43.8 5.4,43.1 3.5,43.4 3.1,42.45 2,44 / 8.6,42.6 9.5,42.9 9.4,41.4 8.7,41.8
+low low 荷蘭 3 *阿姆斯特丹:4.9,52.37 鹿特丹:4.48,51.92| 3.4,51.4 4.7,53 6.8,53.5 7.1,52.4 6,51 4.9,51.5
+be be 比利時 3 *布魯塞爾:4.35,50.85| 2.55,51.1 3.4,51.4 4.9,51.5 6,51 6.4,50.1 5.8,49.5 4.1,49.95
+lu lu 盧森堡 1 *盧森堡:6.13,49.61| 5.8,49.5 6.4,50.1 6.4,49.45
+rh de 萊茵蘭 5 科隆:6.96,50.94 杜塞道夫:6.77,51.23| 6,51 7.1,52.4 9,51.5 8.5,50.1 7.55,49.05 6.4,49.45 6.4,50.1
+han de 漢諾威 3 漢堡:10,53.55 漢諾威:9.73,52.37| 6.8,53.5 8.5,53.9 8.65,54.9 9.9,54.8 11.2,54 11.6,52.1 9,51.5 7.1,52.4
+core de 布蘭登堡 5 *柏林:13.4,52.52 斯德丁:14.55,53.43| 11.2,54 13.5,54.6 14.3,53.9 16,54.25 17.8,54.65 17.1,53.4 15.9,52.65 16,51.8 13.6,51.6 11.6,52.1
+sax de 薩克森與黑森 3 德勒斯登:13.74,51.05 法蘭克福:8.68,50.11| 8.5,50.1 9,51.5 11.6,52.1 13.6,51.6 14.65,50.9 12.2,50.25 10,50.4
+bav de 巴伐利亞 3 慕尼黑:11.58,48.14 紐倫堡:11.08,49.45| 8.5,50.1 10,50.4 12.2,50.25 13.85,48.75 12.95,47.65 10.1,47.4 9.5,47.55 9.9,49.3
+bad de 巴登與符騰堡 2 斯圖加特:9.18,48.78| 7.55,49.05 8.5,50.1 9.9,49.3 9.5,47.55 7.55,47.55 8.15,48.95
+sil de 西里西亞 3 布雷斯勞:17.04,51.11| 13.6,51.6 16,51.8 17.7,51.1 18.6,50.1 17.2,50.25 16,50.65 14.65,50.9
+ep de 東普魯士 2 柯尼斯堡:20.51,54.71| 19.3,54.35 20,54.9 21.4,55.2 22.8,54.9 22.9,53.5 20.5,53.2 19,53.55
+dan da 但澤自由市 1 *但澤:18.65,54.35| 18.45,54.55 19.3,54.35 19,53.55 18.35,54
+poz pl 波茲南與波美拉尼亞 2 波茲南:16.93,52.41 格丁尼亞:18.53,54.52| 17.8,54.65 18.45,54.55 18.35,54 19,53.55 19,51.45 17.7,51.1 16,51.8 15.9,52.65 17.1,53.4
+pl pl 華沙 4 *華沙:21.01,52.23 羅茲:19.45,51.76| 19,53.55 20.5,53.2 22.9,53.5 23.65,53.95 23.5,52.2 23.95,50.7 21,50.5 19,51.45
+kra pl 克拉科夫 2 克拉科夫:19.94,50.06| 17.7,51.1 19,51.45 21,50.5 22.55,49.1 20,49.2 18.6,50.1
+lw pl 東加利西亞 2 利沃夫:24.03,49.84| 21,50.5 23.95,50.7 26.6,51.5 26.2,48.55 24.8,47.8 22.55,49.1
+vil pl 東部邊區 2 維爾紐斯:25.28,54.69 布列斯特:23.7,52.1| 23.65,53.95 25,55.6 27.7,55.8 28,54 27.1,52 26.6,51.5 23.95,50.7 23.5,52.2
+cz cz 波希米亞 4 *布拉格:14.42,50.08| 12.2,50.25 14.65,50.9 16,50.65 15.6,49.85 15.35,48.9 13.85,48.75
+mor cz 摩拉維亞 2 布爾諾:16.6,49.2| 16,50.65 17.2,50.25 18.6,50.1 17,48.7 15.35,48.9 15.6,49.85
+slk cz 斯洛伐克 2 布拉提斯拉瓦:17.11,48.15| 17,48.7 18.6,50.1 20,49.2 22.55,49.1 24.8,47.8 21.9,48.2 18.9,48 16.95,48
+at at 奧地利 3 *維也納:16.37,48.21 薩爾斯堡:13.04,47.8| 10.1,47.4 12.95,47.65 13.85,48.75 15.35,48.9 17,48.7 16.95,48 16.2,46.8 13.7,46.5 12.2,46.7 10.5,46.55
+ch ch 瑞士 3 *伯恩:7.45,46.95 蘇黎世:8.54,47.38| 6.9,47.4 7.55,47.55 9.5,47.55 10.1,47.4 10.5,46.55 8.9,46 7,45.9 6,46.2
+nor it 北義大利 4 米蘭:9.19,45.46 威尼斯:12.33,45.44| 7,45.9 8.9,46 10.5,46.55 12.2,46.7 13.7,46.5 14.4,45.4 13.85,44.8 13.5,45.65 12.2,45.4 12.35,44.2 10.1,44 8.9,44.4 7.5,43.8 6.7,44.7
+it it 中義大利 3 *羅馬:12.5,41.9 佛羅倫斯:11.25,43.77| 10.1,44 12.35,44.2 13.7,43.6 14.3,42 13,41.3 11.7,42.1 10.4,43 / 8.2,40.9 9.5,41.2 9.7,39.2 8.6,38.9
+nap it 南義大利 2 拿坡里:14.27,40.85 巴勒摩:13.36,38.12| 13,41.3 14.3,42 16,41.9 15.9,41.4 18.5,40.2 18.4,39.8 16.8,40.48 16.5,39.7 17.2,39.05 16,37.95 15.6,38.15 15.8,39.85 14.5,40.6 / 12.4,38.05 15.6,38.2 15.1,36.7 13,37.5
+ib es 卡斯提亞 3 *馬德里:-3.7,40.42 塞維亞:-5.99,37.39| -9.3,43.1 -7.7,43.8 -1.8,43.4 .7,42.8 -.4,40 -1.7,37 -5.6,36 -7.4,37.2 -7,39.6 -6.3,41.8 -8.9,41.9
+cat es 西班牙東岸 3 巴塞隆納:2.17,41.39 瓦倫西亞:-.38,39.47| .7,42.8 3.1,42.45 2.9,41.8 .8,40.8 -.3,39.4 .2,38.7 -1.7,37 -.4,40 / 2.4,39.5 3.4,39.9 3,39.25
+pt pt 葡萄牙 2 *里斯本:-9.14,38.72| -8.9,41.9 -6.3,41.8 -7,39.6 -7.4,37.2 -9,37 -8.8,38.4 -9.5,38.7
+hu hu 匈牙利 2 *布達佩斯:19.04,47.5| 16.95,48 18.9,48 21.9,48.2 20.5,46.15 18.9,45.8 16.2,46.8
+ba ba 南斯拉夫 3 *貝爾格勒:20.46,44.81 薩格勒布:15.98,45.81| 13.7,46.5 16.2,46.8 18.9,45.8 20.5,46.15 22.7,44.5 22.9,42.3 22.6,41.1 20.7,40.9 19.4,42.6 17.1,43.3 15,44.6 14.4,45.4
+ro ro 羅馬尼亞 3 *布加勒斯特:26.1,44.43| 21.9,48.2 24.8,47.8 26.2,48.55 28.6,48.5 30.35,46 28.9,45.3 28.6,43.7 25,43.7 22.7,44.5 20.5,46.15
+bg bg 保加利亞 2 *索菲亞:23.32,42.7| 22.7,44.5 25,43.7 28.6,43.7 27.9,42.1 26,41.7 22.9,42.3
+gr gr 希臘 2 *雅典:23.73,37.98| 20.7,40.9 22.6,41.1 22.9,42.3 26,41.7 26.2,40.7 24.1,40.8 23.7,39.9 22.6,40.35 23.35,38.8 24.05,37.7 22.7,38 23.2,36.6 21.5,36.9 21.1,38 22.8,38.3 20.1,39 / 23.4,35.55 26.3,35.2 25.4,34.95 23.6,35.2
+al al 阿爾巴尼亞 1 *地拉那:19.82,41.33| 19.4,42.6 20.7,40.9 20.1,39 19.35,40.7
+dk dk 丹麥 2 *哥本哈根:12.57,55.68| 8.65,54.9 8,56.5 10.6,57.75 10.1,55.5 9.9,54.8 / 11,55.7 12.6,56.1 12.6,55 11.5,54.9
+lt lt 立陶宛 1 *考納斯:23.9,54.9| 21.4,55.2 21,56.15 24.5,56.32 25,55.6 23.65,53.95 22.9,53.5 22.8,54.9
+lv lv 拉脫維亞 1 *里加:24.1,56.95| 21,56.15 21.7,57.8 24,56.98 24.4,57.9 27.4,57.6 27.7,55.8 25,55.6 24.5,56.32
+ee ee 愛沙尼亞 1 *塔林:24.75,59.44| 24.4,57.9 23.5,59.1 25.8,59.65 28.1,59.5 27.4,57.6
+by su 白俄羅斯 3 明斯克:27.56,53.9| 27.7,55.8 27.4,57.6 31,55.1 32,52.1 27.1,52 28,54
+ua su 烏克蘭 6 基輔:30.52,50.45 敖德薩:30.7,46.48 哈爾科夫:36.23,49.99| 27.1,52 32,52.1 35,50.65 40.2,50 39,47 36,46.5 34.3,46 32.4,46.4 31,46.55 30.35,46 28.6,48.5 26.2,48.55 26.6,51.5
+crime su 克里米亞 2 塞瓦斯托波爾:33.52,44.6| 32.4,46.4 34.3,46 35.3,45.4 36.5,45.4 35,44.9 33.65,44.35 33.5,45.1 32.45,45.45
+mo su 俄羅斯西部 9 *莫斯科:37.62,55.75 史達林格勒:44.5,48.71| 31,55.1 35,57.5 46,59 46,46.8 39,47 40.2,50 35,50.65 32,52.1
+len su 列寧格勒州 5 列寧格勒:30.32,59.94| 28.1,59.5 29.8,59.95 30,60.2 32,61.5 37,63 46,63 46,59 35,57.5 31,55.1 27.4,57.6
+se se 瑞典南部 3 *斯德哥爾摩:18.07,59.33| 12,63 19.5,63 17.3,60.9 18.8,59.5 16.7,58.4 16.2,56.2 13,55.3 11.2,58.9 12.3,60
+no no 挪威南部 2 *奧斯陸:10.75,59.91| 12,63 12.3,60 11.2,58.9 10.7,59.85 8,58 6.5,58.2 5,59.6 5.5,61.6 8,63
+fi fi 芬蘭南部 2 *赫爾辛基:24.94,60.17| 21,63 21.4,60.5 23,59.8 27.3,60.55 30,60.2 32,61.5 31,63
+`,
+`
+nc cn 河北 4 北平:116.4,39.91 天津:117.2,39.13 石家莊:114.5,38| 113.6,40.5 115.5,41 117.4,40.5 119.8,40 118.9,39.1 117.7,39 117.8,38.3 116.4,37.5 115.4,36 114,36.1 114.4,38
+sx cn 山西 2 太原:112.55,37.87 大同:113.3,40.1| 110.5,40.5 113.6,40.5 114.4,38 114,36.1 112.8,35.2 110.4,34.7 110.6,37
+sd cn 山東 3 濟南:117,36.65 青島:120.38,36.06| 117.8,38.3 119.2,37.1 120,37.4 121,37.8 122.7,37.4 122.3,36.9 120.6,36.5 120.2,35.95 119.3,35.1 118.6,34.5 116.4,34.7 115.4,36 116.4,37.5
+he cn 河南 2 鄭州:113.6,34.75 開封:114.3,34.8| 110.4,34.7 112.8,35.2 114,36.1 115.4,36 116.4,34.7 115.7,32.1 114,31.6 110.7,32.8
+sn cn 陝西 2 西安:108.94,34.34 延安:109.49,36.6| 106.1,35.5 108,37 109,39.4 110.5,40.5 110.6,37 110.4,34.7 110.7,32.8 109.5,31.8 106,32.8
+nw cn 西北諸省 1 蘭州:103.83,36.06 西寧:101.78,36.62| 95,42 101,41.9 106,42 109,39.4 108,37 106.1,35.5 106,32.8 102.2,33.7 95,34.6
+cha cn 察哈爾與綏遠 1 歸綏:111.67,40.82 張家口:114.88,40.81| 106,42 111,43.6 114,45 116.5,44.4 115.5,41 113.6,40.5 110.5,40.5 109,39.4
+scch cn 四川 3 成都:104.07,30.67 重慶:106.55,29.56| 98.5,32 102.2,33.7 106,32.8 109.5,31.8 108.7,29.2 105,28.1 103,26.5 101,27.2 99,29
+cc cn 湖北 3 武漢:114.3,30.6 宜昌:111.3,30.7| 109.5,31.8 110.7,32.8 114,31.6 115.7,32.1 116,29.9 114.1,29.5 112.6,29.9 108.7,29.2
+ah cn 安徽 2 合肥:117.27,31.86 安慶:117.05,30.51| 116.4,34.7 117.5,33.5 118.25,32 118.8,31 118.4,29.4 116,29.9 115.7,32.1
+ec cn 江蘇與京滬 6 *南京:118.8,32.06 上海:121.47,31.23 蘇州:120.59,31.3 徐州:117.2,34.26| 116.4,34.7 118.6,34.5 119.3,35.1 120.2,34.3 121.1,32.7 121.9,31.75 121.1,31.85 121.95,31.2 121.3,30.78 118.8,31 118.25,32 117.5,33.5
+zj cn 浙江 3 杭州:120.16,30.25 寧波:121.55,29.87 溫州:120.7,28| 118.8,31 121.3,30.78 120.6,30.35 122.1,30.05 121.7,29.1 121.6,28.4 120.55,27.3 118.7,27.8 118.4,29.4
+jx cn 江西 2 南昌:115.86,28.68 贛州:114.93,25.83| 114.1,29.5 116,29.9 118.4,29.4 118.7,27.8 116.5,25.2 115.4,24.6 113.9,25.3
+hn cn 湖南 2 長沙:112.94,28.23 衡陽:112.6,26.9| 108.7,29.2 112.6,29.9 114.1,29.5 113.9,25.3 112,24.8 109.3,26.1
+fj cn 福建 2 福州:119.3,26.08 廈門:118.08,24.48| 118.7,27.8 120.55,27.3 119.6,26.15 119.8,25.6 118.2,24.5 117.2,23.7 116.5,25.2
+gz cn 貴州 1 貴陽:106.7,26.6| 105,28.1 108.7,29.2 109.3,26.1 105.1,24.6
+yn cn 雲南 1 昆明:102.7,25.04| 99,29 101,27.2 103,26.5 105,28.1 105.1,24.6 106,23.1 103,22.5 101.8,21.25 100,22 97.5,24.2
+gx cn 廣西 1 南寧:108.32,22.82 桂林:110.3,25.27| 105.1,24.6 109.3,26.1 112,24.8 109.7,21.5 108,21.55 106,23.1
+sc cn 廣東 4 廣州:113.27,23.13 汕頭:116.68,23.35 海口:110.33,20.02| 112,24.8 113.9,25.3 115.4,24.6 116.5,25.2 117.2,23.7 116.2,22.75 114.6,22.55 114.3,22.55 113.9,22.55 113.5,22.1 111.1,21.4 110.5,20.3 109.8,20.3 109.7,21.5 / 109.9,20.15 110.9,20.08 111.1,19.5 109.5,18.2 108.65,18.6 108.65,19.5
+hk uk 香港 2 香港:114.17,22.31| 113.9,22.55 114.3,22.55 114.42,22.2 114,22.15
+tw jp 臺灣北部 2 臺北:121.56,25.04 基隆:121.74,25.13 新竹:120.97,24.81| 120.52,24.35 120.69,24.65 120.88,24.81 120.99,25.03 121.36,25.17 121.52,25.3 121.69,25.2 121.91,25.13 122,25.01 121.82,24.86 121.83,24.59 121.86,24.51 121.64,24.3
+twc jp 臺灣中部 1 臺中:120.68,24.14 花蓮港:121.61,23.98| 120.52,24.35 121.64,24.3 121.61,23.98 121.51,23.65 121.56,23.53 120.12,23.55 120.15,23.81 120.29,23.97
+tws jp 臺灣南部 2 臺南:120.2,22.99 高雄:120.3,22.63 臺東:121.15,22.76| 120.12,23.55 121.56,23.53 121.4,23.12 121.19,22.79 121.03,22.62 120.9,22.36 120.85,22.06 120.85,21.9 120.72,21.96 120.69,22.16 120.52,22.39 120.3,22.55 120.17,22.9 120.03,23.09 / 119.51,23.5 119.66,23.6 119.62,23.45
+man jp 奉天與熱河 3 奉天:123.43,41.8 大連:121.62,38.92 承德:117.94,40.97| 115.5,41 116.5,44.4 119,45 121,43.1 124.5,42.7 126.6,41.8 124.4,40.1 122.6,39.5 121.35,38.7 121.6,39.65 122.1,40.6 121,40.85 119.8,40 117.4,40.5
+jl jp 吉林 2 新京:125.32,43.9 吉林:126.55,43.84| 121,43.1 124,45.5 127,44.8 131.8,45.1 130.7,42.4 129,42.7 126.6,41.8 124.5,42.7
+hl jp 黑龍江 2 哈爾濱:126.63,45.75 齊齊哈爾:123.9,47.35| 119,45 116,48 119,50.3 121.5,53.3 125,53.1 127.6,50.3 130.8,47.8 134.7,48.4 133.2,46 131.8,45.1 127,44.8 124,45.5 121,43.1
+fe su 遠東濱海區 4 海參崴:131.9,43.12 伯力:135.08,48.48| 116,48 116,54 141,54 140.5,50 137.4,45.5 133,42.7 131.95,43.25 130.7,42.4 131.8,45.1 133.2,46 134.7,48.4 130.8,47.8 127.6,50.3 125,53.1 121.5,53.3 119,50.3
+krn jp 朝鮮北部 2 平壤:125.75,39.03 咸興:127.54,39.92| 124.4,40.1 126.6,41.8 129,42.7 130.7,42.4 129.7,41.62 129.2,40.8 129.4,40.1 127.4,39.2 128.5,38.4 125,38.2 125.6,39
+kr jp 朝鮮南部 3 京城:126.98,37.57 釜山:129.08,35.18| 125,38.2 128.5,38.4 129.5,36.8 129.37,35.3 128.2,34.8 126.45,34.4 126.6,35.9 126.3,36.7 126.65,37.45 / 126.2,33.35 126.85,33.5 126.7,33.2
+hok jp 北海道 2 札幌:141.35,43.06 函館:140.73,41.77| 139.8,42.2 140.45,43.3 141.4,43.2 141.7,45.5 144.1,44 145.3,44.3 145.6,43.3 143.9,42.9 143.2,41.95 141,42.55 140.7,41.45 139.9,41.6
+toh jp 東北地方 2 仙台:140.87,38.27 青森:140.74,40.82| 139.6,40.7 140.4,41.2 140.85,40.8 141.25,41.4 141.98,39.5 141,38.3 140.85,37 139.42,36.9 139.6,38.4 140,39.3
+jp jp 關東 6 *東京:139.69,35.69 橫濱:139.64,35.45| 139.42,36.9 140.85,37 140.55,36 140.88,35.7 139.85,34.9 139.87,35.6 139.5,35.22 138.9,35.12 138.5,36.5
+chu jp 中部地方 3 名古屋:136.91,35.18 新潟:139.04,37.92| 138.5,36.5 138.9,35.12 138.84,34.63 138.3,34.94 137.1,34.62 136.8,35 136,35.8 136.8,37.48 137.25,36.75 138.5,37.45 139.6,38.4 139.42,36.9
+kan jp 近畿 4 大阪:135.5,34.69 京都:135.77,35.01 神戶:135.19,34.69| 136,35.8 136.8,35 136.9,34.4 135.8,33.42 135.18,33.96 135.4,34.55 134.2,34.8 134.25,35.55
+hro jp 中國地方 3 廣島:132.46,34.39 岡山:133.93,34.66| 134.25,35.55 134.2,34.8 132.35,34.2 131.9,33.88 130.94,34 131.3,34.52 133,35.55
+shi jp 四國 1 高松:134.05,34.34| 132.2,33.3 133.2,34 134.2,34.4 134.75,33.83 134.15,33.24 133.5,33.5 132.7,32.75
+kyu jp 九州與琉球 3 福岡:130.4,33.59 長崎:129.87,32.75 那霸:127.68,26.21| 129.5,33.35 130.95,33.96 131.97,33.14 131.4,31.42 130.66,31.1 129.97,31.2 130.5,32.6 129.8,32.6 / 127.5,26.1 128.27,26.8 127.8,26.15
+ind fr 越南北部 2 河內:105.85,21.03 海防:106.68,20.85| 103,22.5 106,23.1 108,21.55 106,19.9 105.8,18.4 107.1,16.9 105.8,16.6 104.2,19.5 102.1,21.6
+saig fr 越南南部與柬埔寨 2 西貢:106.7,10.78 金邊:104.93,11.56| 105.8,16.6 107.1,16.9 108.9,15.3 109.35,12 106.8,10.3 105,8.65 104.45,10.5 103,11 102.4,13.8 105.2,14.4
+lao fr 寮國 1 永珍:102.6,17.96| 101.8,21.25 103,22.5 102.1,21.6 104.2,19.5 105.8,16.6 105.2,14.4 104.6,17.3 101.1,18.3 100.5,20.3
+siam th 暹羅 3 *曼谷:100.5,13.75| 100.5,20.3 101.1,18.3 104.6,17.3 105.2,14.4 102.4,13.8 100.6,13.3 99.6,10.6 100.9,6.3 100.1,6.45 98.3,8.3 99.2,11.8 98,15.5 98.45,19.4
+mal uk 馬來亞 2 新加坡:103.82,1.35 吉隆坡:101.69,3.14| 100.1,6.45 100.9,6.3 102.35,6.1 104.3,1.52 103.75,1.25 101.28,2.95
+ph us 呂宋與菲律賓 2 馬尼拉:120.98,14.6 宿霧:123.9,10.3| 120.5,18.5 122.3,18.4 122,16.4 121.65,14.4 123.8,13.2 122,13.65 120.4,14.1 120,16 / 122,11.7 124.8,12.6 125.6,11 124,9.5 122.5,10 / 122,7 124,8.7 126.3,9.6 126.2,6 124.2,5.6 123.7,7.9
+is low 荷屬東印度 4 巴達維亞:106.85,-6.17| 95.2,5.6 98,4.8 102,1.2 105.9,-3 105.5,-5.85 102,-4.2 99,-1 96,3 / 105.2,-6.7 106.6,-5.94 110,-6.7 114,-7.6 114.2,-8.65 106.5,-7.45 / 109,1.7 113,1 116,4.3 117.8,4 118.5,.4 116.1,-3.9 110.7,-3 108.9,-.17
+`,
+`
+cw ca 卑詩省 2 溫哥華:-123.12,49.28 維多利亞:-123.36,48.43| -131,60 -120,60 -120,54 -114,49 -123,49 -124.7,50.4 -127.6,51.5 -129,54.8 -131,56 / -128.3,50.6 -125.8,50 -123.2,48.5 -124.5,48.4
+alb ca 亞伯達 2 愛德蒙頓:-113.5,53.55 卡加利:-114.07,51.05| -120,60 -110,60 -110,49 -114,49 -120,54
+pra ca 薩斯喀徹溫與曼尼托巴 2 溫尼伯:-97.14,49.9| -110,60 -94.8,60 -92,56.8 -89.2,56 -95,53 -95,49 -104,49 -110,49
+ce ca 安大略 5 *渥太華:-75.7,45.42 多倫多:-79.38,43.65| -95,49 -95,53 -89.2,56 -82,55 -79.5,51 -79.45,46.5 -74.6,45 -76.6,44.1 -79.1,43.5 -79,42.87 -83,42 -82.5,44.9 -84.8,46.5 -89.6,48
+que ca 魁北克 3 蒙特婁:-73.57,45.5 魁北克市:-71.2,46.81| -79.5,51 -77,54 -78.3,58.4 -77,62.5 -72,61.5 -69,58.5 -65,60 -62,55 -64,52 -58,51.45 -66,50.2 -70,47.1 -64.3,49 -64,48 -68.3,47.4 -71.3,45 -74.6,45 -79.45,46.5
+nov ca 大西洋諸省 2 哈利法克斯:-63.57,44.65| -68.3,47.4 -64,48 -64.7,46 -60.4,46.8 -61.8,45 -65.9,43.45 -65,44.9 -67.1,45.1
+west us 太平洋西北 3 西雅圖:-122.33,47.61 波特蘭:-122.68,45.52| -123,49 -117,49 -117,42 -120,42 -124.3,42 -124,46 -124.7,48.5 -122.5,47.5
+cal us 加利福尼亞 6 洛杉磯:-118.24,34.05 舊金山:-122.42,37.77 聖地牙哥:-117.16,32.72| -124.3,42 -120,42 -120,39 -114.65,35 -114.7,32.7 -117.15,32.53 -118.5,33.8 -120.6,34.5 -122.1,36.8 -122.54,38 -124.4,40.44
+rock us 北洛磯山區 2 丹佛:-104.99,39.74 鹽湖城:-111.9,40.76| -117,49 -114,49 -110,49 -104,49 -104,41 -102,40 -102,37 -109,37 -114,37 -114,42 -117,42
+nv us 內華達 1 拉斯維加斯:-115.14,36.17| -120,42 -117,42 -114,42 -114,37 -114.65,35 -120,39
+az us 亞利桑那 1 鳳凰城:-112.07,33.45| -114,37 -109,37 -109,31.33 -111,31.33 -114.7,32.7 -114.65,35
+nm us 新墨西哥 1 聖塔菲:-105.94,35.69| -109,37 -102,37 -103,36.5 -103,32 -106.5,31.78 -109,31.33
+tx us 德克薩斯 4 休士頓:-95.37,29.76 達拉斯:-96.8,32.78 奧斯汀:-97.74,30.27| -103,36.5 -100,36.5 -100,34.5 -94.5,33.6 -93.8,29.8 -95.3,28.9 -97.5,27.2 -97.2,25.95 -99.5,27.5 -101.4,29.75 -103.2,29.1 -106.5,31.78 -103,32
+mid us 大平原 3 奧馬哈:-95.94,41.26 堪薩斯城:-94.58,39.1| -104,49 -95,49 -96.5,43.5 -95.5,40.5 -94.5,37 -94.5,33.6 -100,34.5 -100,36.5 -103,36.5 -102,37 -102,40 -104,41
+mn us 明尼蘇達與威斯康辛 3 明尼亞波利斯:-93.27,44.98 密爾瓦基:-87.91,43.04| -95,49 -89.6,48 -92,46.8 -90,46.5 -87.5,45.3 -87.85,42.5 -91,42.5 -96.5,43.5
+ia us 愛荷華與密蘇里 2 聖路易:-90.2,38.63| -96.5,43.5 -91,42.5 -91.5,40.5 -90.3,38 -89.2,37 -94.5,37 -95.5,40.5
+lake us 伊利諾與印第安納 6 芝加哥:-87.63,41.88 印第安納波利斯:-86.16,39.77| -91,42.5 -87.85,42.5 -87.5,41.6 -86.6,41.75 -84.8,41.7 -84.8,39.1 -87,37.9 -89.2,37 -90.3,38 -91.5,40.5
+mi us 密西根 5 底特律:-83.05,42.33| -86.6,41.75 -86.5,44.7 -84.9,45.8 -83.2,44.9 -83.9,43.6 -82.5,43.8 -83,42 -83.4,41.7 -84.8,41.7 / -90,46.5 -87.9,47.5 -84.8,46.5 -84.1,45.95 -86.6,46 -87.5,45.3
+oh us 俄亥俄 4 克里夫蘭:-81.69,41.5 哥倫布:-83,39.96| -84.8,41.7 -83.4,41.7 -81.7,41.5 -80.5,42 -80.5,39.7 -82.6,38.4 -84.8,39.1
+pa us 賓夕法尼亞 5 費城:-75.16,39.95 匹茲堡:-79.99,40.44| -80.5,42 -79.8,42.3 -75.4,42 -74.7,41.4 -75.1,40 -75.8,39.72 -80.5,39.7
+ny us 紐約州 5 紐約:-74,40.71 水牛城:-78.88,42.89| -79.8,42.3 -79,42.87 -79.1,43.5 -76.6,44.1 -74.6,45 -73.35,45 -73.5,41 -74,40.5 -74.7,41.4 -75.4,42 / -74,40.55 -71.9,41.12 -72.6,40.75
+ne us 新英格蘭 4 波士頓:-71.06,42.36| -73.35,45 -71.3,45 -68.3,47.4 -67.1,45.1 -69.6,43.8 -71,42.6 -70,41.7 -73.5,41
+east us 大西洋中岸 5 *華盛頓:-77.036,38.91 巴爾的摩:-76.6,39.29| -80.5,39.7 -75.8,39.72 -75.1,40 -74.7,41.4 -74,40.5 -74.98,38.97 -75.4,37.4 -76.5,39.4 -76.3,37.3 -75.95,36.55 -81.7,36.55 -82.6,38.4
+seus us 東南沿岸 3 亞特蘭大:-84.39,33.75 夏洛特:-80.84,35.23| -81.7,36.55 -75.95,36.55 -75.5,35.2 -77.9,33.95 -80.9,32 -81.45,30.7 -85,31 -85.6,35
+fl us 佛羅里達 2 邁阿密:-80.19,25.76| -85,31 -81.45,30.7 -80.1,26.8 -80.6,25.2 -82.7,27.9 -83.1,29 -84.2,30.1 -85.5,29.7 -87.6,30.4 -87.6,31
+so us 美南內陸 3 納許維爾:-86.78,36.16 紐奧良:-90.07,29.95| -94.5,37 -89.2,37 -87,37.9 -84.8,39.1 -82.6,38.4 -81.7,36.55 -85.6,35 -85,31 -87.6,31 -87.6,30.4 -89.3,30.2 -89,29 -93.8,29.8 -94.5,33.6
+mxn mx 墨西哥北部 2 蒙特雷:-100.3,25.67| -117.15,32.53 -114.7,32.7 -111,31.33 -109,31.33 -106.5,31.78 -103.2,29.1 -101.4,29.75 -99.5,27.5 -97.2,25.95 -97.8,22.5 -105.5,22 -109,26 -112.8,31 -114.8,31.7 -111,26 -109.5,23 -112,24.4 -115,28
+mx mx 墨西哥中南部 3 *墨西哥城:-99.13,19.43 瓜達拉哈拉:-103.35,20.67| -105.5,22 -97.8,22.5 -96,19 -94.5,18.2 -91.5,18.65 -90.3,21.1 -86.8,21.5 -88.3,18.2 -90.9,17.8 -91.9,15.2 -95,16.3 -99.9,16.8 -104.7,19.2
+ak us 阿拉斯加 1 安克拉治:-149.9,61.2 朱諾:-134.4,58.3| -168,65 -164,67 -156,71.3 -149,70 -141,69.75 -141,60 -135,59.7 -130,56 -132,55 -138,58.2 -146,60.7 -151,59 -150.2,61.5 -153,59 -161,55 -166,53 -162,56 -157,58.8 -164,59 -166,62 -161,64
+pac us 夏威夷與太平洋前哨 2 檀香山:-157.86,21.31| -159.85,22.05 -159.3,22.2 -159.5,21.92 / -158.27,21.57 -157.94,21.73 -157.64,21.28 -158,21.28 / -156.7,20.9 -156,20.75 -156.39,20.54 / -155.9,20.27 -155,19.7 -155.7,18.92 -156.05,19.76
+`]
+                                                                 
+const project=(t       ,lon       ,lat       ,id='')         =>{
+ if(id==='ak')return [14+(lon+169)*3,405+(72-lat)*4]
+ if(id==='pac')return [16+(lon+160.5)*19,508+(23-lat)*17]
+ return t===0?[(lon+12)*9.4,42+(63-lat)*15.3]:t===1?[(lon-94)*10,12+(54-lat)*9.2]:[(lon+132)*6.9,38+(64-lat)*10.5]
+}
+const edges=new Map                 ()
+const regions=boards.flatMap((rows,t)=>rows.trim().split('\n').map(line=>{
+ const [meta,shape]=line.split('|')
+ const [id,owner,name,val,...labels]=meta.trim().split(' ')
+ const cities        =labels.map(label=>{
+  const [s,xy]=label.split(':'),[a,b]=xy.split(',').map(Number),[x,y]=project(t,a,b,id)
+  return {name:s.replace('*',''),capital:s.startsWith('*'),x,y}
+ })
+ const pieces=shape.split('/').map(poly=>{
+  const pts=poly.trim().split(/ +/).map(x=>x.split(',').map(Number))
+  return pts.map(([a,b],k)=>{
+   const [x,y]=project(t,a,b,id),[c,d]=pts[(k+1)%pts.length],[u,v]=project(t,c,d,id)
+   const key=[x+','+y,u+','+v].sort().join(' ')
+   const near=edges.get(key)||[];near.push(id);edges.set(key,near)
+   return [x,y,u,v,key]         
+  })
+ })
+ return {id,name,owner,industry:Number(val),t,cities,pieces,x:cities[0].x,y:cities[0].y}
+}))
+const routes=[['ny','brit'],['ny','norm'],['pac','jp'],['cal','pac'],['pac','is'],['ak','fe'],['west','hok']]
+const links=[...Array.from(edges.values()).filter(a=>a.length===2),...routes,...'mo-fe ak-cw ul-scot brit-nf brit-low dk-se dan-ep mo-crime crime-ua tw-fj tw-kyu tws-ph kyu-kr kyu-hro kyu-shi shi-kan shi-hro hok-toh toh-chu krn-fe ph-is mal-is jp-kan'.split(' ').map(p=>p.split('-'))].filter((a,i,l)=>a[0]!==a[1]&&l.findIndex(b=>b.includes(a[0])&&b.includes(a[1]))===i)
+const provinces=edges
+
+;
+                                                                                        
+                                                                                                                
+// 由左至右為工業、政治、國防。下方兩個外交節點互斥。
+const programmes                                           ={
+ de:[2,0,'四年計畫','魯爾工業帶','合成燃料','重整內閣','柏林羅馬軸心','中歐中立協定','擴編國防軍','機動部隊','全國動員'],
+ uk:[1,0,'振興英鎊區','北部造船廠','帝國工業網','組建聯合政府','維繫協約','光榮孤立','皇家空軍擴編','本土防衛','英聯邦動員'],
+ fr:[1,3,'公共工程','巴黎工業圈','國營兵工廠','人民陣線','英法協作','法蘇共同體','強化東部防線','改革總參謀部','預備役整編'],
+ su:[3,1,'第二個五年計畫','烏拉工業區','工廠東遷','鞏固中央','共產國際路線','西方集體安全','紅軍現代化','整編軍區','保衛祖國'],
+ jp:[2,0,'產業合理化','北九州重工','國家總動員','組建新內閣','三國同盟','太平洋和解','整編常備軍','海運補給網','擴充預備役'],
+ cn:[1,3,'國民經濟建設','西南工業基地','沿海工廠內遷','統合地方政府','爭取盟國援助','聯蘇路線','整編中央軍','建設交通線','全民抗戰'],
+ us:[1,0,'擴大新政','田納西河谷','民主兵工廠','爐邊談話','支援同盟國','延續中立法','海軍擴建案','選擇性徵兵','兩洋防務']
+}
+function tree(n       )        {
+ const [a,b,...t]=programmes[n]??[0,1,'經濟復甦','工業擴建','生產整合','政治改革','維持中立','尋求保障','軍隊整編','後勤擴充','國防動員']
+ return [
+ {id:'i',title:t[0],days:14,needs:[],bonus:{civ:3},x:0,y:0},
+ {id:'ii',title:t[1],days:21,needs:['i'],bonus:{mil:3},x:0,y:1},
+ {id:'iii',title:t[2],days:28,needs:['ii'],bonus:{civ:4,mil:2},x:0,y:2},
+ {id:'p',title:t[3],days:14,needs:[],bonus:{pp:55,st:6},x:1.5,y:0},
+ {id:'h',title:t[4],days:28,needs:['p'],lock:'a',bonus:{bloc:a,ws:10,army:5},x:1,y:1},
+ {id:'a',title:t[5],days:28,needs:['p'],lock:'h',bonus:{bloc:b,st:12,pp:45},x:2,y:1},
+ {id:'m',title:t[6],days:21,needs:[],bonus:{army:12},x:3,y:0},
+ {id:'mm',title:t[7],days:28,needs:['m'],bonus:{army:16,men:10},x:3,y:1},
+ {id:'mmm',title:t[8],days:35,needs:['mm','ii'],bonus:{army:22,ws:12},x:3,y:2}]
+}
+
+;
+                                     
+                                                                                                                                                        
+                                                                 
+const events       =[
+ {date:'1936-03-07',title:'萊茵蘭非軍事區危機',body:'德軍進入萊茵蘭。倫敦與巴黎正商議回應，歐洲戰後秩序面臨考驗。',choices:[
+ {label:'接受既成事實',desc:'德國軍力 +10，德法關係 −20',grant:['de',{army:10}],rel:['de','fr',-20]},
+ {label:'推動撤軍會議',desc:'德國軍力 −6，德法關係 +25',grant:['de',{army:-6}],rel:['de','fr',25]}]},
+ {date:'1937-07-07',title:'盧溝橋事變',body:'北平西南的衝突不斷升級。華北駐軍回報，雙方正向前線增援。',choices:[
+ {label:'衝突擴大',desc:'日本與中華民國開戰，中方軍力 +15',war:['jp','cn'],grant:['cn',{army:15}]},
+ {label:'促成地方停火',desc:'雙方停戰，關係 +45',peace:['jp','cn'],rel:['jp','cn',45]}]},
+ {date:'1938-09-30',title:'慕尼黑協定',body:'四國代表就蘇臺德區達成協議。圖上將割地與後續占領簡化為移交波希米亞區域。',choices:[
+ {label:'接受協議',desc:'若仍由捷方控制，波希米亞區域轉交德國',move:['cz','de','cz'],rel:['fr','cz',-35]},
+ {label:'拒絕割地',desc:'捷克軍力 +20，英德關係 −45',grant:['cz',{army:20}],rel:['uk','de',-45]}]},
+ {date:'1939-09-01',title:'波蘭戰役',body:'但澤談判陷入僵局。波蘭向西方政府要求兌現安全承諾。',choices:[
+ {label:'歐洲戰事爆發',desc:'德波開戰，英法介入，波蘭軍力 +8',war:['de','pl','uk','fr'],grant:['pl',{army:8}]},
+ {label:'重啟談判',desc:'德波停戰，關係 +50',peace:['de','pl'],rel:['de','pl',50]}]},
+ {date:'1941-03-11',title:'租借法案',body:'美國國會審議物資援助。跨大西洋運輸將影響英國的工業供給。',choices:[
+ {label:'通過援助',desc:'英國軍廠 +8，英美關係 +35',grant:['uk',{mil:8}],rel:['uk','us',35]},
+ {label:'保留國內產能',desc:'美國民廠 +5，英美關係 −15',grant:['us',{civ:5}],rel:['uk','us',-15]}]},
+ {date:'1941-12-07',title:'太平洋衝突爆發',body:'美日談判接近破裂，太平洋前哨傳來緊急電報。',choices:[
+ {label:'太平洋進入戰時',desc:'日美開戰，美國戰爭支持度 +35',war:['jp','us'],grant:['us',{ws:35}]},
+ {label:'交換外交照會',desc:'日美停戰，關係 +50',peace:['jp','us'],rel:['jp','us',50]}]}]
+
+;
+
+
+
+
+const pair=(a       ,b       )=>[a,b].sort().join(':')
+const clamp=(v       ,l=0)=>Math.max(l,Math.min(v,100))
+const ids=Object.keys(countries)
+function init(i       ){
+ const [,,,bloc,civ,mil,army,men,st,ws]=countries[i]
+ return {bloc,civ,mil,army,men,st,ws,pp:100,build:0,focus:'',progress:0,done:[]            }
+}
+class Game{
+ day=0;player='de';pending=-1
+ nations                                       =Object.fromEntries(ids.map(i=>[i,init(i)]))
+ owners=Object.fromEntries(regions.map(r=>[r.id,r.owner]))                         
+ relations                      ={};wars         =[];guarantees         =[]
+ goals                      ={};fronts                      ={};log         =[]
+ date(){return new Date(Date.UTC(1936,0,1+this.day)).toISOString().slice(0,10)}
+ note(m       ){this.log.unshift(this.date().replaceAll('-','.')+'　'+m);this.log.splice(60)}
+ land(i       ){return regions.filter(r=>this.owners[r.id]===i)}
+ active(i       ){return Object.values(this.owners).includes(i)}
+ factories(i       ){
+  const c=this.nations[i],base=regions.filter(r=>r.owner===i).reduce((a,r)=>a+r.industry,0)
+  const n=this.land(i).reduce((a,r)=>a+r.industry,0),s=Math.min(1,n/(base||1)),e=Math.max(0,n-base)*.5
+  return [Math.round(c.civ*s+e),Math.round(c.mil*s+e)]
+ }
+ power(i       ){
+  const c=this.nations[i],[v,m]=this.factories(i)
+  return this.active(i)?c.army*(.55+c.ws/100)*Math.min(1.4,.42+(m+v*.32)*3/c.army):0
+ }
+ friendly(a       ,b       ){return !!this.nations[a].bloc&&this.nations[a].bloc===this.nations[b].bloc}
+ rel(a       ,b       ){return this.relations[pair(a,b)]??(this.friendly(a,b)?55:0)}
+ change(a       ,b       ,v       ){this.relations[pair(a,b)]=clamp(this.rel(a,b)+v,-100)}
+ war(a       ,b       ){return this.wars.includes(pair(a,b))}
+ foes(a       ){return ids.filter(i=>this.war(a,i))}
+ declare(a       ,b       ,call=true){
+  if(a===b||this.war(a,b)||!this.active(a)||!this.active(b)||this.friendly(a,b))return
+  this.wars.push(pair(a,b));this.relations[pair(a,b)]=-100;this.note(names(a)+'向'+names(b)+'宣戰')
+  if(call)for(const i of ids)if(this.guarantees.includes(i+':'+b))this.declare(i,a,false)
+ }
+ peace(a       ,b       ){this.wars=this.wars.filter(w=>w!==pair(a,b));this.relations[pair(a,b)]=0}
+ grant(i       ,b      ){
+  const c=this.nations[i]
+  for(const k of Object.keys(b)                   ){
+   const v=b[k] 
+   if(k==='bloc'){c.bloc=v;for(const j of this.foes(i))if(this.friendly(i,j))this.peace(i,j)}
+   else if(k==='st'||k==='ws')c[k]=clamp(c[k]+v)
+   else c[k]=Math.max(1,c[k]+v)
+  }
+ }
+ can(i       ,f      ){
+  const c=this.nations[i]
+  return !c.focus&&!c.done.includes(f.id)&&f.needs.every(k=>c.done.includes(k))&&(!f.lock||!c.done.includes(f.lock))
+ }
+ start(i       ,id       ){
+  const f=tree(i).find(x=>x.id===id)
+  if(!f||!this.can(i,f)||!this.active(i))return false
+  this.nations[i].focus=id;this.nations[i].progress=0;return true
+ }
+ actions(i       ){
+  const a=this.player,c=this.nations[a],b=this.nations[i],g=this.goals[i]
+  const ok=i!==a&&this.active(i)&&this.active(a)&&!this.war(a,i)
+  return [
+   ['改善關係',15,ok&&this.rel(a,i)<100,'雙邊關係 +25'],
+   ['請求加入陣營',40,ok&&!!b.bloc&&!c.bloc&&this.rel(a,i)>=40&&!this.foes(a).some(j=>this.friendly(i,j)),'我方中立、對方有陣營且關係至少 40'],
+   ['保證獨立',25,ok&&!this.guarantees.includes(a+':'+i),'對方遭宣戰時自動介入'],
+   ['正當化戰爭目標',35,ok&&!this.friendly(a,i)&&g===undefined,'準備 30 天，雙邊關係 −30'],
+   ['宣戰',10,ok&&!this.friendly(a,i)&&g!==undefined&&this.day>=g,'須先完成正當化且不同陣營']
+  ]                                    
+ }
+ act(i       ,k       ){
+  const [label,cost,allow]=this.actions(i)[k],a=this.player,c=this.nations[a]
+  if(!allow||c.pp<cost)return false
+  c.pp-=cost
+  if(k===0)this.change(a,i,25)
+  if(k===1)c.bloc=this.nations[i].bloc
+  if(k===2)this.guarantees.push(a+':'+i)
+  if(k===3){this.goals[i]=this.day+30;this.change(a,i,-30)}
+  if(k===4){this.declare(a,i);delete this.goals[i]}
+  else this.note(names(i)+' · '+label)
+  return true
+ }
+ capture(r       ,i       ){
+  const old=this.owners[r];if(old===i||!this.active(i))return
+  this.owners[r]=i
+  for(const k of Object.keys(this.fronts))if(k.split(':').includes(r))delete this.fronts[k]
+  this.note(names(i)+'接管'+regions.find(x=>x.id===r) .name)
+  this.nations[old].st=clamp(this.nations[old].st-5)
+  if(!this.active(old)){this.wars=this.wars.filter(k=>!k.split(':').includes(old));this.note(names(old)+'失去所有戰略區')}
+ }
+ resolve(k       ){
+  const e=events[this.pending];if(!e)return
+  const o=e.choices[k]
+  if(o.move&&this.owners[o.move[0]]===o.move[2])this.capture(o.move[0],o.move[1])
+  if(o.grant)this.grant(...o.grant)
+  if(o.peace)this.peace(o.peace[0],o.peace[1])
+  if(o.rel)this.change(...o.rel)
+  if(o.war)for(const j of o.war.slice(1))this.declare(o.war[0],j)
+  this.note(e.title+' · '+o.label);this.pending=-1
+ }
+ weekly(){
+  const p=Object.fromEntries(ids.map(i=>[i,this.power(i)/Math.sqrt(Math.max(1,this.land(i).length))]))                         
+  const changes                         =[]
+  for(const [a,b] of links){
+   const i=this.owners[a],j=this.owners[b],key=a+':'+b
+   if(!this.war(i,j)){delete this.fronts[key];continue}
+   const d=(p[i]-p[j])/(p[i]+p[j]),v=(this.fronts[key]??0)+d*33+Math.sign(d)*2
+   this.fronts[key]=v
+   if(v>=100)changes.push([a,b,i])
+   if(v<=-100)changes.push([b,a,j])
+  }
+  for(const [a,b,i] of changes)if(this.owners[a]===i&&this.war(i,this.owners[b]))this.capture(b,i)
+ }
+ monthly(){
+  for(const i of ids){
+   if(i===this.player||!this.active(i))continue
+   const c=this.nations[i],f=tree(i).find(x=>this.can(i,x))
+   if(f)this.start(i,f.id)
+   if(c.men>=2&&c.pp>=30){c.men-=2;c.pp-=30;c.army+=2}
+   if(!majors.includes(i)||this.day<1000||this.foes(i).length)continue
+   for(const [x,y] of links){
+    const t=this.owners[x]===i?this.owners[y]:this.owners[y]===i?this.owners[x]:i
+    if(t===i||this.friendly(i,t))continue
+    if((this.rel(i,t)<=-50&&this.power(i)>this.power(t))||(i==='de'&&c.done.includes('h')&&t==='su'&&this.day>=1998&&this.rel(i,t)<25)){
+     this.declare(i,t);break
+    }
+   }
+  }
+ }
+ tick(){
+  if(this.pending!==-1||!this.active(this.player))return
+  this.day++
+  for(const i of ids){
+   if(!this.active(i))continue
+   const c=this.nations[i],[v,m]=this.factories(i)
+   c.pp+=.6+c.st/100;c.men+=.004+v*.0003;c.build+=v
+   if(c.build>=1200){c.build-=1200;if(c.civ>c.mil*1.5)c.mil++;else c.civ++}
+   if(c.men>.02){const gain=Math.min(.09,m*.002);c.army+=gain;c.men-=gain*.08}
+   if(c.focus){
+    const f=tree(i).find(x=>x.id===c.focus) 
+    if(++c.progress>=f.days){
+     c.done.push(f.id);c.progress=0;c.focus='';this.grant(i,f.bonus)
+     if(i===this.player)this.note('完成國策 · '+f.title)
+    }
+   }
+  }
+  if(this.day%7===0)this.weekly()
+  const d=this.date()
+  if(d.endsWith('-01'))this.monthly()
+  this.pending=events.findIndex(e=>e.date===d)
+ }
+}
+
+;
+const compass=`<g class="rose" transform="translate(298 345)" fill="#e4d8af"><circle r="19" fill="none" stroke="currentColor" stroke-width=".7"/><circle r="16" fill="none" stroke="currentColor" stroke-dasharray="1 2" stroke-width="2"/>${Array.from({length:8},(_,i)=>`<g transform="rotate(${i*45}) scale(${i%2?.58:1})"><path d="M0-25L4 0H0Z"/><path d="M0-25L-4 0H0Z" fill="#213335" stroke="#dac797" stroke-width=".45"/></g>`).join('')}<circle r="2"/><text text-anchor="middle" y="-26" font-size="9">北</text></g>`
+const banner=`<svg class="sky" viewBox="0 0 620 94" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs><linearGradient id="sun" x2="0" y2="1"><stop stop-color="#f5df9e"/><stop offset="1" stop-color="#b27f4a"/></linearGradient>
+<pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 1H4" stroke="#232921" stroke-width=".7"/></pattern>
+<g id="flight"><path d="M-57 1L-41-1-51-17-45-17-30-2 8-7 1-38 8-40 27-8 45-6Q62-2 60 1L28 4 1 31-9 31 9 5-29 4-46 12-51 11-42 4-57 3Z" fill="currentColor"/><path d="M15-20H35M9 17H32" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><path d="M38-27V-12M34 10V23" stroke="currentColor" stroke-width=".7"/></g></defs>
+<circle cx="378" cy="60" r="54" fill="url(#sun)"/><circle cx="378" cy="60" r="60" fill="none" stroke="#d6ad6a" opacity=".45"/>
+<path fill="#8e9274" d="M0 93L52 76 95 78 148 55 184 59 205 51 230 65 265 63 304 40 339 56 353 56 390 71 469 52 502 59 550 38 620 63V94Z"/>
+<path fill="#566253" d="M0 90L67 73 105 76 168 66 193 77 257 54 286 63 355 79 401 52 424 63 485 49 515 61 570 42 620 64V94H0Z"/>
+<path fill="#29382f" d="M0 94L138 74 230 86 289 72 330 85 379 80 425 74 463 65 511 82 559 70 620 73V94Z"/>
+<g fill="#ede0b6" opacity=".47"><path d="M178 28l112-2-19 3zM293 16l102-2-22 3zM405 41l158-3-78 4zM73 49l115-3-38 4z"/></g>
+<use href="#flight" transform="translate(366 43) rotate(-9) scale(.72)" color="#222c24"/><use href="#flight" transform="translate(244 30) rotate(-9) scale(.41)" color="#d6c796"/><use href="#flight" transform="translate(155 42) rotate(-9) scale(.28)" color="#bdb591"/><rect width="620" height="94" fill="url(#scan)" opacity=".48"/></svg>`
+const medalPaths=['M3 24V9H7V17L13 13V17L20 13V24ZM4 6H7M8 21H10M13 21H15','M3 10L13 4 23 10ZM4 23H22M6 12V20M10 12V20M16 12V20M20 12V20','M13 3L23 7V13Q22 20 13 24Q4 20 3 13V7ZM13 7V18M8 12H18']
+function medal(k       ){return `<svg class="medal" viewBox="0 0 26 26"><path d="${medalPaths[k.startsWith('i')?0:k.startsWith('m')?2:1]}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>`}
+
+
+;
+
+
+
+
+
+
+let g=new Game(),sel='de',playing=false,speed=0,popup='',region='',zoom=-1,political=false
+const key='storm1936.map2',app=document.querySelector('main') ,tip=document.getElementById('tip') ,toast=document.getElementById('toast') 
+let timer=0
+function say(msg       ){toast.textContent=msg;clearTimeout(timer);timer=window.setTimeout(()=>toast.textContent='',2600)}
+const icon=(d       )=>`<svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="${d}"/></svg>`
+const marks=['M12 2l3 6 7 2-5 5 1 7-6-4-6 4 1-7-5-5 7-2z','M12 2l9 4v6q-1 7-9 10Q4 19 3 12V6z','M3 3h2v18H3zM6 4h15l-4 5 4 5H6z','M8 3a4 4 0 1 0 .1 0M1 21v-4q7-9 14 0v4zM15 4a3 3 0 1 0 .1 0M15 13Q23 11 23 21H17z','M2 21V4h4v9l7-5v5l9-5v13z']
+const flag=(i       )=>`<i class="flag ${i}">${({su:'★',cn:'✹',de:'✚',us:'✦✦'}                         )[i]||''}</i>`
+const btn=(a       ,t       ,cls='',off=false)=>`<button data-a="${a}" class="${cls}" ${off?'disabled':''}>${t}</button>`
+const bar=(v       )=>`<div class="bar"><i style="width:${v}%"></i></div>`
+const reg=(id       )=>regions.find(r=>r.id===id) 
+const titles=['歐洲','東亞','北美']
+const palette=['#804846','#416983','#577d91','#9a3933','#ad6456','#948350','#45776a','#937459','#917e65','#ac926a','#6d7d6d','#826859','#9a865b','#5b8092','#877b61']
+function dossier(){
+ const c=g.nations[sel],d=countries[sel],f=tree(sel).find(x=>x.id===c.focus),r=region?reg(region):null
+ const row=(k       ,v              )=>`<div class="row"><span>${k}</span><strong>${v}</strong></div>`
+ return `<aside><div class="folder">國 家 情 報　　 №  ${String(ids.indexOf(sel)+1).padStart(2,'0')}</div>
+ <div class="identity"><i class="stamp">機 密</i>${majors.includes(sel)?flag(sel):''}<div><h2>${d[0]}</h2>${d[1]}</div></div>
+ ${row('意識形態',d[2])}${row('所屬陣營',blocs[c.bloc])}${row('民廠 ／ 軍廠',g.factories(sel).join(' ／ '))}${row('綜合軍力',Math.round(g.power(sel)))}${row('可用人力',c.men.toFixed(1)+' 萬')}
+ ${row('穩定度',c.st+'%')}${bar(c.st)}${row('戰爭支持度',c.ws+'%')}${bar(c.ws)}
+ ${row('外交關係',sel===g.player&&playing?'本國':playing?'對我方 '+g.rel(g.player,sel):ids.filter(i=>i!==sel&&g.friendly(i,sel)).map(names).join('、')||'無盟友')}
+ ${row('交戰中',g.foes(sel).map(names).join('、')||'無')}
+ <div class="focusline">${f?f.title+'　'+c.progress+' / '+f.days+' 天':'尚未推行國策'}${f?bar(c.progress/f.days*100):''}</div>
+ ${r?`<div class="localfile"><b>${r.name}</b>　工業 ${r.industry} · 駐軍 ${guard(r.id)}<small>${r.cities.map(p=>(p.capital?'★ ':'')+(p.name===city?'【'+p.name+'】':p.name)).join('、')}</small></div>`:''}
+ ${playing?btn(sel===g.player?'tree':'dip',sel===g.player?'開啟國策樹':'外交行動 →','solid')+btn('home','返回本國情報','plain',sel===g.player):majors.includes(sel)?btn('begin','開始推演　→','solid'):`<small>非玩家勢力，請選下方七國之一。</small>`}</aside>`
+}
+function guard(r       ){const a=g.owners[r];return Math.round(g.nations[a].army/g.land(a).length)}
+function compassMark(){return `<svg viewBox="265 308 66 70">${compass}</svg>`}
+function top(){
+ const c=g.nations[g.player]
+ return playing?`<div class="hud">${btn('home',flag(g.player)+names(g.player),'home')}${['政治點數','穩定度','戰爭支持度','人力（萬）','民廠 / 軍廠'].map((s,i)=>`<div class="stat">${icon(marks[i])}<div><small>${s}</small><b>${[Math.floor(c.pp),c.st+'%',c.ws+'%',c.men.toFixed(1),g.factories(g.player).join(' / ')][i]}</b></div></div>`).join('')}<div class="clock"><b>${g.date().replaceAll('-',' . ')}</b>${[0,1,2,4].map(v=>btn('speed:'+v,v?v+'×':'暫停',speed===v?'on':'')).join('')}</div></div>
+ <nav>${btn('tree','國策樹')+btn('dip','外交')+btn('mil','整備與戰況')+btn('guide','規則')}<em></em>${btn('save','快速存檔')+btn('load','讀檔')+btn('reset','重新開局')}</nav>`:
+ `<div class="mast"><div class="seal">${compassMark()}</div><div><small>戰 略 推 演 局　 /　劇 本 ０１</small><h1>風暴前夕</h1></div><div class="year">1936</div>${banner}<em></em>${btn('guide','推演說明')+btn('load','讀取存檔')}</div>`
+}
+function dock(){
+ const c=g.nations[g.player],f=tree(g.player).find(x=>x.id===c.focus)
+ return playing?`<footer><section><b>本國國策</b>${btn('tree',f?f.title+'　'+c.progress+'/'+f.days+' 天':'＋ 選擇國策')}${bar(f?100*c.progress/f.days:0)}<small>工廠擴建　${Math.floor(c.build/12)}%</small></section>
+ <section><b>前線動態</b>${fronts().slice(0,3).join('')||'<p>各戰區尚無交戰前線。</p>'}</section><section class="log"><b>事件日誌</b>${btn('log','全部 ↗')}${g.log.slice(0,3).map(t=>'<small>'+t+'</small>').join('')}</section></footer>`:
+ `<div class="sectionlabel">選 擇 執 政 國</div><div class="cards">${majors.map(i=>btn('pick:'+i,flag(i)+`<div>${names(i)}<small>${blocs[g.nations[i].bloc]}</small></div>`,sel===i?'picked':'')).join('')}</div><div class="fine">1936 年 1 月 1 日　／　點選國家或地圖查閱情報。陣營、旗幟、疆界與數據均為推演簡化設定。</div>`
+}
+function fronts(){return Object.entries(g.fronts).filter(([k])=>{const [x,y]=k.split(':');return g.war(g.owners[x],g.owners[y])}).map(([k,v])=>{const [a,b]=k.split(':');return `<small>${reg(v>=0?a:b).name} → ${reg(v>=0?b:a).name}　${Math.floor(Math.abs(v))}%</small>`})}
+
+function bonus(b      ){
+ const labels={pp:'政治點',civ:'民廠',mil:'軍廠',ws:'戰爭支持',army:'軍力',men:'人力',st:'穩定度',bloc:'陣營'}
+ return Object.entries(b).map(([k,v])=>k==='bloc'?blocs[v]:labels[k               ]+' +'+v).join(' · ')
+}
+function dialog(){
+ const a=g.player,c=g.nations[a],e=events[g.pending]
+ const box=(title       ,content       ,wide=false,lock=false)=>`<div class="veil"><section role="dialog" aria-label="${title}" class="modal ${wide?'wide':''}">${lock?'':btn('close','關閉 ×','close')}<small>${g.date().replaceAll('-',' . ')}　／　${e?'特別號外':'戰略推演局'}</small><h2>${title}</h2>${content}</section></div>`
+ if(e&&playing)return box(e.title,`<p>${e.body}</p>${e.choices.map((o,i)=>btn('event:'+i,o.label+'<small>'+o.desc+'</small>','choice')).join('')}<small>以推演者身分決定歷史分歧。同陣營或已退出的國家不會互相宣戰。</small>`,false,true)
+ if(playing&&!g.active(a))return box('政府失去全部領土',g.log.slice(0,4).map(t=>'<p>'+t+'</p>').join('')+btn('load','讀取存檔')+btn('restart','返回劇本'),false,true)
+ if(popup==='tree'){
+ const list=tree(a),rows=Math.max(...list.map(f=>f.y))+1
+ return box(names(a)+' 國策樹',`<p>工業建設　／　政治外交　／　國防動員　　歷史與架空路線互斥，選定後不可改線。</p><div class="treewrap"><div class="tree" style="height:${rows*146}px"><svg viewBox="0 0 880 ${rows*146}">${list.map(f=>f.needs.map(n=>{
+ const p=list.find(x=>x.id===n) 
+ return `<path d="M${p.x*220+110} ${p.y*146+105} V${f.y*146-20} H${f.x*220+110} V${f.y*146+1}" fill="none" stroke="${c.done.includes(n)?'#617d4e':'#96886c'}" stroke-width="3"/>`
+ }).join('')).join('')}</svg>${list.map(f=>{
+ const done=c.done.includes(f.id),active=c.focus===f.id,locked=f.lock&&c.done.includes(f.lock),ok=g.can(a,f)
+ return `<button style="left:${f.x*220+10}px;top:${f.y*146}px" data-a="focus:${f.id}" class="node ${done?'done':active?'working':''}" ${ok?'':'disabled'}>${medal(f.id)}<small>${f.id==='h'?'歷史 · ':f.id==='a'?'架空 · ':''}${done?'已完成':locked?'互斥封鎖':active?c.progress+' / '+f.days+' 天':ok?f.days+' 天 · 可推行':f.days+' 天 · 等待'}</small>${f.title}<small>${bonus(f.bonus)}</small>${active?bar(100*c.progress/f.days):''}</button>`
+ }).join('')}</div></div>`,true)
+ }
+ if(popup==='dip'){
+ const i=sel,goal=g.goals[i]
+ return box('外交檔案',`<select id="nation">${ids.filter(j=>j!==a&&g.active(j)).map(j=>`<option value="${j}" ${i===j?'selected':''}>${names(j)} ／ ${blocs[g.nations[j].bloc]}</option>`).join('')}</select><p>關係 ${g.rel(a,i)}　政治點 ${Math.floor(c.pp)}　${g.war(a,i)?'交戰中':g.guarantees.includes(a+':'+i)?'已保證獨立':''}${goal===undefined?'':goal>g.day?'正當化剩 '+(goal-g.day)+' 天':'戰爭目標就緒'}</p>
+ ${g.actions(i).map(([l,cost,ok,h],k)=>btn('act:'+k,l+'　−'+cost+' 政治點<small>'+h+'</small>','choice',!ok||c.pp<cost)).join('')}<small>同陣營不得宣戰。此視窗開啟時時間暫停。</small>`)
+ }
+ if(popup==='mil')return box('整備與戰況',`<p>總軍力 ${c.army.toFixed(1)}　人力 ${c.men.toFixed(1)} 萬</p>${btn('train','擴編軍力 +5 ／ 消耗 30 政治點與 3 萬人力','choice',c.pp<30||c.men<3)}<h3>每週戰區壓力</h3>${fronts().join('')||'目前無交戰前線'}<h3>戰爭清單</h3>${g.wars.map(k=>'<p>'+k.split(':').map(names).join(' 對 ' )+'</p>').join('')||'目前和平'}`)
+ if(popup==='log')return box('事件日誌',g.log.map(t=>'<p>'+t+'</p>').join(''))
+ if(popup==='routes')return box('跨洋航線',routes.map(([x,y])=>'<p>'+reg(x).name+'　⇄　'+reg(y).name+'</p>').join('')+'虛線通往圖幅邊緣，代表與另一戰區相連。')
+ if(popup==='reset')return box('重新開局？','<p>未儲存進度將遺失，保留快速存檔。</p>'+btn('restart','返回劇本選擇','solid'))
+ if(popup==='guide')return box('推演說明',`<p>地圖操作：按住拖移、滾輪縮放、雙擊放大。手機可雙指縮放。星號為劇本首都，圓點為城市。搜尋後按定位，點倍率復位。</p><h3>一、選擇政府</h3><p>點選七國之一並開始推演。選定國策，按 1×、2×、4× 推進，每秒約 4、8、16 天。空白鍵暫停或繼續，彈窗期間時間凍結。</p><h3>二、維持工業與人力</h3><p>每日獲得政治點、人力及工廠建造進度。每累積 1,200 民廠工作日自動增加一座工廠。國策可開闢新路線，其他政府每月決策。</p><h3>三、改變歷史</h3><p>點外國地區進入外交，正當化 30 天後可宣戰。與敵方接壤或有航線時，每週依軍力、戰爭支持、補給及控制區數量結算，推進滿 100% 即接管。失去所有地區則結束。</p><p>六次歷史事件讓你決定世界走向。自由推演無固定終局。快速存檔僅留在此瀏覽器、此網址，讀檔後暫停。</p>`)
+ return ''
+}
+let lastMap=''
+function render(auto=false){
+ const scroll=app.querySelector('.sheets')?.scrollLeft||0
+ if(!auto||g.pending>=0)tip.hidden=true
+ const stamp=JSON.stringify([zoom,playing,g.owners,political,ids.map(i=>g.nations[i].bloc)])
+ if(!app.querySelector('.layout'))app.innerHTML='<div id="head"></div><div class="layout"><div id="info"></div><div id="board"></div></div><div id="dock"></div><div id="overlay"></div>'
+ const fill=(id       ,html       )=>{const box=document.getElementById(id) ;if(box.dataset.last!==html){box.innerHTML=html;box.dataset.last=html}}
+ fill('head',top());fill('info',dossier());fill('dock',dock());fill('overlay',dialog())
+ const rebuilt=lastMap!==stamp; if(rebuilt){
+  lastMap=stamp
+  document.getElementById('board') .innerHTML=map()
+  app.querySelector('.sheets') .scrollLeft=scroll
+ }else{
+  app.querySelectorAll                ('.area').forEach(path=>{
+   const r=path.dataset.r 
+   path.classList.toggle('selected',g.owners[r]===sel)
+   path.classList.toggle('chosen',region===r)
+  })
+ }
+ if(!auto||rebuilt)refreshAll()
+}
+function select(i       ,r=''){sel=i;region=r;city=''}
+function run(cmd       ){
+ const [op,arg]=cmd.split(':')
+ if(op==='resetview'||op==='plus'||op==='minus'){
+  const svg=app.querySelector               ('svg[data-t="'+arg+'"]') 
+  if(op==='resetview'){Object.assign(cameras[+arg],{x:275,y:295,k:1});repaint(svg)}else magnify(svg,op==='plus'?1.5:1/1.5)
+  return
+ }
+ if(['fit','restart','load'].includes(op)){for(const c of cameras)Object.assign(c,{x:275,y:295,k:1});zoom=-1;searchText='';city=''}
+ if(op==='towns'){showPlaces=!showPlaces;lastMap=''}
+ if(op==='borders'){showBorders=!showBorders;lastMap=''}
+ if(op==='lanes'){showLanes=!showLanes;lastMap=''}
+ if(op==='pick'){select(arg);if(innerWidth<=900)setTimeout(()=>app.querySelector('aside')?.scrollIntoView({behavior:'smooth'}),10)}
+ if(op==='home')select(g.player)
+ if(op==='zoom'){zoom=zoom===+arg?-1:+arg;if(zoom>=0&&cameras[zoom].k===1)cameras[zoom].k=1.17}
+ if(op==='layer')political=!political
+ if(op==='begin'){g.player=sel;playing=true;g.note(names(sel)+'政府就任 · 請選擇國策');region='';city=''}
+ if(op==='speed')speed=+arg
+ if(op==='dip'&&(sel===g.player||!g.active(sel)))select(ids.find(i=>i!==g.player&&g.active(i))||g.player)
+ if(['guide','tree','dip','mil','log','reset','routes'].includes(op))popup=op
+ if(op==='close')popup=''
+ if(op==='train'){const c=g.nations[g.player];if(c.men>=3&&c.pp>=30){c.men-=3;c.pp-=30;c.army+=5;g.note('完成擴編，軍力 +5')}}
+ if(op==='act'&&g.act(sel,+arg))say('已執行外交行動')
+ if(op==='focus'&&g.start(g.player,arg)){popup='';say(speed?'國策已啟動':'已選定國策，請按 1× 推進')}
+ if(op==='event'){g.resolve(+arg);speed=0;say('決議已生效，請選擇速度繼續')}
+ if(op==='restart'){g=new Game();select('de');playing=false;speed=0;popup='';zoom=-1;political=false}
+ if(op==='save'||op==='load')try{
+  if(op==='save'){localStorage.setItem(key,JSON.stringify(g));say('已在本機儲存 '+g.date())}
+  else{
+   const data=localStorage.getItem(key)
+   if(!data){say('此瀏覽器尚無地圖版快速存檔');return}
+   const v=JSON.parse(data)
+   if(!majors.includes(v.player)||!v.nations||!v.owners||!Number.isInteger(v.day))throw Error()
+   g=Object.assign(new Game(),v);playing=true;speed=0;popup='';zoom=-1;select(g.player);say('已載入 '+g.date())
+  }
+ }catch{say('無法存取存檔，請確認瀏覽器允許本機儲存')}
+ render()
+}
+app.addEventListener('click',e=>{
+ const el=(e.target           ).closest             ('[data-a],[data-r]')
+ if(!el)return
+ const {r,a}=el.dataset
+ if(r){select(g.owners[r],r);render();if(innerWidth<=900)app.querySelector("aside")?.scrollIntoView({behavior:"smooth"})}else if(a)run(a)
+})
+app.addEventListener('change',e=>{if((e.target           ).id!=='nation')return;select((e.target                     ).value);render()})
+app.addEventListener('pointermove',e=>{
+ const el=(e.target           ).closest             ('[data-r]'),id=el?.dataset.r
+ tip.hidden=!id
+ if(!id)return
+ const r=reg(id)
+ tip.textContent=(el?.dataset.city?el.dataset.city+' · ':'')+r.name+' ｜ '+names(g.owners[id])+'　工業 '+r.industry+'　駐軍 '+guard(id)
+ tip.style.left=Math.max(4,Math.min(innerWidth-tip.offsetWidth-8,e.clientX+14))+'px'
+ tip.style.top=Math.min(innerHeight-50,e.clientY+18)+'px'
+})
+app.addEventListener('pointerleave',()=>tip.hidden=true)
+document.addEventListener('keydown',e=>{
+ if((e.target           ).tagName==='INPUT')return; if(e.key==='Escape'&&popup)run('close')
+ if(e.key==='Enter'&&(e.target               ).dataset.r){const r=(e.target               ).dataset.r ;select(g.owners[r],r);render()}
+ if(e.code==='Space'&&playing&&!popup&&g.pending<0){e.preventDefault();run('speed:'+(speed?0:1))}
+})
+setInterval(()=>{
+ if(pointers.size||!playing||!speed||popup||g.pending>=0||!g.active(g.player)||app.matches(':active'))return
+ for(let j=0;j<speed;j++){g.tick();if(g.pending>=0||!g.active(g.player)){speed=0;break}}
+ render(true)
+},250)
+
+
+                                    
+const cameras=titles.map(()=>({x:275,y:295,k:1}))
+let showPlaces=true,showBorders=true,showLanes=true,city='',searchText=''
+const riverLines=[
+ ['9 47 8 48 7.6 49 8.4 50 6.9 51 5.5 52 4 52','8 48 11 49 13.5 48.6 16.4 48.2 19 47.8 19 46 20.4 44.8 25 43.7 29 45','35 55 30 54 30.5 50.5 35 48 33 46.5','20 49.5 20 50 22 50.8 21 52.2 18.7 53 18.9 54.3'],
+ ['98 33 100 27 103 28.7 104.6 28.8 106.5 29.5 108 30.6 110 31 112 30 113.4 29.6 114.3 30.6 116 29.8 118.8 32 120.6 32 121.6 31.5','96 35 102 34 103.8 36 106.4 39 107 40.6 111 40 110.5 35 113 34.9 115 35 117 36.7 119 37.7','103 25 106 24 108.5 23.8 111 23.5 113.5 22.5'],
+ ['-95 47 -93 45 -91 42 -91.5 40 -90 38 -89.2 37 -91 34 -91.1 31 -90 30 -89 29','-112 46 -110 48 -104 48 -100 47 -100 44 -96 42 -94.6 39 -90.3 38.6','-83 42 -80 43 -76 44 -73.5 45.5 -71 47 -66 49']
+]
+function lines(t       ,s       ){return 'M'+s.split(' ').map(i=>{const [x,y]=i.split(',').map(Number);return project(t,x,y).join(',')}).join('L')}
+const hills=[
+ [[6,45,15,47],[12,44,16,39],[14,45,21,41],[17,49,25,47.7],[-1.5,43,2.7,42.5],[5.7,59,9.4,62],[12,50,15,51]],
+ [[97,31,102,23],[104,34,111,33],[113,36,114,40],[118,28,116,25],[127,41,129,36],[136,35,140,38],[131,45,137,48],[110,27,112,25],[121,24.8,120.9,22.7]],
+ [[-128,58,-116,50],[-116,50,-106,39],[-122,42,-117,35],[-107,38,-104,28],[-86,34,-72,44],[-80,54,-68,49]]]
+const geography=titles.map((_,t)=>{
+ const list=regions.filter(r=>r.t===t)
+ const inked=new Map               ()
+ const outline=new Map               ()
+ const paths=list.map(r=>{
+ const path=r.pieces.map(part=>part.map(([x,y,u,v,key],idx)=>{
+  const flip=x>u||(x===u&&y>v),dx=u-x,dy=v-y,len=Math.hypot(dx,dy)
+  const pts         =[]
+  const count=Math.ceil(len/2.4),amp=(t===2&&(Math.abs(dx)<.01||Math.abs(dy)<.01))?.04:Math.min(1.65,len/15)
+  for(let j=1;j<count;j++){
+   const f=j/count,seed=(flip?count-j:j)+Math.min(x,u)*73+Math.min(y,v)*11
+   const d=amp*(flip?-1:1)*(.6*Math.sin(seed*23)+.4*Math.cos(seed*5)+Math.sin(seed*.39)*Math.sin(f*Math.PI))
+   pts.push((x+dx*f+d*dy/len).toFixed(2)+','+(y+dy*f-d*dx/len).toFixed(2))
+  }
+  const tail=pts.map(p=>'L'+p).join('')+'L'+u+','+v
+  const start='M'+x+','+y
+  outline.set(key,start+tail)
+  return (idx?'':start)+tail
+ }).join('')+'Z').join('')
+ inked.set(r.id,path);return path
+ }).join('')
+ const shore=[...outline].filter(([k])=>provinces.get(k) .length===1).map(a=>a[1]).join('')
+ const mountains=hills[t].map(([x,y,u,v])=>{
+ const [a,b]=project(t,x,y),[c,d]=project(t,u,v),n=Math.ceil(Math.hypot(a-c,b-d)/5)
+ return Array.from({length:n},(_,j)=>`<use href="#summit${t}" transform="translate(${a+(c-a)*j/n+3*Math.sin(j*37)} ${b+(d-b)*j/n+5*Math.sin(j*5)}) scale(${.6+.24*Math.cos(j*16)})"/>`).join('')
+ }).join('')
+ const under=`<defs><pattern id="net${t}" width="46" height="46" patternUnits="userSpaceOnUse"><path d="M0 46V0H46" fill="none" stroke="#bfd3c6" opacity=".29"/></pattern><clipPath id="dry${t}"><path d="${paths}"/></clipPath>
+ <g id="summit${t}"><path d="M-10 5L0-8 10 5 1 2-4 4Z" fill="#332e27"/><path d="M-10 5L0-8-2 0-6 2Z" fill="#fff1bc"/><path d="M2-3L6 4M0-2L3 3" stroke="#efe6c2" stroke-width=".7"/></g>
+ <pattern id="hatch${t}" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 6L6 0" stroke="#352917" opacity=".21" stroke-width=".55"/><circle cx="3" cy="2" r=".54" fill="#fbecc8" opacity=".4"/></pattern></defs>
+ <rect x="-2000" y="-2000" width="4600" height="4600" fill="url(#net${t})"/>
+ <g fill="none" stroke="#cedbb4" pointer-events="none" stroke-linejoin="round">${[21,12,6].map((w,j)=>`<path d="${shore}" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-width="${w}" opacity="${.07+j*.055}"/>`).join('')}</g>`
+ const over=`<g pointer-events="none"><g clip-path="url(#dry${t})"><rect width="560" height="600" fill="url(#hatch${t})"/><g class="peaks" opacity=".54">${mountains}</g>${riverLines[t].map(s=>`<path d="${lines(t,s.replace(/(-?[\d.]+) (-?[\d.]+)/g,'$1,$2'))}" vector-effect="non-scaling-stroke" stroke="#9bcace" stroke-width="1.25" opacity=".8" fill="none"/>`).join('')}</g>
+ ${t===2?'<path d="M8 394H150V498H8Z M8 502H150V588H8Z" stroke="#c0bc96" stroke-width=".8" fill="none"/><text x="15" y="409">阿拉斯加 · 插圖</text><text x="15" y="518">夏威夷 · 插圖</text>':''}</g>`
+ return {list,inked,outline,under,over}
+})
+function view(t       ){
+ const {list,inked,outline,under,over}=geography[t]
+ let border='',province=''
+ for(const [key,d] of outline){
+  const [a,b]=provinces.get(key) 
+  if(!b||g.owners[a]!==g.owners[b])border+=d
+  else province+=d
+ }
+ const areas=list.map(r=>{
+ const i=g.owners[r.id],fill=political?palette[ids.indexOf(i)%palette.length]:hues[g.nations[i].bloc]
+ return `<path class="area ${i===sel?'selected':''} ${region===r.id?'chosen':''}" data-r="${r.id}" tabindex="0" role="button" aria-label="${r.name}" fill="${fill}" stroke="${fill}" d="${inked.get(r.id)}"/>`
+ }).join('')
+ const lanes=routes.filter(l=>l.some(i=>reg(i).t===t)).map(([a,b],k)=>{
+ let p=reg(a),q=reg(b);if(q.t===t)[p,q]=[q,p]
+ const x=q.t===t?q.x:q.t<t?0:550,y=q.t===t?q.y:482+k*18
+ return `<path d="M${p.x} ${p.y} Q${x*.6+p.x*.4} ${y+50} ${x} ${y}"/>`
+ }).join('')
+ return `<article class="sheet"><header><b>0${t+1}　${titles[t]}戰區</b>${btn('zoom:'+t,zoom<0?'展開 ⤢':'全圖 ↙')}</header><div class="pane"><svg class="geo" data-t="${t}" tabindex="0" aria-label="${titles[t]}互動地圖" viewBox="0 0 550 590">
+ ${under}${areas}${over}<path class="internal" d="${province}"/><path class="outer" d="${border}"/><g class="lanes">${lanes}</g><g class="markers"></g></svg>
+ <div class="tools">${btn('minus:'+t,'−')}${btn('resetview:'+t,'100%','ratio')}${btn('plus:'+t,'＋')}</div>
+ <div class="north">${compassMark()}</div></div></article>`
+}
+function map(){
+ return `<div class="chart"><div class="mapbar"><b>局勢總圖</b>
+ <form id="locate"><input id="query" aria-label="尋找地點" placeholder="城市、省區或國家" autocomplete="off" list="places"><datalist id="places">${regions.map(r=>[r.name,...r.cities.map(p=>p.name)]).flat().concat(ids.map(names)).map(n=>'<option value="'+n+'"></option>').join('')}</datalist><button>定位</button></form>
+ ${btn('layer',political?'國別色':'陣營色')+btn('borders','省界',showBorders?'on':'')+btn('towns','城市',showPlaces?'on':'')+btn('lanes','航線',showLanes?'on':'')+btn('fit','全圖復位')}</div>
+ <div class="sheets ${zoom>=0?'zoom':''}">${zoom<0?[0,1,2].map(view).join(''):view(zoom)}</div>
+ <div class="routes"><span>★ 劇本首都　● 城市　━ 控制界　┄ 省區界</span>　滾輪縮放 · 拖曳平移 · 雙擊放大 · 點倍率復位 ${btn('routes','航線表 ↗')}</div>
+ <div class="legend">${political?'依控制方分色':blocs.map((b,i)=>`<span><i style="background:${hues[i]}"></i>${b}</span>`).join('')}　圖界與省區經簡化</div></div>`
+}
+                               
+const clampMap=(x       ,a       ,b       )=>Math.max(a,Math.min(b,x))
+function panel(svg              ){
+ const t=Number(svg.dataset.t),c=cameras[t],r=svg.getBoundingClientRect()
+ const unit=Math.min(r.width/550,r.height/590),s=c.k*unit
+ return {t,c,r,s,unit}
+}
+function repaint(svg              ){
+ const {t,c,r,s}=panel(svg)
+ if(!s)return
+ const level=Math.max(0,Math.floor(Math.log2(s)))
+ svg.querySelector('#hatch'+t)?.setAttribute('patternTransform','scale('+1/Math.pow(2,level)+')')
+ svg.querySelector('#net'+t)?.setAttribute('patternTransform','scale('+1/Math.pow(2,level)+')')
+ svg.querySelector('#summit'+t)?.setAttribute('transform','scale('+Math.min(1,1.65/s)+')')
+ c.x=clampMap(c.x,0,550);c.y=clampMap(c.y,0,590)
+ const w=r.width/s,h=r.height/s
+ svg.setAttribute('viewBox',[c.x-w/2,c.y-h/2,w,h].join(' '))
+ svg.parentElement .querySelector('.ratio') .textContent=Math.round(c.k*100)+'%'
+ svg.classList.toggle('noBorders',!showBorders)
+ svg.classList.toggle('noLanes',!showLanes)
+ const used           =[],markers         =[],labels         =[]
+ const visible=(x       ,y       )=>x>=1&&x<=r.width-1&&y>1&&y<r.height-1
+ const list=geography[t].list
+ const places=list.flatMap(d=>d.cities.map(p=>({...p,id:d.id})))
+ const focus=(p                      )=>p.id===region&&(!city||city===p.name)
+ places.sort((a,b)=>Number(focus(b))-Number(focus(a))||Number(b.capital)-Number(a.capital)||Number(majors.includes(g.owners[b.id]))-Number(majors.includes(g.owners[a.id])))
+ function write(x       ,y       ,name       ,cls       ,size       ,attrs       ,offsets           ){
+  const width=size*name.length+5
+  for(const [dx,dy] of offsets){
+   const left=x+dx-(dx<0?width:dx===0?width/2:0),top=y+dy-size*.62
+   if(left<2||left+width>r.width-2||top<2||top+size+4>r.height-4)continue
+   if(used.some(([l,u,a,b])=>left<a&&left+width>l&&top<b&&top+size+5>u))continue
+   used.push([left,top,left+width,top+size+4])
+   labels.push(`<text class="${cls}" ${attrs} x="${left+width/2}" y="${y+dy+size*.34}" font-size="${size}">${name}</text>`);return
+  }
+ }
+ const low=s<1.08
+ if(showPlaces)for(const p of places){
+  const x=(p.x-c.x)*s+r.width/2,y=(p.y-c.y)*s+r.height/2
+  if(low&&p.capital&&!majors.includes(g.owners[p.id])&&!focus(p))continue
+  if(!visible(x,y)||!p.capital&&!focus(p)&&s<1.15)continue
+  if(!focus(p)&&used.some(([l,u,a,b])=>x>l-3&&x<a+3&&y>u-3&&y<b+3))continue
+  used.push([x-5,y-5,x+5,y+5])
+  const tag=`data-r="${p.id}" data-city="${p.name}"`
+  const css=focus(p)?'marked':p.capital?'capital':'town'
+  markers.push(`<g class="${css}" ${tag} transform="translate(${x} ${y})">${focus(p)?'<circle r="11" class="ring"/>':''}${p.capital?'<path d="M0-7L2-2.3 7-2.2 3 1 4.3 6 0 3.2-4.3 6-3 1-7-2.2-2-2.3Z"/>':'<circle r="3.4"/>'}</g>`)
+  if(focus(p)||p.capital&&(!low||majors.includes(g.owners[p.id]))||s>=1.55){
+   write(x,y,p.name,css,p.capital?13:s>3?14:12,tag,[[9,0],[-9,0],[0,-14],[0,15],[7,14],[-7,-14]])
+  }
+ }
+ if(low){
+  const keys=[['brit','nf','core','pl','mo','it','ib','ua','se','ro','fi','nor','gr'],['nc','jp','man','fe','ind','kr','is','ph','scch','tw','sc'],['ce','cw','mid','cal','mx','ak','pac','tx','que','ny']][t]
+  for(const id of keys){
+   const d=reg(id),x=(d.x-c.x)*s+r.width/2,y=(d.y-c.y)*s+r.height/2
+   if(!visible(x,y))continue
+   if(id==='ak'||id==='pac')continue
+   const group=['brit','nf','core','pl','mo','it','ib','nc','jp','ce','mid','mx'].includes(id)
+   write(x,y,group?names(g.owners[id]):d.name.split('與')[0],group?'state':'district',group?15:11,`data-r="${id}"`,[[0,18],[0,-20],[0,31],[0,0]])
+  }
+ }else if(showBorders){
+  for(const d of list){
+   const x=(d.x-c.x)*s+r.width/2,y=(d.y-c.y)*s+r.height/2
+   if(visible(x,y))write(x,y,d.name,'district',13,`data-r="${d.id}"`,[[0,-20],[0,21],[0,-36]])
+  }
+ }
+ svg.querySelector('.markers') .innerHTML=`<g transform="translate(${c.x-w/2} ${c.y-h/2}) scale(${1/s})">${labels.join('')}${markers.join('')}</g>`
+}
+function refreshAll(){
+ app.querySelectorAll               ('svg.geo').forEach(repaint)
+ const q=document.querySelector                  ('#query')
+ if(q&&q!==document.activeElement)q.value=searchText
+}
+function magnify(svg              ,ratio       ,x        ,y        ){
+ const {c,s,r}=panel(svg),k=clampMap(c.k*ratio,.72,24)
+ const fx=((x??r.left+r.width/2)-r.left-r.width/2)/s,fy=((y??r.top+r.height/2)-r.top-r.height/2)/s
+ c.x+=fx*(1-c.k/k);c.y+=fy*(1-c.k/k);c.k=k
+ tip.hidden=true;repaint(svg)
+}
+function jump(q       ){
+ const canon=(s       )=>s.trim().replaceAll('台','臺').replace('北京','北平').replace('首爾','京城').replace('長春','新京')
+ const term=canon(q);if(!term)return
+ const places=regions.flatMap(d=>d.cities.map(p=>({p,d})))
+ const match=places.find(a=>a.p.name===term)||places.find(a=>a.d.name===term)||places.find(a=>names(a.d.owner)===term&&a.p.capital)||places.find(a=>a.p.name.includes(term)||a.d.name.includes(term))
+ if(!match){say('沒有符合的地點，請選擇建議清單');return}
+ const {p,d}=match
+ zoom=d.t;showPlaces=true;select(g.owners[d.id],d.id);city=p.name;searchText=p.name
+ Object.assign(cameras[zoom],{x:p.x,y:p.y,k:d.id.startsWith('tw')?9:4})
+ lastMap='';render()
+ app.querySelector('.chart')?.scrollIntoView({block:'nearest'})
+}
+app.addEventListener('submit',e=>{e.preventDefault();jump(document.querySelector                  ('#query') .value)})
+app.addEventListener('input',e=>{if((e.target           ).id==='query')searchText=(e.target                    ).value})
+const pointers=new Map                                                ()
+let dragged=false,canvas                   =null,downItem                 =null
+app.addEventListener('wheel',e=>{
+ const svg=(e.target           ).closest               ('.geo')
+ if(!svg||popup)return
+ e.preventDefault();magnify(svg,Math.exp(-clampMap(e.deltaY*(e.deltaMode?16:1),-350,350)*.0022),e.clientX,e.clientY)
+},{passive:false})
+app.addEventListener('dblclick',e=>{
+ const svg=(e.target           ).closest               ('.geo')
+ if(svg)magnify(svg,1.9,e.clientX,e.clientY)
+})
+app.addEventListener('pointerdown',e=>{
+ const svg=(e.target           ).closest               ('.geo')
+ if(!svg||e.button!==0||pointers.size&&canvas!==svg)return
+ if(!pointers.size){canvas=svg;dragged=false;downItem=(e.target           ).closest             ('[data-r]')}
+ pointers.set(e.pointerId,{x:e.clientX,y:e.clientY,ox:e.clientX,oy:e.clientY})
+ if(pointers.size>1)dragged=true
+ svg.setPointerCapture(e.pointerId)
+})
+app.addEventListener('pointermove',e=>{
+ const p=pointers.get(e.pointerId)
+ if(!p||!canvas)return
+ if(!dragged&&Math.hypot(e.clientX-p.ox,e.clientY-p.oy)<4)return
+ dragged=true;tip.hidden=true
+ const other=[...pointers.values()].find(x=>x!==p)
+ const {s,c}=panel(canvas),k=other?2:1
+ c.x-=(e.clientX-p.x)/s/k;c.y-=(e.clientY-p.y)/s/k
+ if(other){
+  const ratio=Math.hypot(e.clientX-other.x,e.clientY-other.y)/Math.max(1,Math.hypot(p.x-other.x,p.y-other.y))
+  magnify(canvas,ratio,(other.x+e.clientX)/2,(other.y+e.clientY)/2)
+ }else repaint(canvas)
+ p.x=e.clientX;p.y=e.clientY
+})
+function release(e             ){
+ if(!pointers.delete(e.pointerId))return
+ if(!pointers.size){
+  if(!dragged&&e.type==='pointerup'&&downItem?.dataset.r){
+   const id=downItem.dataset.r
+   select(g.owners[id],id);city=downItem.dataset.city||'';render()
+   if(innerWidth<=900)say((city||reg(id).name)+' ｜ '+names(sel)+' · 情報在地圖下方')
+  }
+  canvas=null;downItem=null
+ }
+}
+for(const type of ['pointerup','pointercancel','lostpointercapture']         )app.addEventListener(type,release)
+app.addEventListener('click',e=>{if((e.target           ).closest('.geo')&&e.detail>0)e.stopImmediatePropagation()},true)
+window.addEventListener('resize',refreshAll)
+render()
+</script></body></html>
