@@ -84,8 +84,54 @@ aside{padding:15px 21px;display:flex;flex-direction:column}.stamp{font:900 16px 
 .geo .internal{stroke:#473a2cd9;stroke-dasharray:3 2;stroke-width:.9}.noBorders .internal,.noLanes .lanes{display:none}.lanes path{stroke:#f2db9c;stroke-dasharray:4 6;stroke-width:1.1;opacity:.72}
 .geo text{fill:#fbf0ce;font-family:"Microsoft JhengHei",sans-serif;font-weight:700;paint-order:stroke;stroke:#152621e6;stroke-width:3px;stroke-linejoin:round;cursor:pointer}.markers text{text-anchor:middle}.markers .state{font-family:var(--serif);font-weight:900;letter-spacing:1px}.markers .district{fill:#ede1bd}.markers .capital{fill:#ffda75}.markers .marked{fill:#fff29e}.markers g{cursor:pointer;stroke:#28251c;stroke-width:1.2;fill:#fdf5d9}.markers .ring{fill:none;stroke:#ffe884;stroke-width:2}.markers text:hover{fill:#ffea4f}.tools{position:absolute;bottom:9px;right:8px;display:flex;gap:1px}.sheet .tools button{background:#1e2c24eb;min-width:30px;font:700 15px/29px Georgia,sans-serif;padding:1px 6px;color:#f5e5bb;border:1px solid #ab9b70}.sheet .tools .ratio{font-size:13px;min-width:54px}.north{position:absolute;top:8px;right:7px;width:41px;pointer-events:none;opacity:.85}.localfile{font-size:14px;background:#6c603418;padding:6px}.localfile small{color:#614831}
 @media(max-width:900px){.pane{height:399px;min-height:0;flex:auto}.sheets:not(.zoom) .sheet{flex:0 0 94%;scroll-snap-align:center}.zoom .pane{height:60vh}.chart .legend{font-size:11px}.sheet header{touch-action:pan-x pan-y}.north{width:33px}.mapbar{gap:5px}.mapbar button{padding:4px 7px}}
-</style></head><body><main id="app"></main><div id="tip" hidden></div><div id="toast" role="status"></div><script type="module">const blocs=['中立國','同盟國','軸心國','共產國際']
-const hues=['#96876f','#426e8e','#78494a','#a23634']
+.geo .markers text.operation{font-size:12px;font-weight:700;stroke:#3a2923;stroke-width:5px;paint-order:stroke;stroke-linejoin:round;fill:#ffdf8c;letter-spacing:.4px;pointer-events:none;text-anchor:middle}
+aside>small{color:#763f29;font-weight:bold;line-height:1.6}
+.tree .node{height:119px;font-size:14px}
+.tree .node small{line-height:1.25}
+.treewrap{max-height:67vh}
+
+#telegrams{position:fixed;top:100px;left:50%;transform:translateX(-50%);width:min(460px,92vw);z-index:15;pointer-events:none}
+#telegrams button{pointer-events:auto;display:block;width:100%;border:1px solid #cba666;border-left:5px solid #cba666;box-shadow:0 3px 14px #0008;margin-bottom:5px;text-align:left;padding:12px;animation:telegram-in .3s ease-out}
+@keyframes telegram-in{from{opacity:0;transform:translateY(-12px)}}
+aside details,.modal details{border-top:1px solid #8d785b;padding:7px 0;font-size:13px}
+summary{cursor:pointer;font-weight:bold}
+aside .alarm{display:block;border:2px solid #ca8b0f;background:#ffed9b;color:#4a3712;padding:5px}
+.effect{margin:4px 0;font-size:13px}
+.portrait{width:42px;vertical-align:middle;margin-right:10px}
+.officer{font-size:14px;font-weight:bold}
+.paper{border-block:4px double #604d2f;margin:12px 0;padding:14px 2px;font-family:serif;line-height:1.75}
+.modal table{width:100%;border-collapse:collapse;text-align:left;font-size:14px}
+.modal td,.modal th{padding:6px;border-bottom:1px solid #917e61}
+.modal input{width:100%;padding:10px;color:#413721;background:#f1e4c8}
+.modal .tree{width:1100px}
+.modal .tree .node{height:126px;font-size:13px}
+.modal .tree .node small{font-size:11.5px}
+.hud,.hud .clock,nav{flex-wrap:wrap;height:auto}
+.hud .clock button[data-a=finish]{width:auto;font-size:12px}
+aside{max-height:85vh;overflow:auto}
+@media(max-width:900px){aside{max-height:none}}
+#tip{white-space:pre-line;max-width:min(330px,80vw)}
+.geo .markers text.progress{fill:#fff1b2;paint-order:stroke;stroke:#35241c;stroke-width:4;stroke-linejoin:round;text-anchor:middle;font-weight:bold}
+.modal.wide{width:min(1180px,97vw)}
+aside>button,aside>details{flex-shrink:0}
+aside .localfile{order:-1}
+aside .folder{order:-3}
+aside .identity{order:-2}
+@media(min-width:901px){
+  aside{max-height:clamp(535px,68vh,745px)}
+  .clock{gap:5px}
+  .modal .treewrap{max-height:72vh}
+}
+@media(max-width:900px){
+  .hud .clock{display:flex;flex:1 1 100%;gap:4px;justify-content:space-between}
+  .hud .clock b{flex:1 1 43%;font-size:15px}
+  .hud .clock button:not([data-a=finish]){flex:1 0 20%}
+  .hud{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+  .hud .clock{grid-column:1/-1}
+  .hud .stat{min-width:0}
+}
+</style></head><body><main id="app"></main><div id="tip" hidden></div><div id="toast" role="status"></div><script type="module">const blocs=['中立國','同盟國','軸心國','共產國際','歐亞同盟','美洲防禦陣營']
+const hues=['#96876f','#426e8e','#78494a','#a23634','#69547c','#477364']
 const majors=['de','uk','fr','su','jp','cn','us']
 // 國名、領袖、政體、陣營、民廠、軍廠、兵力、人力（萬）、穩定度、戰爭支持度
 const countries                                                                                       ={
@@ -123,6 +169,11 @@ const countries                                                                 
  bg:['保加利亞','政府代表','簡化政體',0,5,2,16,12,60,32],
  gr:['希臘','政府代表','簡化政體',0,5,2,16,12,60,32],
  th:['暹羅','政府代表','簡化政體',0,5,2,16,12,60,32],
+ au:['澳洲','萊昂斯','議會民主',1,8,4,18,15,66,35],
+ nz:['紐西蘭','薩維奇','議會民主',1,4,2,10,6,72,30],
+ mg:['蒙古','根登','人民共和制',3,3,1,9,7,52,36],
+ cb:['加勒比','地方議會','共和制',0,3,1,9,11,60,32],
+ caa:['中美洲地峽','地方議會','共和制',0,3,1,9,11,60,32],
  mx:['墨西哥','卡德納斯','共和制',0,7,3,20,26,58,33]
 }
 const names=(id       )=>countries[id][0]
@@ -135,7 +186,7 @@ scot uk 蘇格蘭 2 愛丁堡:-3.2,55.95 格拉斯哥:-4.25,55.86| -3,55 -2,55.8
 wal uk 威爾斯 1 卡地夫:-3.18,51.48| -2.7,51.6 -3.1,52.6 -3,53.4 -4.6,53.4 -4.1,52.4 -5.3,51.8 -4,51.5
 ul uk 北愛爾蘭 1 貝爾法斯特:-5.93,54.6| -7.4,55.2 -6,55.2 -5.5,54.5 -6.3,54 -7.6,54.2 -8,54.5
 ie ie 愛爾蘭 2 *都柏林:-6.26,53.35| -7.4,55.2 -8,54.5 -7.6,54.2 -6.3,54 -6,53.4 -6.4,52.1 -9.8,51.5 -10.4,52.3 -9,53 -10,53.8 -9.8,54.4 -8.4,54.7 -8.3,55.2
-nf fr 法蘭西島 4 *巴黎:2.35,48.86 里爾:3.06,50.63| .1,49.5 1.6,50.1 2.55,51.1 4.1,49.95 5.8,49.5 4,47.4 1.3,47 -.7,48
+nf fr 法國北部（法蘭西島） 4 *巴黎:2.35,48.86 里爾:3.06,50.63| .1,49.5 1.6,50.1 2.55,51.1 4.1,49.95 5.8,49.5 4,47.4 1.3,47 -.7,48
 norm fr 諾曼第與布列塔尼 2 瑟堡:-1.6,49.6 南特:-1.55,47.22| .1,49.5 -.7,48 1.3,47 -.8,46.3 -3.3,47.4 -4.8,48.5 -3,48.8 -1.4,48.6 -1.9,49.7
 als fr 亞爾薩斯與洛林 3 史特拉斯堡:7.75,48.58| 5.8,49.5 6.4,49.45 7.55,49.05 8.15,48.95 7.55,47.55 6.9,47.4 4,47.4
 bord fr 阿基坦 2 波爾多:-.58,44.84 土魯斯:1.44,43.6| -.8,46.3 1.3,47 4,47.4 2,44 3.1,42.45 .7,42.8 -1.8,43.4 -1.1,45.6
@@ -172,7 +223,7 @@ hu hu 匈牙利 2 *布達佩斯:19.04,47.5| 16.95,48 18.9,48 21.9,48.2 20.5,46.1
 ba ba 南斯拉夫 3 *貝爾格勒:20.46,44.81 薩格勒布:15.98,45.81| 13.7,46.5 16.2,46.8 18.9,45.8 20.5,46.15 22.7,44.5 22.9,42.3 22.6,41.1 20.7,40.9 19.4,42.6 17.1,43.3 15,44.6 14.4,45.4
 ro ro 羅馬尼亞 3 *布加勒斯特:26.1,44.43| 21.9,48.2 24.8,47.8 26.2,48.55 28.6,48.5 30.35,46 28.9,45.3 28.6,43.7 25,43.7 22.7,44.5 20.5,46.15
 bg bg 保加利亞 2 *索菲亞:23.32,42.7| 22.7,44.5 25,43.7 28.6,43.7 27.9,42.1 26,41.7 22.9,42.3
-gr gr 希臘 2 *雅典:23.73,37.98| 20.7,40.9 22.6,41.1 22.9,42.3 26,41.7 26.2,40.7 24.1,40.8 23.7,39.9 22.6,40.35 23.35,38.8 24.05,37.7 22.7,38 23.2,36.6 21.5,36.9 21.1,38 22.8,38.3 20.1,39 / 23.4,35.55 26.3,35.2 25.4,34.95 23.6,35.2
+gr gr 希臘與愛琴海 2 *雅典:23.73,37.98| 20.7,40.9 22.6,41.1 22.9,42.3 26,41.7 26.2,40.7 24.1,40.8 23.7,39.9 22.6,40.35 23.35,38.8 24.05,37.7 22.7,38 23.2,36.6 21.5,36.9 21.1,38 22.8,38.3 20.1,39 / 23.4,35.55 26.3,35.2 25.4,34.95 23.6,35.2
 al al 阿爾巴尼亞 1 *地拉那:19.82,41.33| 19.4,42.6 20.7,40.9 20.1,39 19.35,40.7
 dk dk 丹麥 2 *哥本哈根:12.57,55.68| 8.65,54.9 8,56.5 10.6,57.75 10.1,55.5 9.9,54.8 / 11,55.7 12.6,56.1 12.6,55 11.5,54.9
 lt lt 立陶宛 1 *考納斯:23.9,54.9| 21.4,55.2 21,56.15 24.5,56.32 25,55.6 23.65,53.95 22.9,53.5 22.8,54.9
@@ -181,11 +232,15 @@ ee ee 愛沙尼亞 1 *塔林:24.75,59.44| 24.4,57.9 23.5,59.1 25.8,59.65 28.1,59
 by su 白俄羅斯 3 明斯克:27.56,53.9| 27.7,55.8 27.4,57.6 31,55.1 32,52.1 27.1,52 28,54
 ua su 烏克蘭 6 基輔:30.52,50.45 敖德薩:30.7,46.48 哈爾科夫:36.23,49.99| 27.1,52 32,52.1 35,50.65 40.2,50 39,47 36,46.5 34.3,46 32.4,46.4 31,46.55 30.35,46 28.6,48.5 26.2,48.55 26.6,51.5
 crime su 克里米亞 2 塞瓦斯托波爾:33.52,44.6| 32.4,46.4 34.3,46 35.3,45.4 36.5,45.4 35,44.9 33.65,44.35 33.5,45.1 32.45,45.45
-mo su 俄羅斯西部 9 *莫斯科:37.62,55.75 史達林格勒:44.5,48.71| 31,55.1 35,57.5 46,59 46,46.8 39,47 40.2,50 35,50.65 32,52.1
+mo su 莫斯科周邊 9 *莫斯科:37.62,55.75 史達林格勒:44.5,48.71| 31,55.1 35,57.5 46,59 46,46.8 39,47 40.2,50 35,50.65 32,52.1
 len su 列寧格勒州 5 列寧格勒:30.32,59.94| 28.1,59.5 29.8,59.95 30,60.2 32,61.5 37,63 46,63 46,59 35,57.5 31,55.1 27.4,57.6
-se se 瑞典南部 3 *斯德哥爾摩:18.07,59.33| 12,63 19.5,63 17.3,60.9 18.8,59.5 16.7,58.4 16.2,56.2 13,55.3 11.2,58.9 12.3,60
-no no 挪威南部 2 *奧斯陸:10.75,59.91| 12,63 12.3,60 11.2,58.9 10.7,59.85 8,58 6.5,58.2 5,59.6 5.5,61.6 8,63
-fi fi 芬蘭南部 2 *赫爾辛基:24.94,60.17| 21,63 21.4,60.5 23,59.8 27.3,60.55 30,60.2 32,61.5 31,63
+se se 瑞典 3 *斯德哥爾摩:18.07,59.33| 12,63 19.5,63 17.3,60.9 18.8,59.5 16.7,58.4 16.2,56.2 13,55.3 11.2,58.9 12.3,60
+no no 挪威 2 *奧斯陸:10.75,59.91| 12,63 12.3,60 11.2,58.9 10.7,59.85 8,58 6.5,58.2 5,59.6 5.5,61.6 8,63
+naf fr 法屬北非 4 阿爾及爾:3,36.7 奧蘭:-.6,35.7| -6,34 -5,35.7 -2,35 1,36.4 4,37 8,36.9 10,37.25 11,35 9,32 6,29 -6,29
+cau su 高加索油田 4 格羅茲尼:45,43.3| 37.6,45 39,47 46,46.8 46,41.3 42,42.8
+ural su 烏拉爾工業區 9 斯維爾德洛夫斯克:50,56| 46,59 51,62 54,60 53,54 54,49 50,46 46,46.8
+suez uk 埃及與蘇伊士 4 開羅:31,30 蘇伊士:32.5,30| 25,31.5 29,31 31.5,31.65 34.2,31.2 34,28 32.5,29.8 35,25 25,25
+fi fi 芬蘭 2 *赫爾辛基:24.94,60.17| 21,63 21.4,60.5 23,59.8 27.3,60.55 30,60.2 32,61.5 31,63
 `,
 `
 nc cn 河北 4 北平:116.4,39.91 天津:117.2,39.13 石家莊:114.5,38| 113.6,40.5 115.5,41 117.4,40.5 119.8,40 118.9,39.1 117.7,39 117.8,38.3 116.4,37.5 115.4,36 114,36.1 114.4,38
@@ -193,9 +248,9 @@ sx cn 山西 2 太原:112.55,37.87 大同:113.3,40.1| 110.5,40.5 113.6,40.5 114.
 sd cn 山東 3 濟南:117,36.65 青島:120.38,36.06| 117.8,38.3 119.2,37.1 120,37.4 121,37.8 122.7,37.4 122.3,36.9 120.6,36.5 120.2,35.95 119.3,35.1 118.6,34.5 116.4,34.7 115.4,36 116.4,37.5
 he cn 河南 2 鄭州:113.6,34.75 開封:114.3,34.8| 110.4,34.7 112.8,35.2 114,36.1 115.4,36 116.4,34.7 115.7,32.1 114,31.6 110.7,32.8
 sn cn 陝西 2 西安:108.94,34.34 延安:109.49,36.6| 106.1,35.5 108,37 109,39.4 110.5,40.5 110.6,37 110.4,34.7 110.7,32.8 109.5,31.8 106,32.8
-nw cn 西北諸省 1 蘭州:103.83,36.06 西寧:101.78,36.62| 95,42 101,41.9 106,42 109,39.4 108,37 106.1,35.5 106,32.8 102.2,33.7 95,34.6
+nw cn 西北（甘寧青） 1 蘭州:103.83,36.06 西寧:101.78,36.62| 95,42 101,41.9 106,42 109,39.4 108,37 106.1,35.5 106,32.8 102.2,33.7 95,34.6
 cha cn 察哈爾與綏遠 1 歸綏:111.67,40.82 張家口:114.88,40.81| 106,42 111,43.6 114,45 116.5,44.4 115.5,41 113.6,40.5 110.5,40.5 109,39.4
-scch cn 四川 3 成都:104.07,30.67 重慶:106.55,29.56| 98.5,32 102.2,33.7 106,32.8 109.5,31.8 108.7,29.2 105,28.1 103,26.5 101,27.2 99,29
+scch cn 西南大後方（四川） 3 成都:104.07,30.67 重慶:106.55,29.56| 98.5,32 102.2,33.7 106,32.8 109.5,31.8 108.7,29.2 105,28.1 103,26.5 101,27.2 99,29
 cc cn 湖北 3 武漢:114.3,30.6 宜昌:111.3,30.7| 109.5,31.8 110.7,32.8 114,31.6 115.7,32.1 116,29.9 114.1,29.5 112.6,29.9 108.7,29.2
 ah cn 安徽 2 合肥:117.27,31.86 安慶:117.05,30.51| 116.4,34.7 117.5,33.5 118.25,32 118.8,31 118.4,29.4 116,29.9 115.7,32.1
 ec cn 江蘇與京滬 6 *南京:118.8,32.06 上海:121.47,31.23 蘇州:120.59,31.3 徐州:117.2,34.26| 116.4,34.7 118.6,34.5 119.3,35.1 120.2,34.3 121.1,32.7 121.9,31.75 121.1,31.85 121.95,31.2 121.3,30.78 118.8,31 118.25,32 117.5,33.5
@@ -228,6 +283,11 @@ kyu jp 九州與琉球 3 福岡:130.4,33.59 長崎:129.87,32.75 那霸:127.68,26
 ind fr 越南北部 2 河內:105.85,21.03 海防:106.68,20.85| 103,22.5 106,23.1 108,21.55 106,19.9 105.8,18.4 107.1,16.9 105.8,16.6 104.2,19.5 102.1,21.6
 saig fr 越南南部與柬埔寨 2 西貢:106.7,10.78 金邊:104.93,11.56| 105.8,16.6 107.1,16.9 108.9,15.3 109.35,12 106.8,10.3 105,8.65 104.45,10.5 103,11 102.4,13.8 105.2,14.4
 lao fr 寮國 1 永珍:102.6,17.96| 101.8,21.25 103,22.5 102.1,21.6 104.2,19.5 105.8,16.6 105.2,14.4 104.6,17.3 101.1,18.3 100.5,20.3
+xin cn 新疆 2 迪化:89,43| 85,48 92,49 95,46 95,42 95,34.6 88,35.6 84,40
+mong mg 外蒙走廊 1 *烏蘭巴托:106.9,47.9| 95,46 98,50 108,51 116,48 116.5,44.4 114,45 111,43.6 106,42 101,41.9 95,42
+aus au 澳洲東部 6 *坎培拉:149,-35 雪梨:151,-33| 140,-17 145,-14 147,-18 153,-26 153,-32 149,-37 142,-38 140,-32
+nz nz 紐西蘭 3 *威靈頓:174,-41 奧克蘭:175,-37| 173,-34 176,-37 178,-38 175,-42 173,-40 174,-38 / 173,-41 174,-42 170,-47 166,-46 169,-44
+india uk 英屬印度 5 加爾各答:88.36,22.57| 83,26 89,26.8 92,25 92,22 89,21.5 87,21 83,18
 siam th 暹羅 3 *曼谷:100.5,13.75| 100.5,20.3 101.1,18.3 104.6,17.3 105.2,14.4 102.4,13.8 100.6,13.3 99.6,10.6 100.9,6.3 100.1,6.45 98.3,8.3 99.2,11.8 98,15.5 98.45,19.4
 mal uk 馬來亞 2 新加坡:103.82,1.35 吉隆坡:101.69,3.14| 100.1,6.45 100.9,6.3 102.35,6.1 104.3,1.52 103.75,1.25 101.28,2.95
 ph us 呂宋與菲律賓 2 馬尼拉:120.98,14.6 宿霧:123.9,10.3| 120.5,18.5 122.3,18.4 122,16.4 121.65,14.4 123.8,13.2 122,13.65 120.4,14.1 120,16 / 122,11.7 124.8,12.6 125.6,11 124,9.5 122.5,10 / 122,7 124,8.7 126.3,9.6 126.2,6 124.2,5.6 123.7,7.9
@@ -263,15 +323,28 @@ so us 美南內陸 3 納許維爾:-86.78,36.16 紐奧良:-90.07,29.95| -94.5,37 
 mxn mx 墨西哥北部 2 蒙特雷:-100.3,25.67| -117.15,32.53 -114.7,32.7 -111,31.33 -109,31.33 -106.5,31.78 -103.2,29.1 -101.4,29.75 -99.5,27.5 -97.2,25.95 -97.8,22.5 -105.5,22 -109,26 -112.8,31 -114.8,31.7 -111,26 -109.5,23 -112,24.4 -115,28
 mx mx 墨西哥中南部 3 *墨西哥城:-99.13,19.43 瓜達拉哈拉:-103.35,20.67| -105.5,22 -97.8,22.5 -96,19 -94.5,18.2 -91.5,18.65 -90.3,21.1 -86.8,21.5 -88.3,18.2 -90.9,17.8 -91.9,15.2 -95,16.3 -99.9,16.8 -104.7,19.2
 ak us 阿拉斯加 1 安克拉治:-149.9,61.2 朱諾:-134.4,58.3| -168,65 -164,67 -156,71.3 -149,70 -141,69.75 -141,60 -135,59.7 -130,56 -132,55 -138,58.2 -146,60.7 -151,59 -150.2,61.5 -153,59 -161,55 -166,53 -162,56 -157,58.8 -164,59 -166,62 -161,64
+green dk 格陵蘭與冰島 2 雷克雅維克:-22,64 努克:-52,64| -60,72 -46,75 -34,71 -40,67 -45,60 -51,62 / -26,66 -20,67 -15,65 -18,63 -24,63
+carib cb 加勒比海群島 2 *哈瓦那:-82.36,23.1| -84.9,21.9 -82.6,23.2 -80,23 -75,20.7 -74,20 -77.8,19.9 -81.3,22 -83.7,21.5
+canal caa 中美洲地峽（巴拿馬運河） 2 *巴拿馬城:-79.5,9| -92,14.5 -90.9,17.8 -88.3,18.2 -88,16 -83,15 -83,10 -79,9 -77.5,8.6 -78,7.5 -83,8 -87,13
 pac us 夏威夷與太平洋前哨 2 檀香山:-157.86,21.31| -159.85,22.05 -159.3,22.2 -159.5,21.92 / -158.27,21.57 -157.94,21.73 -157.64,21.28 -158,21.28 / -156.7,20.9 -156,20.75 -156.39,20.54 / -155.9,20.27 -155,19.7 -155.7,18.92 -156.05,19.76
 `]
                                                                  
 const project=(t       ,lon       ,lat       ,id='')         =>{
+ if(id==='green')return [418+(lon+60)*3.6,12+(75-lat)*5]
+ if(id==='aus')return [300+(lon-140)*10,403+(-lat-14)*6]
+ if(id==='nz')return [466+(lon-166)*7,477+(-lat-34)*7]
+ if(id==='india')return [3+(lon-83)*4,255+(26.8-lat)*8]
  if(id==='ak')return [14+(lon+169)*3,405+(72-lat)*4]
  if(id==='pac')return [16+(lon+160.5)*19,508+(23-lat)*17]
  return t===0?[(lon+12)*9.4,42+(63-lat)*15.3]:t===1?[(lon-94)*10,12+(54-lat)*9.2]:[(lon+132)*6.9,38+(64-lat)*10.5]
 }
 const edges=new Map                 ()
+// 同一索引代表同一戰略區，各省保有獨立控制權。
+const zones=[
+'brit scot wal ul','ie','nf norm als','bord sf','low be lu','rh han','core sax bav bad sil ep dan','poz pl kra lw vil','cz mor slk at ch','nor it nap','ib cat pt','hu ba ro bg al','gr','dk','lt lv ee','by len','ua crime','mo','se','no','fi','naf','cau','ural','suez',
+'nc sx sd he cha','sn nw','xin mong','scch yn gz','cc ah jx hn','ec zj','fj gx sc hk','tw twc tws','man jl hl','fe','krn kr','hok toh jp chu kan hro shi kyu','ind saig lao siam','india','mal ph is','aus','nz',
+'cw alb pra','ce que nov','west cal','rock nv az nm tx','mid mn ia lake mi oh pa','ny ne east seus fl so','mxn mx','ak pac','green','carib','canal'
+].map(s=>s.split(' '))
 const regions=boards.flatMap((rows,t)=>rows.trim().split('\n').map(line=>{
  const [meta,shape]=line.split('|')
  const [id,owner,name,val,...labels]=meta.trim().split(' ')
@@ -288,15 +361,30 @@ const regions=boards.flatMap((rows,t)=>rows.trim().split('\n').map(line=>{
    return [x,y,u,v,key]         
   })
  })
- return {id,name,owner,industry:Number(val),t,cities,pieces,x:cities[0].x,y:cities[0].y}
+ const industry=Number(val),capital=cities.some(c=>c.capital)
+ const oil=({cau:15,tx:10,is:10,ro:7,cal:6,suez:4,xin:3,ua:3,fe:2}                         )[id]||0
+ const strategic='no se fi green ural india aus nz ind canal carib man mal scch nw mong tw hl'.split(' ').includes(id)?4:1
+ const vp=capital?Math.max(12,industry*3):'ua cau ural is suez canal len fe green no india tw'.split(' ').includes(id)?12:Math.max(2,industry*2)
+ const zone=zones.findIndex(z=>z.includes(id))
+ return {id,name,owner,initialOwner:owner,mother:owner,vp,zone,resources:{industry,people:Math.max(1,industry*2),oil,strategic},neighbors:[]            ,industry,t,cities,pieces,x:cities[0].x,y:cities[0].y}
 }))
-const routes=[['ny','brit'],['ny','norm'],['pac','jp'],['cal','pac'],['pac','is'],['ak','fe'],['west','hok']]
-const links=[...Array.from(edges.values()).filter(a=>a.length===2),...routes,...'mo-fe ak-cw ul-scot brit-nf brit-low dk-se dan-ep mo-crime crime-ua tw-fj tw-kyu tws-ph kyu-kr kyu-hro kyu-shi shi-kan shi-hro hok-toh toh-chu krn-fe ph-is mal-is jp-kan'.split(' ').map(p=>p.split('-'))].filter((a,i,l)=>a[0]!==a[1]&&l.findIndex(b=>b.includes(a[0])&&b.includes(a[1]))===i)
+const routes='brit-no scot-no se-ee se-lv dk-no no-green green-brit nov-green que-green gr-suez naf-suez suez-india suez-mal gr-nap naf-sf mal-is ph-is is-aus aus-nz nz-pac aus-pac west-canal cal-canal east-canal carib-canal fl-carib brit-nf brit-low ul-scot dk-se mo-crime tw-fj tw-kyu tws-ph kyu-kr kyu-ec tws-ind saig-is kyu-hro kyu-shi shi-kan shi-hro hok-toh'.split(' ').map(p=>p.split('-')).concat([['ny','brit'],['ny','norm'],['pac','jp'],['cal','pac'],['pac','is'],['ak','fe'],['west','hok']])
+const links=[...Array.from(edges.values()).filter(a=>a.length===2),...routes,...'ural-fe xin-nw mong-fe mong-xin se-fi fi-len no-se no-fi lv-ee cau-ua cau-mo india-yn india-mal fl-carib carib-canal mx-canal rh-nf kyu-ec tws-ind saig-is mo-fe ak-cw ul-scot brit-nf brit-low dk-se dan-ep mo-crime crime-ua tw-fj tw-kyu tws-ph kyu-kr kyu-hro kyu-shi shi-kan shi-hro hok-toh toh-chu krn-fe ph-is mal-is jp-kan'.split(' ').map(p=>p.split('-'))].filter((a,i,l)=>a[0]!==a[1]&&l.findIndex(b=>b.includes(a[0])&&b.includes(a[1]))===i)
 const provinces=edges
+
+for(const [a,b] of links){
+ regions.find(r=>r.id===a) .neighbors.push(b)
+ regions.find(r=>r.id===b) .neighbors.push(a)
+}
+const provinceIndex=Object.fromEntries(regions.map(r=>[r.id,r]))
+function profile(id       ){
+ const r=provinceIndex[id],a=r.resources
+ return '戰略區 '+(r.zone+1)+' ｜ '+r.vp+' 勝利點 ｜ 工業 '+r.industry+' · 人力 '+a.people+' · 石油 '+a.oil+' · 戰略物資 '+a.strategic
+}
 
 ;
                                                                                         
-                                                                                                                
+                                                                                                                                                                            
 // 由左至右為工業、政治、國防。下方兩個外交節點互斥。
 const programmes                                           ={
  de:[2,0,'四年計畫','魯爾工業帶','合成燃料','重整內閣','柏林羅馬軸心','中歐中立協定','擴編國防軍','機動部隊','全國動員'],
@@ -304,10 +392,10 @@ const programmes                                           ={
  fr:[1,3,'公共工程','巴黎工業圈','國營兵工廠','人民陣線','英法協作','法蘇共同體','強化東部防線','改革總參謀部','預備役整編'],
  su:[3,1,'第二個五年計畫','烏拉工業區','工廠東遷','鞏固中央','共產國際路線','西方集體安全','紅軍現代化','整編軍區','保衛祖國'],
  jp:[2,0,'產業合理化','北九州重工','國家總動員','組建新內閣','三國同盟','太平洋和解','整編常備軍','海運補給網','擴充預備役'],
- cn:[1,3,'國民經濟建設','西南工業基地','沿海工廠內遷','統合地方政府','爭取盟國援助','聯蘇路線','整編中央軍','建設交通線','全民抗戰'],
- us:[1,0,'擴大新政','田納西河谷','民主兵工廠','爐邊談話','支援同盟國','延續中立法','海軍擴建案','選擇性徵兵','兩洋防務']
+ cn:[1,3,'國民經濟建設','西南工業基地','沿海工廠內遷','統合地方政府','爭取盟國援助','東方集體安全','整編中央軍','建設交通線','全民抗戰'],
+ us:[1,0,'擴大新政','田納西河谷','聯邦工業園區','爐邊談話','支援同盟國','延續中立法','海軍擴建案','選擇性徵兵','兩洋防務']
 }
-function tree(n       )        {
+function originalTree(n       )        {
  const [a,b,...t]=programmes[n]??[0,1,'經濟復甦','工業擴建','生產整合','政治改革','維持中立','尋求保障','軍隊整編','後勤擴充','國防動員']
  return [
  {id:'i',title:t[0],days:14,needs:[],bonus:{civ:3},x:0,y:0},
@@ -321,10 +409,106 @@ function tree(n       )        {
  {id:'mmm',title:t[8],days:35,needs:['mm','ii'],bonus:{army:22,ws:12},x:3,y:2}]
 }
 
+function branch(id       ,title       ,need       ,x       ,y       ,desc       ,locks         =[],bonus      ={},days=28)      {
+ return {id,title,needs:[need],x,y,desc,locks,bonus,days}
+}
+const branches                       ={
+ de:[
+ branch('pact','蘇德互不侵犯條約','p',1.5,2,'改善蘇德關係，開啟東方政策'),
+ branch('barb','巴巴羅薩計畫','pact',0,3,'對蘇宣戰，選定後勤目標',['axis'],{},30),
+ branch('axis','柏林—莫斯科軸心','pact',1,3,'劃分歐亞勢力，西方警覺大增',['barb']),
+ branch('japan','承認滿洲／親日軸心','mm',2,3,'增進日德關係與軍工',['china'],{mil:5}),
+ branch('china','重啟中德軍事合作','mm',3,3,'援華顧問與裝備，補給 +15%',['japan'])],
+ jp:[
+ branch('north','北進論（皇道派政變與大陸派）','p',1,2,'動盪 30 天後強化高寒作戰',['south']),
+ branch('south','南進論（海軍派南洋擴張）','p',2,2,'取得中南半島與南洋戰爭目標',['north','sea']),
+ branch('sea','重啟日英同盟（海洋妥協派）','ii',0,3,'歸還華東一區，解除封鎖',['south','h'])],
+ su:[
+ branch('heavy','五年計畫重工業化','iii',0,3,'重工業擴張',[],{mil:8,civ:5}),
+ branch('ural','大衛國戰爭動員（工業東遷烏拉爾）','heavy',0,4,'保全半數產能，動員後備軍',[],{army:25}),
+ branch('defend','一國社會主義防禦','p',1,2,'增強國土防禦',['export'],{army:18}),
+ branch('export','第三國際輸出革命','p',2,2,'滲透效率加倍，提前引發政變',['defend'])],
+ cn:[
+ branch('unify','整合地方軍系','m',2,2,'統合各地軍力',[],{army:15,st:8}),
+ branch('delay','抗戰持久戰略','unify',2,3,'降低日軍推進速度'),
+ branch('return','反攻大陸總動員','delay',2,4,'轉攻華北、東北與臺灣 +15%'),
+ branch('soviet','聯蘇制日路線','p',1,2,'獲得蘇聯援助',['tiger'],{mil:5,army:12}),
+ branch('tiger','美援飛虎隊空優計畫','ii',0,3,'東亞空域 +30，戰機升級',['soviet'])],
+ uk:[
+ branch('appease','綏靖政策','p',1,2,'緩和英德關係',['rearm'],{st:10}),
+ branch('rearm','提前重整軍備','p',2,2,'擴充戰備',['appease'],{army:16,mil:6}),
+ branch('empire','大英帝國聯邦化','ii',0,3,'徵召印度與加拿大資源',['proposal']),
+ branch('proposal','英法合併提案','mm',3,3,'改善互信，合併時政治點 +50',['empire'])],
+ fr:[
+ branch('extend','馬奇諾防線北延','mm',2,2,'低地失守仍可維持防線'),
+ branch('union','英法聯邦協商','p',1,2,'改善互信，合併時穩定度 +8',[],{st:8})],
+ us:[
+ branch('isolation','孤立主義法案','p',1.5,2,'確立中立政策',[],{st:8}),
+ branch('lease','租借法案','isolation',1,3,'向英國提供工業援助',['fortress','a']),
+ branch('fortress','美洲堡壘（門羅主義極限化）','isolation',2,3,'退出歐亞，組建美洲防禦陣營',['lease','h'],{civ:12}),
+ branch('arsenal','民主兵工廠','lease',1,4,'擴張戰時生產',[],{mil:14}),
+ branch('manhattan','曼哈頓戰略威懾計畫','arsenal',1,5,'自 1943 年起開放戰略打擊')]
+}
+function seedTree(n       )        {
+ const base=originalTree(n)
+ if(n==='jp')base[4].locks=['sea']
+ if(n==='us'){base[4].locks=['fortress'];base[5].locks=['lease']}
+ return [...base,...branches[n]??[]]
+}
+
+const additions                        ={
+ de:['拉攏波蘭','轉向西線速決','鐵路統籌','航空改革'],
+ uk:['北海巡防','王室海外辦公室','軍需統籌','帝國航運','航空改革'],
+ fr:['大陸防線','主動干涉','北非工業疏散','公共配給','海軍整編','航空改革','聯合採購'],
+ su:['大清洗與紅軍重組','西伯利亞鐵路','北極港口','航空改革','戰時配給'],
+ cn:['外援通道打通','內地軍需整合','公路聯運','航空改革'],
+ jp:['海軍整編','南洋航運','國內配給','航空改革','大陸鐵路','船廠擴充'],
+ us:['兩洋艦隊','航空改革','戰時配給','聯邦鐵路']
+}
+const extraKeys                      ={'拉攏波蘭':'woo','轉向西線速決':'west','大清洗與紅軍重組':'purge','大陸防線':'wall','主動干涉':'intervene','兩洋艦隊':'oceans','外援通道打通':'road'}
+const extraEffects                     ={woo:{pp:30},west:{army:12},purge:{st:-10,army:22},wall:{army:16},intervene:{ws:14},oceans:{mil:4},road:{st:5}}
+const politicalIds=['woo','pact','axis','japan','china','sea','soviet','tiger','lease','fortress','appease','union','proposal']
+const historical=['barb','west','purge','north','south','intervene','return','export','manhattan']
+const cacheTrees                       ={}
+function tree(n       )        {
+ if(cacheTrees[n])return cacheTrees[n]
+ const list=seedTree(n)
+ if(!additions[n])return list
+ const find=(id       )=>list.find(f=>f.id===id) 
+ const requires                      ={woo:'pact',west:'pact',purge:'mm',wall:'p',intervene:'p',road:'unify',oceans:'mm'}
+ additions[n].forEach((title,k)=>{
+  const id=extraKeys[title]||'development'+k
+  const need=requires[id]||(title.includes('航空')?'mm':['ii','m','iii','mm','ii','iii','mmm'][k])
+  list.push(branch(id,title,need,0,0,id==='woo'?'波蘭入盟，取消波蘭戰役':id==='west'?'對法宣戰':id==='intervene'?'保證波蘭獨立':id==='road'?'解鎖外援補給':id==='oceans'?'海軍 +24':title.includes('航空')?'空域力量 +15':'',[],extraEffects[id]||[{civ:4},{mil:4},{ws:7,st:5},{army:8}][k%4]))
+ })
+ for(const group of [['woo','west','barb','axis'],['wall','intervene']]){
+  for(const id of group)if(find(id))find(id).locks=group.filter(x=>x!==id)
+ }
+ if(n==='us'){
+  find('isolation').needs=[];find('p').needs=['isolation']
+ }
+ if(n==='uk')for(const id of ['proposal','empire'])find(id).any=['appease','rearm']
+ const counts=[0,0,0,0,0]
+ function level(f      )       {
+  return Math.max(0,...[...f.needs,...f.any??[]].map(id=>level(find(id))+1))
+ }
+ if(n==='su')find('ural').needs=['heavy','purge']
+ const result=[...list].sort((a,b)=>level(a)-level(b))
+ for(const f of result){
+  f.y=Math.max(level(f),0,...[...f.needs,...f.any??[]].map(id=>find(id).y+1))
+  while(counts[f.y]>=5)f.y++
+  f.x=counts[f.y]++
+  f.days=[35,42,49,56,70][f.y]||70
+  f.category=historical.includes(f.id)?'觸發事件':politicalIds.includes(f.id)?'外交動作':['ii','mm'].includes(f.id)?'解鎖法案':'數值修正'
+ }
+ for(const f of list)f.x+=(5-counts[f.y])/2
+ return cacheTrees[n]=list
+}
+
 ;
                                      
                                                                                                                                                         
-                                                                 
+                                                                               
 const events       =[
  {date:'1936-03-07',title:'萊茵蘭非軍事區危機',body:'德軍進入萊茵蘭。倫敦與巴黎正商議回應，歐洲戰後秩序面臨考驗。',choices:[
  {label:'接受既成事實',desc:'德國軍力 +10，德法關係 −20',grant:['de',{army:10}],rel:['de','fr',-20]},
@@ -345,7 +529,118 @@ const events       =[
  {label:'太平洋進入戰時',desc:'日美開戰，美國戰爭支持度 +35',war:['jp','us'],grant:['us',{ws:35}]},
  {label:'交換外交照會',desc:'日美停戰，關係 +50',peace:['jp','us'],rel:['jp','us',50]}]}]
 
+
+                                                                                                                   
+function crisis(date       ,title       ,body       ,when        ,i       ,a       ,b       )     {
+ return {date,title,body,when,choices:[
+ {label:a,desc:'動員資源，穩定度 −4、戰爭支持度 +7',grant:[i,{st:-4,ws:7}]},
+ {label:b,desc:'安定民心，穩定度 +6、戰爭支持度 −3',grant:[i,{st:6,ws:-3}]}]}
+}
+events[0].when={owner:['rh','de']}
+events[1].when={owner:['nc','cn']}
+events[2].when={owner:['cz','cz']}
+events[3].when={owner:['pl','pl'],flag:'poland'}
+events[4].choices[0].desc='英蘇中產出 +20%、補給 +15%，受航線影響，英美關係 +35'
+events[4].when={flag:'aid'}
+events[5].when={flag:'pacific'}
+events[5].title='珍珠港與太平洋衝突'
+events.push(
+ crisis('1937-08-13','淞滬會戰','京滬工業與民生正面臨雙重壓力。',{war:['jp','cn'],owner:['ec','cn']},'cn','動員沿海城市','優先疏散市民'),
+ crisis('1937-12-13','西南遷都會議','國民政府考慮西南縱深的行政安排。',{war:['jp','cn'],owner:['scch','cn'],after:'淞滬會戰'},'cn','擴大動員','整合地方行政'),
+ crisis('1938-03-12','中歐邊境危機','維也納傳來要求重新協商的電報。',{owner:['at','at']},'de','施加政治壓力','召開區域會議'),
+ crisis('1938-10-01','歐洲安全會議','捷克問題促使各國重新評估協防承諾。',{after:'慕尼黑協定'},'uk','加快備戰','延長談判'),
+ crisis('1936-01-01','蘇德互不侵犯條約','柏林與莫斯科交換外交文件。',{focus:['de','pact'],flag:'pact'},'su','調整邊境防務','維持民間交流'),
+ crisis('1939-09-02','北海航運緊急令','北海航道的商船保險費大幅上漲。',{war:['de','uk']},'uk','徵用商船','保障民間航運'),
+ crisis('1936-01-01','法國戰役','法國戰役展開，國防委員會要求統一戰時方針。',{war:['de','fr']},'fr','召集預備人員','維持城市運作'),
+ crisis('1936-01-01','維琪政權','新政府面臨復員與經濟重建的選擇。',{flag:'vichy'},'fr','保留戰備','優先民生'),
+ crisis('1936-01-01','巴巴羅薩計畫','德蘇邊境重啟戰事，戰時計畫進入執行階段。',{war:['de','su']},'de','全面動員','保留後備人口'),
+ crisis('1936-01-01','莫斯科近郊告急','縱深防線承受壓力，首都正在商議撤離。',{war:['de','su'],after:'巴巴羅薩計畫',flag:'moscow'},'su','保衛首都','保障撤離'),
+ crisis('1936-01-01','烏克蘭戰局','南部工業與糧食供給面臨危機。',{war:['de','su'],after:'巴巴羅薩計畫',flag:'ukraine'},'su','召集地方守軍','安置流離人口'),
+ crisis('1936-01-01','烏拉爾工廠復工','後方工廠接納了首批疏散人員。',{focus:['su','ural'],owner:['ural','su']},'su','加開輪班','先建安置區'),
+ crisis('1940-06-01','英倫空域警報','海外戰事影響本土防務。',{war:['de','uk'],owner:['brit','uk']},'uk','啟動戰時宣傳','維護日常秩序'),
+ crisis('1941-01-01','滇緬公路會議','外援通道開始運作，運輸名額有限。',{focus:['cn','road']},'cn','優先調撥軍需','優先民間物資'),
+ crisis('1941-12-08','太平洋戰時經濟','兩洋艦隊要求重新分配經費。',{war:['us','jp']},'us','加速動員','維持國內供給'),
+ crisis('1942-01-01','南洋資源再分配','南洋的資源將經由海上通道北運。',{owner:['is','jp']},'jp','優先戰時生產','保留當地配額'),
+ crisis('1936-01-01','北進論與軍部動盪','北進派要求各方接受新路線。',{focus:['jp','north']},'jp','推行動員','協調派系'),
+ crisis('1936-01-01','歐亞同盟成立','原有歐洲外交體系遭到挑戰。',{focus:['de','axis']},'uk','擴大備戰','保持外交管道'))
+
 ;
+const campaigns                                      ={
+ west:['de','fr','西線戰役'],east:['jp','cn','東亞戰線'],eastfront:['de','su','蘇德戰線']
+}
+                                                                                                              
+const doctrines                        ={
+ arden:{front:'west',side:'de',title:'阿登森林閃擊（曼施坦因方案）',tag:'阿登閃擊',days:42,detail:'略過防線，法北每週 +12%。失去制空或遭破譯則改為 −6%。'},
+ lowlands:{front:'west',side:'de',title:'繞道低地國平推',tag:'低地攻勢',days:56,detail:'介入低地戰事，當地 +8%，同盟國及美國支持度 +8。'},
+ frontal:{front:'west',side:'de',title:'正面強攻馬奇諾防線',tag:'正面攻勢',days:56,detail:'不向低地宣戰。法北 −25%，兩項裝備達中期且掌握制空後為 −8%。'},
+ hold:{front:'west',side:'fr',title:'固守馬奇諾防線',tag:'固守防線',days:56,detail:'法北減傷 25%。低地失守且未完成北延時失效。'},
+ reserve:{front:'west',side:'fr',title:'防線北延與機動預備隊',tag:'機動預備',days:56,cost:40,detail:'消耗 40 政治點及 300 民廠工作日，阿登加成折半。'},
+ blitz:{front:'east',side:'jp',title:'速戰決戰',tag:'集中強攻',days:90,detail:'華東與華中每週推進 +12%。'},
+ space:{front:'east',side:'cn',title:'以空間換時間',tag:'持久消耗',days:180,detail:'日軍推進減半，每月戰爭支持度 −3。'},
+ center:{front:'eastfront',side:'de',title:'中央集團軍直取莫斯科',tag:'中央攻勢',days:120,detail:'中央方向 +10%，第 180 天起須控制莫斯科或高加索以免補給衰減。'},
+ wing:{front:'eastfront',side:'de',title:'南翼優先奪取烏克蘭與高加索油田',tag:'南翼攻勢',days:120,detail:'南翼 +10%，第 180 天起須控制高加索或莫斯科以免補給衰減。'}
+}
+
+;
+const economies=['民用經濟','戰時經濟']
+const drafts=['志願兵役','廣泛徵兵']
+const policies=['懷柔自治','標準軍管','高壓徵發']
+const agencies=['偵察情報','密碼破譯','滲透煽動']
+const missions=[25,40,35],duration=[45,60,60]
+const theatre=['歐洲','東亞','北美']
+const sectors=['北大西洋','北海','地中海','西太平洋','印度洋',...theatre]
+const ports=['ny green brit nov que east','no brit scot low dk se','gr suez nap naf sf','tw jp is pac ak ph aus nz canal','india suez mal is ind'].map(s=>s.split(' '))
+const profiles                        ={
+ de:['總理','機動軍團','鋼鐵縱隊','蒼鷹航空隊','北海艦隊'],
+ uk:['首相','遠征軍團','皇家機動旅','本土航空隊','皇家艦隊'],
+ fr:['總理','大陸守備軍','機械化軍團','國土航空隊','地中海艦隊'],
+ su:['總書記','近衛軍團','草原機動軍','紅星航空隊','波羅的海艦隊'],
+ jp:['首相','常備軍團','大陸機動旅','海洋航空隊','聯合艦隊'],
+ cn:['軍事委員會委員長','中央軍團','機械化先導隊','志願航空隊','江防艦隊'],
+ us:['總統','遠征軍團','聯邦機動軍','自由航空隊','兩洋艦隊']
+}
+const phases=['戰間期','前期','中期','後期']
+const units=['步兵與火砲','裝甲戰車','主力戰機','主力艦艇']
+const roles=['地區守備與軍力評估','機動與戰線推進','戰區空域控制','跨海運輸與制海']
+const civic=[
+ ['改善勞動與民生條件',50,60,120,'工廠產出 −5%，完成後穩定度 +10'],
+ ['協調國內派系',35,0,90,'立即提升穩定度 5'],
+ ['全國戰時宣傳',45,45,90,'完成後戰爭支持度 +8'],
+ ['公開譴責敵對勢力',30,0,90,'對關係低於 −20 的主要國家，關係 −15、支持度 +5']
+]         
+const history=[
+ ['萊茵蘭','rh','de','1936-03-07','de'],['慕尼黑協定','cz','cz','1938-09-30','de'],['波蘭','pl','pl','1939-09-28','de'],['法國北部','nf','fr','1940-06-14','de'],['法國南部','sf','fr','1940-06-22','fr'],['烏克蘭','ua','su','1941-09-19','de'],['莫斯科','mo','su','1941-12-05','su'],['京滬','ec','cn','1937-12-13','jp'],['華北','nc','cn','1937-07-29','jp'],['南洋群島','is','low','1942-03-09','jp']
+]
+const liberation                      ={nf:'1944-08-25',ua:'1943-11-06',pl:'1945-01-17',ec:'1945-09-02',nc:'1945-09-02',is:'1945-09-02',cz:'1945-05-09'}
+const special                      ={
+ mo:'莫斯科門前攻防戰',suez:'蘇伊士運河易手',ec:'京滬會戰落幕',ua:'烏克蘭平原易幟',nf:'巴黎政局震盪',brit:'英倫三島告急',jp:'東京灣風雲',is:'南洋群島爭奪戰',canal:'兩洋門戶易手',cau:'高加索油田易手',ural:'工業後方告急',green:'北大西洋航道之爭'
+}
+const commentary                      ={mo:'首都外圍失守，烏拉爾成為政府最後的工業腹地。',suez:'兩洋之間的運輸線將隨之改道。',ec:'長江下游的工業與交通重心易主。',canal:'兩洋之間的航程與補給平衡出現變化。',nf:'巴黎的消息傳至北非，聯邦問題再度浮現。',cau:'油田的歸屬改變了東線補給局勢。'}
+function rule(multiplier       ,triggerText       ,recoverText       ,warningHint       ,statusLabel       ){return {multiplier,triggerText,recoverText,warningHint,statusLabel}}
+const atlantic=rule(.5,'德國海戰大捷、控制北線兩站或連續兩週失去北大西洋或北海','等待破交 120 天期滿、打通挪威或格陵蘭並恢復制海','北大西洋／北極補給線面臨封鎖風險','大西洋破交受損')
+const modifierDefs=[
+ {id:'lease',label:'租借法案',targets:'brit no green len fe',base:{output:.2,supply:.15},rules:[atlantic,rule(0,'軸心控制英倫本島','光復英倫並恢復航線',atlantic.warningHint,'對英援助中止'),rule(.25,'列寧格勒與遠東均失守或被封鎖','打通任一蘇聯港口',atlantic.warningHint,'蘇聯港口受阻')]},
+ {id:'road',label:'外援通道',targets:'india ind',base:{output:.2,supply:.25},rules:[rule(.3,'印度與中南半島均不友善','控制一站、結盟或將中立方關係提升至 20','外援通道僅存單線，失守將大幅折減','陸上外援受阻')]},
+ {id:'rush',label:'閃擊奇襲',targets:'mo cau',base:{push:.2,supply:.15},rules:[rule(-1,'對蘇戰爭滿 180 日且兩目標皆未取得','取得莫斯科或高加索，或結束對蘇戰爭','須奪取莫斯科周邊或高加索油田','後勤戰線拉長'),rule(0,'初期 90 天結束','結束對蘇戰爭','初期加成即將結束','奇襲期結束')]},
+ {id:'south',label:'南洋北運',targets:'is tw ind canal ak pac',base:{output:.2,supply:.25,oil:6},rules:[rule(.5,'同盟國封鎖兩洋、失去任一中繼站或西太平洋連失兩週','收復臺灣與中南半島、解除兩洋封鎖並恢復制海','南洋北運中繼站告急','海運受阻')]},
+ {id:'exile',label:'流亡韌性',targets:'nf brit mo naf ce ural',base:{pp:.45,restore:.04,threshold:10},rules:[rule(1,'首都失守但保有後方縱深','光復首都後恢復正常體制','首都危急，保有海外／後方縱深區可轉入流亡重組','流亡重組')]}
+]
+                                                                                                   
+
+function seaIndex(a       ,b       ){
+ const t=[a,b],has=(s       )=>s.split(' ').some(r=>t.includes(r))
+ if(has('suez')&&has('mal india')||has('india mal'))return 4
+ if(has('suez gr naf nap'))return 2
+ if(has('green ny nov que east fl carib'))return 0
+ if(has('brit scot low dk se no ul'))return 1
+ return 3
+}
+
+;
+
+
+
+
 
 
 
@@ -355,7 +650,7 @@ const clamp=(v       ,l=0)=>Math.max(l,Math.min(v,100))
 const ids=Object.keys(countries)
 function init(i       ){
  const [,,,bloc,civ,mil,army,men,st,ws]=countries[i]
- return {bloc,civ,mil,army,men,st,ws,pp:100,build:0,focus:'',progress:0,done:[]            }
+ return {ship:0,reserve:men*.4,stock:60,econ:false,draft:false,lastGain:0,projects:[]                            ,ends:[0,0,0,0],cool:[0,0,0,0],slots:[null,null]                                                ,buffs:{}                         ,control:Array(8).fill(50)            ,lost:Array(8).fill(0)            ,activeModifiers:[]                    ,base:0,threshold:100,air:majors.includes(i)?50:Math.max(3,mil*2),navy:Math.round(mil/2),armor:0,infantry:0,fighter:0,debt:0,bloc,civ,mil,army,men,st,ws,pp:100,build:0,focus:'',progress:0,done:[]            }
 }
 class Game{
  day=0;player='de';pending=-1
@@ -363,18 +658,637 @@ class Game{
  owners=Object.fromEntries(regions.map(r=>[r.id,r.owner]))                         
  relations                      ={};wars         =[];guarantees         =[]
  goals                      ={};fronts                      ={};log         =[]
+ aid=false;alert=0; union=''; vote=''; unrest=0; cipher=false; embargo=false
+ plans                                                   ={}
+ windows                      ={}; since                      ={}
+ logistics='';revolt='';intel                      ={}
+ static restore(v              ){
+  const g=new Game(),n=g.nations,o=g.owners
+  Object.assign(g,v)
+  g.owners={...o,...v.owners}
+  // 舊地圖中已完全退出的國家不因新省區復活。
+  for(const [area,source] of [['naf','sf'],['india','brit'],['cau','mo']]){
+   if(v.owners?.[source]&&!v.owners[area]&&!Object.values(v.owners).includes(o[area]))g.owners[area]=v.owners[source]
+  }
+  g.nations=Object.fromEntries(ids.map(i=>[i,{...n[i],...v.nations?.[i]}]))
+  for(const i of ids){
+   const c=g.nations[i]
+   if(!tree(i).some(f=>f.id===c.focus)){c.focus='';c.progress=0}
+  }
+  for(const w of g.wars.slice())if(g.since[w]===undefined){
+   g.since[w]=g.day
+   g.offer(...w.split(':')                   )
+  }
+  if(v.embargo===undefined)g.embargo=g.war('jp','cn')&&!g.has('jp','sea')
+  if(!v.seen)g.seen=events.flatMap((e,k)=>e.date<g.date()&&k<6&&k!==g.pending?[k]:[])
+  if(!v.archive)g.extras=[]
+  if(!v.archive)for(const t of [...g.log].reverse())g.archive.push({date:'',group:'舊紀錄',title:t,body:'',id:''})
+  if(v.pact===undefined)g.pact=g.has('de','pact')&&!g.war('de','su')
+  if(g.cipher){g.nations.fr.buffs['de:1']=g.day+90;g.cipher=false}
+  for(const i of ids){
+   const c=g.nations[i]
+   c.slots=[c.slots?.[0]??null,c.slots?.[1]??null]
+   c.cool=Array.from({length:4},(_,k)=>c.cool?.[k]??0)
+   c.ends=Array.from({length:4},(_,k)=>c.ends?.[k]??0)
+   c.control=Array.from({length:8},(_,k)=>c.control?.[k]??50)
+   c.lost=Array.from({length:8},(_,k)=>c.lost?.[k]??0)
+   if(!v.nations?.[i]?.activeModifiers)c.activeModifiers=[]
+   if(v.nations?.[i]?.ship===undefined){
+    const tier=c.done.includes('mmm')?3:c.done.includes('mm')?2:c.done.includes('m')?1:0
+    for(const k of ['ship','fighter','armor','infantry']         )c[k]=Math.max(c[k],tier)
+   }
+   if(c.focus)c.progress=Math.min(c.progress,(tree(i).find(q=>q.id===c.focus)?.days||1)-1)
+  }
+  g.flashes=[];g.checkUnion();g.updateModifiers()
+  return g
+ }
+ title(i       ){return i==='uk'&&this.union==='merged'?'英法聯邦':i==='fr'&&this.union==='vichy'?'維琪法國':names(i)}
+ has(i       ,k       ){return this.nations[i].done.includes(k)}
+ blocked(i       ,f      ){return [f.lock,...f.locks??[]].some(k=>k&&this.has(i,k))}
+ concession(){return ['ec','zj','ah','sd','fj'].find(r=>this.owners[r]==='jp')}
+ condition(i       ,id       ){
+  const c=this.nations[i]
+  if(i==='fr'&&this.union==='vichy'&&['h','a','union'].includes(id))return '維琪政權已退出同盟'
+  if(i==='uk'&&['proposal','empire'].includes(id)&&!this.has(i,'appease')&&!this.has(i,'rearm'))return '先完成綏靖或提早整軍'
+  if(['proposal','union'].includes(id)&&this.union)return '合併議題已結案'
+  if(['axis','pact'].includes(id)&&(!this.active('su')||this.war('de','su')))return '須與蘇聯和平共存'
+  if(id==='fortress'&&this.aid)return '已通過租借援助'
+  if(id==='woo'&&(!this.active('pl')||this.war('pl','de')))return '須與波蘭和平共存'
+  if(id==='west'&&(!this.active('fr')||this.friendly('de','fr')||this.day<(this.cease['de:fr']||0)))return '須能與法國交戰'
+  if(id==='barb'&&this.day<(this.cease['de:su']||0))return '仍在停戰協議期間'
+  if(id==='barb'&&(this.friendly('de','su')||!this.active('su')))return '須有非盟國的蘇聯'
+  if(id==='sea'){
+   if(this.war(i,'uk')||this.war(i,'us')||!this.active('uk')||!this.active('cn'))return '須與英美和平且中英仍在'
+   if(!this.concession())return '須能歸還一個華東占領區'
+  }
+  if(id==='ural'&&!this.foes(i).length)return '須處於戰時'
+  if(id==='return'){
+   const age=this.day-(this.since[pair('jp','cn')]??this.day)
+   if(!this.war('cn','jp')||age<180)return '對日抗戰滿 180 天（現 '+age+'）'
+   if(!['scch','yn','nw'].some(k=>this.owners[k]===i))return '需守住川、滇或西北'
+  }
+  if(id==='china'&&!this.active('cn'))return '中華民國已退出'
+  if(id==='empire'&&(this.owners.india!=='uk'||!this.active('ca')||this.nations.ca.bloc===5||this.war('uk','ca')))return '須保有印度及可合作的加拿大'
+  if(id==='h'&&i==='us'&&c.bloc===5)return '美洲防禦限定'
+  return ''
+ }
+ alarm(v       ){
+  this.alert=clamp(this.alert+v)
+  for(const i of ids)if(this.nations[i].bloc===1||i==='us')this.grant(i,{ws:v})
+ }
+ intervene(a       ,b       ){return a!=='us'||!this.has('us','fortress')||['ca','mx','cb','caa'].includes(b)}
+ effect(i       ,id       ){
+  const c=this.nations[i],n=this.nations
+  switch(id){
+   case 'pact':this.change('de','su',60);break
+   case 'barb':this.declare('de','su');break
+   case 'axis':
+    for(const a of ['de','su'])this.grant(a,{bloc:4})
+    for(const r of ['vil','lw','poz','pl','kra']){
+     const to=['vil','lw'].includes(r)?'su':'de'
+     if(['pl','su','de'].includes(this.owners[r]))this.capture(r,to)
+    }
+    this.alarm(32);this.note('歐亞同盟成立，東波蘭劃入蘇聯勢力圈，西部由德國接管');break
+   case 'japan':this.change(i,'jp',55);break
+   case 'china':this.change(i,'cn',65);this.grant('cn',{mil:5,army:8});n.cn.armor++;n.cn.infantry++;break
+   case 'north':if(i===this.player)this.goals.su=this.day+30;this.unrest=this.day+30;this.note('日本軍部動盪，穩定度暫降 20');break
+   case 'south':
+    for(const j of new Set(['ind','saig','lao','is'].map(r=>this.owners[r])))if(j!==i&&!this.friendly(i,j)){
+     if(i===this.player)this.goals[j]=this.day
+     else if(this.date()>='1940')this.declare(i,j)
+    }
+    break
+   case 'sea':this.capture(this.concession() ,'cn');this.embargo=false;this.grant(i,{bloc:n.uk.bloc||1});if(!n.uk.bloc)n.uk.bloc=1;this.change(i,'uk',85);break
+   case 'export':this.infiltrate('pl');break
+   case 'soviet':this.change(i,'su',60);break
+   case 'tiger':c.air+=30;c.fighter++;this.change(i,'us',60);break
+   case 'return':delete this.plans['cn:east'];break
+   case 'appease':this.change(i,'de',30);break
+   case 'empire':{
+    const recruits=Math.min(20,n.ca.men)
+    n.ca.men-=recruits
+    this.grant(i,{men:45+recruits,civ:6,mil:Math.ceil(this.factories('ca')[1]/2)})
+    this.grant('ca',{bloc:c.bloc})
+    break
+   }
+   case 'proposal':case 'union':this.change('uk','fr',45);break
+   case 'lease':if(!this.aid){this.change(i,'uk',35);this.aid=true}break
+   case 'fortress':
+    for(const j of this.foes(i))this.peace(i,j)
+    for(const j of ['us','ca','mx','cb','caa'])this.grant(j,{bloc:5})
+    this.guarantees=this.guarantees.filter(x=>!x.startsWith('us:'))
+    for(const j of ['ca','mx','cb','caa'])this.guarantees.push('us:'+j)
+    break
+  }
+
+  if(id==='mmm')c.air+=15
+  if(i==='uk'&&this.has('jp','sea')){if(!c.bloc)c.bloc=1;n.jp.bloc=c.bloc}
+  if(i==='de'&&this.has(i,'axis'))c.bloc=4
+  if(i==='su'&&this.has('de','axis'))c.bloc=4
+  if(i==='jp'&&this.has(i,'sea'))c.bloc=n.uk.bloc
+  if(i==='us'&&this.has(i,'fortress'))c.bloc=5
+ }
+ stability(i       ){return clamp(this.nations[i].st-(i==='jp'&&this.unrest>this.day?20:0))}
+ archive                                                                =[]
+ flashes                          =[]
+ extras         =[];autoPause=true;lastExtra=-999
+ printed                      ={};seen         =[]
+ zonesClosed=0;disrupt=0;pact=false
+ occupations                                           ={}
+ cores                      ={}
+ cease                      ={}
+ losses                      ={}
+ battles                                            ={}
+ factions                      ={}
+ leaders                      ={1:'uk',2:'de',3:'su',4:'de',5:'us'}
+ record(group       ,title       ,body='',id='',flash=false){
+  this.archive.push({date:this.date(),group,title,body,id})
+  this.log.unshift(this.date()+'　'+title)
+  this.log.length=Math.min(this.log.length,60)
+  if(flash)this.flashes.push({text:this.date()+'　'+title+(body?'　'+body:''),id})
+ }
+ faction(i       ){const k=this.nations[i].bloc;return this.factions[k]||blocs[k]||'中立國'}
+ policy(id       ){return this.occupations[id]?.policy??1}
+ core(id       ){return this.cores[id]||provinceIndex[id].owner}
+ occupied(id       ){return this.core(id)!==this.owners[id]}
+ policyChange(id       ,k       ){
+  const c=this.nations[this.player]
+  if(!policies[k]||!this.occupied(id)||this.owners[id]!==this.player||this.policy(id)===k||this.day<(this.occupations[id]?.next||0)||c.pp<10)return false
+  c.pp-=10;this.occupations[id]={policy:k,next:this.day+30};this.note(provinceIndex[id].name+' · '+policies[k]);return true
+ }
+ rate(id       ){return this.occupied(id)?[.4,.7,1][this.policy(id)]:1}
+ total(i       ){return this.land(i).reduce((s,r)=>s+r.vp,0)}
+ surrender(i       ){
+  const home=regions.filter(r=>r.owner===i)
+  return Math.round(1000*home.reduce((s,r)=>s+(this.owners[r.id]===i?0:r.vp),0)/home.reduce((s,r)=>s+r.vp,0))/10
+ }
+ rear(i       ){
+  const o=this.owners
+  return i==='fr'?o.naf===i:i==='su'?o.ural===i:i==='uk'&&(o.india===i||o.ce===i||this.friendly(i,o.ce))
+ }
+ exile(i       ){return this.rear(i)&&!this.land(i).some(r=>r.owner===i&&r.cities.some(p=>p.capital))}
+ limit(i       ){
+  const c=this.nations[i]
+  return Math.max(50,Math.min(80,65+2*Math.trunc((this.stability(i)-50)/10)+(this.exile(i)?10:0)-(c.threshold<100?10:0)))
+ }
+ capitulate(i       ){
+  if(this.vote||this.surrender(i)<this.limit(i)||!this.foes(i).length)return
+  const victor=this.foes(i).sort((a,b)=>this.score(b,i)-this.score(a,i))[0]
+  this.record('投降',this.title(i)+'投降',this.surrender(i)+'% 勝利點失守，'+this.title(victor)+'接管剩餘轄區。')
+  this.extras.push(this.archive.length-1)
+  for(const j of this.foes(i))this.peace(i,j)
+  for(const r of this.land(i))this.transfer(r.id,victor,'投降移交')
+ }
+ score(a       ,b       ){
+  const count=(x       ,y       )=>this.land(x).filter(r=>this.core(r.id)===y).reduce((s,r)=>s+r.vp,0)
+  return Math.round(count(a,b)-count(b,a)+((this.losses[b+':'+a]||0)-(this.losses[a+':'+b]||0))*2)
+ }
+ willingness(a       ,b       ){
+  return this.rel(a,b)+(countries[a][2]===countries[b][2]?20:0)+(this.foes(a).some(j=>this.war(b,j))?45:0)
+ }
+ diplomacy(op       ,b       ,value=''){
+  const a=this.player,c=this.nations[a],target=this.nations[b],boss=this.leaders[c.bloc]===a
+  if(op==='found'&&!c.bloc&&c.pp>=100&&this.stability(a)>=55){
+   const name=value.trim().slice(0,18)
+   if(!/^[\p{L}\p{N} ·—-]{1,18}$/u.test(name)||[...blocs,...Object.values(this.factions)].includes(name))return false
+   c.pp-=100;c.bloc=6+Object.keys(this.factions).length;this.factions[c.bloc]=name;this.leaders[c.bloc]=a;this.note('建立陣營 · '+name);return true
+  }
+  if(!target||a===b||!this.active(b))return false
+  if(op==='invite'&&boss&&!target.bloc&&!this.foes(b).some(j=>this.nations[j].bloc===c.bloc)&&this.willingness(a,b)>=50&&!this.war(a,b)){target.bloc=c.bloc;this.note(this.title(b)+'加入'+this.faction(a));return true}
+  if(op==='kick'&&boss&&this.friendly(a,b)){target.bloc=0;this.change(a,b,-30);this.note(this.title(b)+'被移出陣營');return true}
+  if(!this.war(a,b))return false
+  const score=this.score(a,b)
+  if(op==='cede'&&score>=15&&this.owners[value]===a&&this.core(value)===b){this.cores[value]=a;delete this.occupations[value]}
+  else if(op==='force'&&score>=35){for(const j of this.foes(b)){this.peace(b,j);this.cease[pair(b,j)]=this.day+180}}
+  else if(op!=='white'||score< -10)return false
+  this.peace(a,b);this.cease[pair(a,b)]=this.day+180
+  this.record('外交',this.title(a)+'與'+this.title(b)+'達成議和',op==='cede'?'割讓'+provinceIndex[value].name:op==='force'?'退出全部戰爭':'維持現狀，停戰 180 天')
+  this.updateModifiers();return true
+ }
+ known(i       ){return i===this.player||this.friendly(i,this.player)||this.buff(this.player,i,0)}
+ buff(i       ,j       ,k       ){return (this.nations[i].buffs[j+':'+k]||0)>this.day}
+ assign(slot       ,target       ,k       ){
+  const a=this.player,c=this.nations[a]
+  if(slot!==0&&slot!==1)return false
+  if(k===-1){c.slots[slot]=null;return true}
+  if(!agencies[k]||!this.active(target)||target===a||c.pp<missions[k])return false
+  c.pp-=missions[k];c.slots[slot]={target,k,end:this.day+duration[k]};this.note(agencies[k]+' · '+this.title(target));return true
+ }
+ taskDay(i       ){
+  const c=this.nations[i]
+  c.slots.forEach((m,s)=>{
+   if(!m||m.end>this.day)return
+   const {target:j,k}=m
+   if(k<2)c.buffs[j+':'+k]=this.day+(k===0?120:90)
+   else{this.grant(j,{st:-3});if(i==='su'&&this.has(i,'export'))this.infiltrate(j)}
+   this.record('情報',this.title(j)+' · '+(k===2?'內政騷動':agencies[k]+'完成'),['精確情報 120 天','破譯優勢 90 天','穩定度 −3'][k]);c.slots[s]=null
+  })
+  for(const k of [0,2])if(c.ends[k]===this.day){this.grant(i,k===0?{st:10}:{ws:8});this.note(civic[k][0]+'完成 · '+this.title(i))}
+ }
+ reform(k       ,j=''){
+  const i=this.player,c=this.nations[i],d=civic[k]
+  if(!d||c.pp<d[1]||this.day<c.cool[k]||k===3&&(!majors.includes(j)||j===i||!this.active(j)||this.rel(i,j)>=-20))return false
+  c.pp-=d[1];c.cool[k]=this.day+d[3];c.ends[k]=this.day+d[2]
+  if(k===1)this.grant(i,{st:5})
+  if(k===3){this.change(i,j,-15);this.grant(i,{ws:5})}
+  this.note(d[0]);return true
+ }
+ mobilize(k       ,i=this.player){
+  const c=this.nations[i]
+  if(k===0||k===1){
+   if(c.pp<40||c.projects.length>=3)return false
+   c.projects.push({k,left:k?950:800});c.pp-=40
+  }else if(k===2||k===3){
+   if(c.men<3||c.stock<40)return false
+   c.stock-=40;c.men-=3
+   if(k===2)c.army+=5
+   else{c.navy+=4;c.air+=6}
+  }else if(k===4||k===5){
+   if(c.pp<35)return false
+   if(k===4){if(!c.econ&&(c.ws<50||!this.has(i,'ii')))return false;c.econ=!c.econ}
+   if(k===5){if(!c.draft&&(c.ws<40||!this.has(i,'mm')))return false;c.draft=!c.draft}
+   c.pp-=35
+  }else return false
+  if(i===this.player)this.note(['民廠開工','軍廠開工','擴編陸軍','增編海空力量',economies[+c.econ],drafts[+c.draft]][k])
+  return true
+ }
+ stMult(i       ){const d=this.stability(i)-50;return 1+d*(d>=0?.005:.006)}
+ wsMult(i       ){const d=this.nations[i].ws-50;return 1+d*(d>=0?.004:.005)}
+ mod(i       ,key       ){
+  return this.nations[i].activeModifiers.reduce((v,m)=>v+((m.base                                  )[key]||0)*m.factor,0)
+ }
+ production(i       ){
+  const c=this.nations[i],[v,m]=this.factories(i)
+  const st=this.stMult(i),output=st*(c.ends[0]>this.day?.95:1)*(c.draft?.95:1)*(i==='jp'&&this.embargo?.7:1)*(1+this.mod(i,'output'))
+  let people=0,oil=this.mod(i,'oil'),materials=0
+  for(const r of this.land(i)){
+   const w=this.rate(r.id)
+   people+=r.resources.people*w;oil+=r.resources.oil*w;materials+=r.resources.strategic*w
+  }
+  const supply=(20+v*2+m*1.5+materials+oil)*(1+this.mod(i,'supply'))*(this.has(i,'china')?1.15:1)
+  const need=c.army*.65+c.air*.1+c.navy*.2
+  const fuel=Math.min(1,(oil+4)/Math.max(1,(c.air+c.navy)*.08))
+  const build=v*output*(c.econ?.85:1),stock=m*output*(c.econ?1.35:1)*.1
+  const men=Math.min(c.reserve,people*.00009*(c.draft?2:1))
+  return {v,m,people,oil,materials,supply,need,fuel,build,stock,men,pp:1.1*st+this.mod(i,'pp'),output}
+ }
+ daily(i       ){
+  const c=this.nations[i],p=this.production(i)
+  c.pp+=p.pp;c.men+=p.men;c.reserve=Math.max(0,c.reserve-p.men)
+  c.stock=Math.min(500,c.stock+p.stock)
+  const work=Math.max(0,p.build-c.debt);c.debt=Math.max(0,c.debt-p.build)
+  const project=c.projects[0]
+  if(project){
+   project.left-=work
+   if(project.left<=0){if(project.k)c.mil++;else c.civ++;c.projects.shift();this.note(this.title(i)+'完成'+(project.k?'軍用':'民用')+'工廠')}
+  }else{
+   c.build+=work
+   if(c.build>=1200){c.build-=1200;if(c.civ>c.mil*1.5)c.mil++;else c.civ++}
+  }
+  const gain=Math.min(c.men/.6,c.stock/8,.002*p.m+this.mod(i,'restore'),Math.max(0,countries[i][6]*1.25-c.army))
+  c.army+=gain;c.men-=gain*.6;c.stock-=gain*8
+  this.taskDay(i)
+ }
+ monthEffects(){
+  for(const i of ids){
+   if(!this.active(i))continue
+   const c=this.nations[i],p=this.production(i)
+   if(!this.foes(i).length&&p.supply>=p.need&&c.st<80)c.st=Math.min(80,c.st+.5)
+   if(this.foes(i).length&&this.day-c.lastGain>=180)this.grant(i,{ws:-1})
+   for(const r of this.land(i))if(this.occupied(r.id))this.grant(i,{st:-[0,r.vp>=10?.2:0,.6][this.policy(r.id)]})
+   for(const m of c.slots)if(m?.k===2)this.grant(m.target,{st:-1.2})
+   c.st=Math.round(c.st*10)/10
+  }
+ }
+ threat(id       ){
+  let v=0
+  for(const [k,x] of Object.entries(this.fronts)){
+   const [a,b]=k.split(':')
+   if(this.war(this.owners[a],this.owners[b]))v=Math.max(v,id===a?-x:id===b?x:0)
+  }
+  return Math.floor(v)
+ }
+ contested(id       ){return provinceIndex[id].neighbors.some(r=>this.war(this.owners[id],this.owners[r]))}
+ sea(){
+  const force=Object.fromEntries(ids.map(i=>{
+   const c=this.nations[i],p=this.production(i)
+   return [i,sectors.map((_,k)=>{
+    const bases=k<5?ports[k].filter(r=>this.owners[r]===i).length:this.land(i).filter(r=>r.t===k-5).length
+    return (k<5?c.navy*(1+.1*c.ship):c.air*(1+.1*c.fighter))*(.45+.55*p.fuel)*(.5+Math.min(6,bases)*.3)
+   })]
+  }))
+  for(const i of ids){
+   const c=this.nations[i],foes=this.foes(i)
+   c.control=sectors.map((_,k)=>{
+    const x=force[i][k],y=foes.reduce((n,j)=>n+force[j][k],0)
+    const v=y?clamp(Math.round(100*x/(x+y))):50
+    c.lost[k]=v<40?c.lost[k]+1:0
+    return v
+   })
+  }
+ }
+ updateModifiers(){
+  const o=this.owners,axis=(r       )=>o[r]==='de'||this.nations[o[r]].bloc===2
+  for(const i of majors){
+   const c=this.nations[i],old=c.activeModifiers,next                 =[]
+   const add=(k       ,x=-1,warn='',active=true)=>{
+    const def=modifierDefs[k],rule=def.rules[x]
+    const factor=active?(rule?.multiplier??1):0,status=active?(rule?.statusLabel||'正常生效'):'尚未觸發'
+    const previous=old.find(m=>m.id===def.id)
+    if((previous?.factor??0)!==factor||previous&&previous.status!==status){
+     const r=rule||def.rules[0]
+     this.record('修正',this.title(i)+' · '+def.label+' '+status+' ×'+Math.round(factor*100)+'%',rule?r.triggerText+'。'+r.recoverText:'補給條件達成。'+r.recoverText,'',true)
+    }
+    next.push({...def,factor,status,warning:warn})
+   }
+   const danger=(k       ,s       )=>{
+    const v=Math.max(...s.split(' ').map(r=>this.threat(r)))
+    return v>=60?modifierDefs[k].rules[0].warningHint+' · '+v+'%':''
+   }
+   if(this.aid&&['uk','su','cn'].includes(i)){
+    const blocked=(r       ,z       )=>o[r]!==i||this.contested(r)&&c.lost[z]>=2
+    const atl=this.disrupt>this.day||o.green==='de'&&o.no==='de'||c.lost[0]>=2||c.lost[1]>=2
+    add(0,i==='uk'&&axis('brit')?1:i==='su'&&blocked('len',1)&&blocked('fe',3)?2:i!=='cn'&&atl?0:-1,danger(0,'no green brit len fe')||(this.disrupt>this.day&&this.disrupt-this.day<=30?'破交剩 '+(this.disrupt-this.day)+' 天':''))
+   }
+   if(i==='cn'&&this.has(i,'road')){
+    const open=['ind','india'].filter(r=>o[r]===i||this.friendly(i,o[r])||!this.nations[o[r]].bloc&&this.rel(i,o[r])>=20&&!this.war(i,o[r]))
+    add(1,open.length?-1:0,open.length===1&&this.contested(open[0])?modifierDefs[1].rules[0].warningHint+' · '+this.threat(open[0])+'%':'')
+   }
+   if(i==='de'&&this.war(i,'su')){
+    const age=this.day-this.since[pair(i,'su')],miss=o.mo!==i&&o.cau!==i
+    const warn=age>=150&&age<180&&miss?'距後勤衰減剩 '+(180-age)+' 天，'+modifierDefs[2].rules[0].warningHint:age>=60&&age<90?'奇襲期剩 '+(90-age)+' 天':''
+    if(age===150&&miss&&!old.some(m=>m.warning.startsWith('距後勤')))this.record('修正',warn,'','mo',true)
+    add(2,age<90?-1:age>=180&&miss?0:1,warn)
+   }
+   if(i==='jp'&&o.is==='jp'){
+    const allied=(r       )=>this.nations[o[r]].bloc===1
+    add(3,allied('canal')&&allied('ak')&&allied('pac')||o.tw!==i||o.ind!==i||c.lost[3]>=2?0:-1,danger(3,'tw ind'))
+   }
+   if(['uk','fr','su'].includes(i)){
+    const warn=danger(4,i==='uk'?'brit':i==='fr'?'nf':'mo')
+    if(warn||this.exile(i))add(4,0,warn,this.exile(i))
+   }
+   for(const m of old)if(m.factor!==0&&!next.some(x=>x.id===m.id))this.record('修正',this.title(i)+' · '+m.label+'解除','局勢改變。'+m.rules[0].recoverText,'',true)
+   c.activeModifiers=next
+  }
+ }
+ transfer(r       ,i       ,reason=''){
+  const old=this.owners[r],d=provinceIndex[r],war=this.war(old,i)
+  if(old===i)return
+  let weeks=0,effort=0
+  for(const k of Object.keys(this.fronts))if(k.split(':').includes(r)){
+   const b=this.battles[k]
+   if(b&&b.weeks>weeks){weeks=b.weeks;effort=b.effort}
+   delete this.fronts[k];delete this.battles[k]
+  }
+  this.owners[r]=i;delete this.occupations[r]
+  const a=this.nations[i],b=this.nations[old],aw=a.ws,bw=b.ws,bs=b.st
+  if(war){a.lastGain=this.day;this.grant(old,{st:-2});if(d.vp>=10){this.grant(i,{ws:4});this.grant(old,{ws:-5})}}
+  const capital=d.cities.some(p=>p.capital),decisive=weeks>6&&effort>=120
+  const sea=decisive&&i==='de'&&['brit','no','green','scot'].includes(r)
+  if(sea)this.disrupt=this.day+120
+  const extra=war&&(capital||decisive||d.vp>=10||!!special[r])&&this.day-(this.printed[r]??-999)>180&&(capital||this.day-this.lastExtra>=30)
+  const title=sea?'大西洋／北海海戰大捷':special[r]||theatre[d.t]+' · '+d.name+(d.resources.oil?'油區':d.industry>=4?'工業區':'防區')+'易手'
+  const msg=this.title(i)+'自'+this.title(old)+'接管'+d.name
+  const body=[reason||title,profile(r),'拉鋸 '+weeks+' 週','戰爭支持度 '+this.title(i)+' '+(a.ws-aw)+' ／ '+this.title(old)+' '+(b.ws-bw),'原控制國穩定度 '+(b.st-bs),commentary[r]||'當地資源將依新政策重新分配。'].join(' · ')
+  this.record('戰報',extra||sea?title+' ｜ '+msg:msg,body,r,!extra||!this.autoPause)
+  if(extra){
+   this.printed[r]=this.day;if(!capital)this.lastExtra=this.day
+   if(this.autoPause)this.extras.push(this.archive.length-1)
+  }
+ }
+ weekly(){
+  this.sea();this.updateModifiers()
+  const count                      ={}
+  const hot=links.filter(([a,b])=>{
+   const i=this.owners[a],j=this.owners[b],k=a+':'+b
+   if(!this.war(i,j)){delete this.fronts[k];delete this.battles[k];return false}
+   count[i]=(count[i]||0)+1;count[j]=(count[j]||0)+1;return true
+  })
+  const forces=Object.fromEntries(Object.keys(count).map(i=>[i,this.power(i)/(1+.13*Math.sqrt(count[i]-1))]))
+  const updates                         =[]
+  for(const [a,b] of hot){
+   const i=this.owners[a],j=this.owners[b],key=a+':'+b
+   const recovery=(r       )=>this.occupied(r)?[1.1,1,.9][this.policy(r)]:1
+   const x=forces[i]*(this.occupied(a)&&this.policy(a)===2?.9:1),y=forces[j]*(this.occupied(b)&&this.policy(b)===2?.9:1)
+   const battle=this.battles[key]??={weeks:0,effort:0}
+   battle.weeks++;battle.effort+=x+y
+   const prev=this.fronts[key]||0
+   const sea=routes.some(l=>l.includes(a)&&l.includes(b))
+   const z=sea?seaIndex(a,b):5+provinceIndex[a].t
+   const advance=(u       ,v       ,dest       ,base       ,home       )=>{
+    const c=this.nations[u],control=c.control[z]
+    const amount=this.pressure(u,v,dest,base)
+    if(c.army<1||!c.men&&c.army<4)return 0
+    return (amount+(this.buff(u,v,1)?8:0))*this.wsMult(u)*(sea?(control>=60?1.2:control<40?.6:1):control>=60?1.06:1)*(1+(u==='de'&&v==='su'?this.mod(u,'push'):0))*(this.threat(home)>0?recovery(home):1)
+   }
+   const delta=32*(x-y)/Math.max(1,x+y)
+   const value=prev+advance(i,j,b,Math.max(0,delta),a)-advance(j,i,a,Math.max(0,-delta),b)
+   this.fronts[key]=value
+   if(Math.abs(value)>=100)updates.push(value>0?[a,b,i]:[b,a,j])
+   for(const [u,v] of [[i,j],[j,i]]){
+    const c=this.nations[u],loss=Math.min(c.army,.12+Math.min(1.5,forces[v]/150))/Math.sqrt(count[u])
+    c.army=Math.max(0,c.army-loss);c.men=Math.max(0,c.men-loss*.2)
+    this.losses[u+':'+v]=(this.losses[u+':'+v]||0)+loss
+   }
+  }
+  for(const [a,b,i] of updates)if(this.owners[a]===i&&this.war(i,this.owners[b]))this.capture(b,i)
+  for(const i of ids)this.capitulate(i)
+  this.updateModifiers()
+ }
+ eligible(index       ){
+  const e=events[index],w=e.when,o=this.owners
+  if(this.date()<e.date||this.seen.includes(index))return false
+  if(w?.flag==='aid'&&this.aid)return false
+  if(w?.after&&!this.seen.some(k=>events[k]?.title===w.after))return false
+  if(w?.owner&&o[w.owner[0]]!==w.owner[1]||w?.war&&!this.war(...w.war)||w?.focus&&!this.has(...w.focus))return false
+  if(e.choices[0].war){
+   const [a,b]=e.choices[0].war
+   if(!this.active(a)||!this.active(b)||this.war(a,b)||this.friendly(a,b)||this.day<(this.cease[pair(a,b)]||0))return false
+  }
+  switch(w?.flag){
+   case 'pact':return this.pact
+   case 'poland':return !this.has('de','woo')
+   case 'aid':return !this.has('us','fortress')&&this.nations.us.focus!=='fortress'
+   case 'pacific':return !this.has('us','fortress')&&!this.has('jp','sea')
+   case 'vichy':return this.union==='vichy'
+   case 'moscow':return o.by==='de'||this.contested('mo')||o.mo==='de'
+   case 'ukraine':return this.contested('ua')||o.ua==='de'
+  }
+  return true
+ }
+ snapshot(i       ){
+  const c=this.nations[i]
+  return {民廠:c.civ,軍廠:c.mil,軍力:Math.floor(c.army),政治點:Math.floor(c.pp),穩定度:c.st,支持度:c.ws,人力:Math.floor(c.men),海軍:c.navy,空軍:c.air,陣營:this.faction(i),戰爭:this.foes(i).map(j=>this.title(j)).join('、')||'無',勝利點:this.total(i),世代:[c.infantry,c.armor,c.fighter,c.ship].join('/')}
+ }
+ changes(i       ,before                             ){
+  return Object.entries(this.snapshot(i)).filter(([k,v])=>before[k]!==v).map(([k,v])=>k+' '+before[k]+' → '+v).join(' · ')
+ }
+ finish(i       ,f      ){
+  const c=this.nations[i]
+  if(f.id==='pact')this.pact=true
+  if(f.id==='woo'){if(!c.bloc)c.bloc=2;this.grant('pl',{bloc:c.bloc});this.change(i,'pl',60)}
+  if(f.id==='west')this.declare('de','fr')
+  if(f.id==='intervene')this.guarantees.push('fr:pl')
+  if(f.id==='oceans')c.navy+=24
+  if(f.title.includes('航空'))c.air+=15
+  if(['m','mm','mmm'].includes(f.id)){
+   const rank=['m','mm','mmm'].indexOf(f.id)+1
+   for(const key of ['armor','infantry','fighter','ship']         )c[key]=Math.max(rank,c[key])
+  }
+ }
+ audit(){
+  return history.map(([label,r,initial,date,after])=>{
+   const expected=this.date()<date||this.date()>=(liberation[r]||'9999')?initial:after
+   const ok=this.owners[r]===expected&&(r!=='sf'||this.date()<'1940-06-22'||this.date()>='1944-08-25'||this.union==='vichy')
+   return {label,ok,actual:this.title(this.owners[r]),expected:r==='sf'&&this.date()>='1940-06-22'&&this.date()<'1944-08-25'?'維琪法國':this.title(expected)}
+  })
+ }
+ checkUnion(){
+  if(!this.union&&this.owners.nf!=='fr'&&this.surrender('fr')>45&&this.active('fr')&&this.active('uk')&&!this.war('uk','fr')){
+   this.union='vote';this.vote='uk'
+  }
+ }
+ consent(yes        ){
+  if(this.union!=='vote')return
+  this.note(this.title(this.vote)+(yes?'同意英法合併':'否決英法合併'))
+  if(yes&&this.vote==='uk'){this.vote='fr';return}
+  this.vote=''
+  const n=this.nations,u=n.uk,f=n.fr
+  if(!yes){
+   this.union='vichy';f.bloc=0;f.focus='';f.progress=0
+   for(const j of this.foes('fr'))this.peace('fr',j)
+   this.note('維琪政權成立，法國退出戰事');return
+  }
+  const [v,m]=this.factories('fr'),[b,d]=this.factories('uk'),foes=this.foes('fr')
+  this.union='merged'
+  if(this.has('uk','proposal'))u.pp+=50
+  if(this.has('fr','union'))this.grant('uk',{st:8})
+  for(const r of this.land('fr')){this.transfer(r.id,'uk','聯邦合併');this.cores[r.id]='uk'}
+  u.civ=b+v;u.mil=d+m;u.base=this.land('uk').reduce((s,r)=>s+r.industry,0)
+  for(const k of ['army','men','navy','air','build']         ){u[k]+=f[k];f[k]=0}
+  f.civ=f.mil=0;f.focus=''
+  for(const j of foes){this.peace('fr',j);this.declare('uk',j)}
+  if(this.player==='fr'){this.player='uk';this.goals={}}
+  this.note('英法聯邦成立，剩餘領土與軍工、海空力量已合併')
+ }
+ infiltrate(j       ){
+  if(!this.active(j)||this.friendly('su',j)||this.revolt)return
+  this.intel[j]=(this.intel[j]||0)+(this.has('su','export')?50:25)
+  if(this.intel[j]>=100){this.revolt=j;this.intel[j]=0}
+ }
+ agitation(coup        ){
+  const i=this.revolt;if(!i)return
+  if(coup){this.grant(i,{bloc:this.nations.su.bloc,st:-12});this.change(i,'su',80)}
+  else this.grant(i,{st:-30,army:-12})
+  this.note(this.title(i)+(coup?'發生親蘇政變':'爆發赤潮內亂'));this.revolt=''
+ }
+ offer(a       ,b       ){
+  for(const [front,[x,y,name]] of Object.entries(campaigns)){
+   if(pair(a,b)!==pair(x,y)||this.friendly(x,y)||!this.active(x)||!this.active(y))continue
+   for(const side of [x,y]){
+    const key=side+':'+front,plan=this.plans[key]
+    if(plan){
+     if(plan.start<0&&this.war(a,b))this.activate(key)
+     continue
+    }
+    const options=Object.keys(doctrines).filter(k=>doctrines[k].side===side&&doctrines[k].front===front)
+    if(side==='cn'&&this.has('cn','return'))continue
+    if(!options.length||this.windows[key]>this.day)continue
+    this.windows[key]=this.day+30
+    if(this.player===side)this.note(name+' · 可於戰役方針選擇計畫')
+    else this.choose(options[0],side)
+   }
+  }
+ }
+ choose(id       ,i=this.player){
+  const d=doctrines[id];if(!d||i!==d.side)return false
+  const k=i+':'+d.front,c=this.nations[i],cost=d.cost||0
+  if(!(this.windows[k]>this.day)||this.plans[k]||c.pp<cost)return false
+  c.pp-=cost;if(cost)c.debt+=300
+  this.plans[k]={id,start:-1,end:this.windows[k]};delete this.windows[k]
+  const [a,b]=campaigns[d.front]
+  if(this.war(a,b))this.activate(k)
+  this.note(this.title(i)+'選定'+d.title);return true
+ }
+ activate(k       ){
+  const p=this.plans[k];p.start=this.day;p.end=this.day+doctrines[p.id].days
+  if(p.id==='lowlands'){this.alarm(8);for(const i of ['be','low','lu'])if(this.nations[i])this.declare('de',i)}
+  if(['wing','center'].includes(p.id))this.logistics=p.id
+ }
+ running(id       ){
+  const d=doctrines[id],p=this.plans[d.side+':'+d.front]
+  return !!p&&p.id===id&&p.start>=0&&p.end>this.day
+ }
+ exposed(){return this.buff('fr','de',1)||this.nations.de.control[5]<40}
+ pressure(i       ,j       ,r       ,v       ){
+  const o=this.owners
+  if(i==='de'&&['be','low','lu'].includes(r)&&this.running('lowlands'))v+=8
+  if(i==='de'&&j==='fr'&&['nf','norm','als'].includes(r)){
+   if(this.running('arden'))return v+(this.exposed()?-6:this.running('reserve')?6:12)
+   const c=this.nations.de
+   const lost=o.be==='de'||o.low==='de'
+   if(this.running('reserve')||(this.running('frontal')||this.running('hold'))&&(!lost||this.has('fr','extend'))){
+    v*=this.running('frontal')&&c.armor>=2&&c.infantry>=2&&c.control[5]>=60?.92:.75
+   }
+  }
+  if(i==='jp'&&j==='cn'){
+   if(this.running('blitz')&&['ec','ah','zj','cc','jx','hn'].includes(r))v+=12
+   if(!this.has('cn','return')){
+    if(this.has('cn','delay'))v*=.7
+    if(this.running('space'))v*=.5
+   }
+   if(this.nations.cn.air>this.nations.jp.air)v*=.85
+  }
+  if(i==='cn'&&j==='jp'&&this.has(i,'return')&&'nc sd sx cha man jl hl tw twc tws'.split(' ').includes(r))v+=15
+  if(i==='jp'&&this.has(i,'north')&&this.day>=this.unrest){
+   if(j==='su')v+=9
+   if(['fe','hl','jl','hok'].includes(r))v+=7
+  }
+  if(i==='jp'&&this.has(i,'south')&&['ind','saig','lao','is'].includes(r))v+=12
+  if(i==='de'&&j==='su'){
+   if(this.running('center')&&['by','mo','vil'].includes(r)||this.running('wing')&&['ua','crime','cau','lw'].includes(r))v+=10
+   
+  }
+  return v
+ }
+ shortage(){
+  return this.war('de','su')&&this.day-this.since[pair('de','su')]>=180&&this.owners.mo!=='de'&&this.owners.cau!=='de'
+ }
+ decisions(){
+  const a=this.player,c=this.nations[a]
+  const out                                   =[
+   ['提升空域控制度 +20',45,true,()=>{c.air+=20}],
+   ['更新裝甲與步砲世代',60,c.armor<3||c.infantry<3,()=>{c.armor++;c.infantry++}]
+  ]
+
+
+  if(a==='us')for(const j of this.foes(a)){
+   const t=this.nations[j]
+   out.push(['戰略打擊 · '+this.title(j)+'（須完成威懾計畫並到達 1943 年）',100,this.has(a,'manhattan')&&this.date()>='1943'&&t.threshold===100,()=>{
+    t.civ=Math.ceil(t.civ*.7);t.mil=Math.ceil(t.mil*.7);t.threshold=70;this.capitulate(j)
+   }])
+  }
+  return out
+ }
+ decide(index       ){
+  const action=this.decisions()[index],c=this.nations[this.player]
+  if(!action||!action[2]||c.pp<action[1])return false
+  c.pp-=action[1];action[3]();this.note(action[0]);return true
+ }
  date(){return new Date(Date.UTC(1936,0,1+this.day)).toISOString().slice(0,10)}
- note(m       ){this.log.unshift(this.date().replaceAll('-','.')+'　'+m);this.log.splice(60)}
+ note(m       ){this.record('政務',m)}
  land(i       ){return regions.filter(r=>this.owners[r.id]===i)}
  active(i       ){return Object.values(this.owners).includes(i)}
  factories(i       ){
-  const c=this.nations[i],base=regions.filter(r=>r.owner===i).reduce((a,r)=>a+r.industry,0)
-  const n=this.land(i).reduce((a,r)=>a+r.industry,0),s=Math.min(1,n/(base||1)),e=Math.max(0,n-base)*.5
+  const c=this.nations[i],base=c.base||regions.filter(r=>r.owner===i).reduce((a,r)=>a+r.industry,0)
+  const n=this.land(i).reduce((a,r)=>a+r.industry*this.rate(r.id),0),s=Math.min(1,n/(base||1))*(this.has(i,'ural')&&this.owners.ural===i?.5:1)+(this.has(i,'ural')&&this.owners.ural===i?.5:0),e=Math.max(0,n-base)*.5
   return [Math.round(c.civ*s+e),Math.round(c.mil*s+e)]
  }
  power(i       ){
-  const c=this.nations[i],[v,m]=this.factories(i)
-  return this.active(i)?c.army*(.55+c.ws/100)*Math.min(1.4,.42+(m+v*.32)*3/c.army):0
+  if(!this.active(i))return 0
+  const c=this.nations[i],p=this.production(i)
+  return (c.army+.12*c.navy+.12*c.air)*Math.min(1.1,p.supply/Math.max(1,p.need))*(.85+.15*p.fuel)*(1+.035*c.armor+.035*c.infantry)*(.85+Math.min(.25,p.m/160))*(c.stock<5?.75:1)*(c.bloc===5?1.15:1)
  }
  friendly(a       ,b       ){return !!this.nations[a].bloc&&this.nations[a].bloc===this.nations[b].bloc}
  rel(a       ,b       ){return this.relations[pair(a,b)]??(this.friendly(a,b)?55:0)}
@@ -382,38 +1296,56 @@ class Game{
  war(a       ,b       ){return this.wars.includes(pair(a,b))}
  foes(a       ){return ids.filter(i=>this.war(a,i))}
  declare(a       ,b       ,call=true){
-  if(a===b||this.war(a,b)||!this.active(a)||!this.active(b)||this.friendly(a,b))return
-  this.wars.push(pair(a,b));this.relations[pair(a,b)]=-100;this.note(names(a)+'向'+names(b)+'宣戰')
-  if(call)for(const i of ids)if(this.guarantees.includes(i+':'+b))this.declare(i,a,false)
+  if(call&&!this.intervene(a,b)||a===b||this.war(a,b)||!this.active(a)||!this.active(b)||this.friendly(a,b))return
+  if(this.day<(this.cease[pair(a,b)]||0))return
+  if(!this.foes(a).length)this.nations[a].lastGain=this.day
+  if(!this.foes(b).length)this.nations[b].lastGain=this.day
+  if(pair(a,b)==='de:su')this.pact=false
+  this.losses[a+':'+b]=this.losses[b+':'+a]=0
+  this.grant(b,{ws:15})
+  this.wars.push(pair(a,b));this.since[pair(a,b)]=this.day;this.offer(a,b);if(pair(a,b)==='cn:jp'&&!this.has('jp','sea'))this.embargo=true;this.relations[pair(a,b)]=-100;this.note(this.title(a)+'向'+this.title(b)+'宣戰')
+  this.updateModifiers();if(call)for(const i of ids)if(this.guarantees.includes(i+':'+b))this.declare(i,a,false)
  }
- peace(a       ,b       ){this.wars=this.wars.filter(w=>w!==pair(a,b));this.relations[pair(a,b)]=0}
+ peace(a       ,b       ){
+  delete this.since[pair(a,b)]
+  for(const k of Object.keys(this.fronts)){
+   const [x,y]=k.split(':')
+   if(pair(this.owners[x],this.owners[y])===pair(a,b)){delete this.fronts[k];delete this.battles[k]}
+  }
+  if(pair(a,b)==='cn:jp')this.embargo=false
+  if(pair(a,b)==='de:su')this.logistics=''
+  for(const [front,[x,y]] of Object.entries(campaigns))if(pair(a,b)===pair(x,y))for(const i of [x,y]){
+   delete this.plans[i+':'+front];delete this.windows[i+':'+front]
+  }
+  this.wars=this.wars.filter(w=>w!==pair(a,b));this.relations[pair(a,b)]=0;this.updateModifiers()}
  grant(i       ,b      ){
   const c=this.nations[i]
   for(const k of Object.keys(b)                   ){
    const v=b[k] 
    if(k==='bloc'){c.bloc=v;for(const j of this.foes(i))if(this.friendly(i,j))this.peace(i,j)}
-   else if(k==='st'||k==='ws')c[k]=clamp(c[k]+v)
+   else if(k==='st'||k==='ws')c[k]=Math.round(clamp(c[k]+v)*10)/10
    else c[k]=Math.max(1,c[k]+v)
   }
  }
  can(i       ,f      ){
   const c=this.nations[i]
-  return !c.focus&&!c.done.includes(f.id)&&f.needs.every(k=>c.done.includes(k))&&(!f.lock||!c.done.includes(f.lock))
+  return (!f.any||f.any.some(k=>c.done.includes(k)))&&!c.focus&&!c.done.includes(f.id)&&f.needs.every(k=>c.done.includes(k))&&!this.blocked(i,f)&&!this.condition(i,f.id)
  }
  start(i       ,id       ){
   const f=tree(i).find(x=>x.id===id)
   if(!f||!this.can(i,f)||!this.active(i))return false
+  
   this.nations[i].focus=id;this.nations[i].progress=0;return true
  }
  actions(i       ){
   const a=this.player,c=this.nations[a],b=this.nations[i],g=this.goals[i]
-  const ok=i!==a&&this.active(i)&&this.active(a)&&!this.war(a,i)
+  const ok=this.intervene(a,i)&&i!==a&&this.active(i)&&this.active(a)&&!this.war(a,i)
   return [
    ['改善關係',15,ok&&this.rel(a,i)<100,'雙邊關係 +25'],
    ['請求加入陣營',40,ok&&!!b.bloc&&!c.bloc&&this.rel(a,i)>=40&&!this.foes(a).some(j=>this.friendly(i,j)),'我方中立、對方有陣營且關係至少 40'],
    ['保證獨立',25,ok&&!this.guarantees.includes(a+':'+i),'對方遭宣戰時自動介入'],
    ['正當化戰爭目標',35,ok&&!this.friendly(a,i)&&g===undefined,'準備 30 天，雙邊關係 −30'],
-   ['宣戰',10,ok&&!this.friendly(a,i)&&g!==undefined&&this.day>=g,'須先完成正當化且不同陣營']
+   ['宣戰',10,ok&&this.day>=(this.cease[pair(a,i)]||0)&&!this.friendly(a,i)&&g!==undefined&&this.day>=g,'須先完成正當化且不同陣營']
   ]                                    
  }
  act(i       ,k       ){
@@ -423,81 +1355,87 @@ class Game{
   if(k===0)this.change(a,i,25)
   if(k===1)c.bloc=this.nations[i].bloc
   if(k===2)this.guarantees.push(a+':'+i)
-  if(k===3){this.goals[i]=this.day+30;this.change(a,i,-30)}
+  if(k===3){this.offer(a,i);this.goals[i]=this.day+30;this.change(a,i,-30)}
   if(k===4){this.declare(a,i);delete this.goals[i]}
-  else this.note(names(i)+' · '+label)
+  else this.note(this.title(i)+' · '+label)
   return true
  }
  capture(r       ,i       ){
   const old=this.owners[r];if(old===i||!this.active(i))return
-  this.owners[r]=i
-  for(const k of Object.keys(this.fronts))if(k.split(':').includes(r))delete this.fronts[k]
-  this.note(names(i)+'接管'+regions.find(x=>x.id===r) .name)
-  this.nations[old].st=clamp(this.nations[old].st-5)
-  if(!this.active(old)){this.wars=this.wars.filter(k=>!k.split(':').includes(old));this.note(names(old)+'失去所有戰略區')}
+  this.transfer(r,i);this.checkUnion();this.capitulate(old)
+  if(!this.active(old))for(const j of this.foes(old))this.peace(old,j)
+  this.updateModifiers()
  }
  resolve(k       ){
   const e=events[this.pending];if(!e)return
   const o=e.choices[k]
+  if(!o)return
+  this.seen.push(this.pending)
+  const before=Object.fromEntries(ids.map(i=>[i,this.snapshot(i)]))
+  
+  if(e.title==='租借法案'&&k===0)this.aid=true
   if(o.move&&this.owners[o.move[0]]===o.move[2])this.capture(o.move[0],o.move[1])
-  if(o.grant)this.grant(...o.grant)
+  if(o.grant&&!(e.title==='租借法案'&&k===0))this.grant(...o.grant)
   if(o.peace)this.peace(o.peace[0],o.peace[1])
   if(o.rel)this.change(...o.rel)
   if(o.war)for(const j of o.war.slice(1))this.declare(o.war[0],j)
-  this.note(e.title+' · '+o.label);this.pending=-1
- }
- weekly(){
-  const p=Object.fromEntries(ids.map(i=>[i,this.power(i)/Math.sqrt(Math.max(1,this.land(i).length))]))                         
-  const changes                         =[]
-  for(const [a,b] of links){
-   const i=this.owners[a],j=this.owners[b],key=a+':'+b
-   if(!this.war(i,j)){delete this.fronts[key];continue}
-   const d=(p[i]-p[j])/(p[i]+p[j]),v=(this.fronts[key]??0)+d*33+Math.sign(d)*2
-   this.fronts[key]=v
-   if(v>=100)changes.push([a,b,i])
-   if(v<=-100)changes.push([b,a,j])
-  }
-  for(const [a,b,i] of changes)if(this.owners[a]===i&&this.war(i,this.owners[b]))this.capture(b,i)
+  this.record('事件',e.title+' · '+o.label,[o.desc,...ids.map(i=>{const diff=this.changes(i,before[i]);return diff?this.title(i)+' '+diff:''})].filter(Boolean).join(' ／ '));this.pending=-1;this.updateModifiers()
  }
  monthly(){
+  this.monthEffects()
+  if(this.running('space')&&!this.has('cn','return'))this.grant('jp',{ws:-3})
+  if(this.player!=='su'&&this.has('su','export')&&this.active('su')){
+   const j=['pl','ro','fi','lv','ee'].find(j=>this.active(j)&&!this.friendly('su',j)&&this.intel[j]!==0)
+   if(j)this.infiltrate(j)
+  }
   for(const i of ids){
    if(i===this.player||!this.active(i))continue
-   const c=this.nations[i],f=tree(i).find(x=>this.can(i,x))
+   const c=this.nations[i],f=tree(i).find(x=>this.can(i,x)&&!['woo','west','axis','china','north','sea','export','fortress','empire'].includes(x.id)&&(x.id!=='barb'||this.date()>='1941-05')&&(x.id!=='south'||this.date()>='1941-12')&&(x.id!=='lease'||this.date()>='1941-03'))
    if(f)this.start(i,f.id)
-   if(c.men>=2&&c.pp>=30){c.men-=2;c.pp-=30;c.army+=2}
+   if(c.army<countries[i][6]*1.7)this.mobilize(2,i)
    if(!majors.includes(i)||this.day<1000||this.foes(i).length)continue
    for(const [x,y] of links){
     const t=this.owners[x]===i?this.owners[y]:this.owners[y]===i?this.owners[x]:i
     if(t===i||this.friendly(i,t))continue
-    if((this.rel(i,t)<=-50&&this.power(i)>this.power(t))||(i==='de'&&c.done.includes('h')&&t==='su'&&this.day>=1998&&this.rel(i,t)<25)){
+    if((this.rel(i,t)<=-50&&this.power(i)>this.power(t))){
      this.declare(i,t);break
     }
    }
   }
  }
  tick(){
-  if(this.pending!==-1||!this.active(this.player))return
+  if(this.extras.length||this.vote||this.revolt||this.pending!==-1||!this.active(this.player))return
   this.day++
+  for(const [k,p] of Object.entries(this.plans))if(p.end<=this.day&&(p.start>=0||p.end<this.day))delete this.plans[k]
+  for(const [k,end] of Object.entries(this.windows))if(end<=this.day)delete this.windows[k]
+  if(this.unrest===this.day)this.note('日本軍部動盪平息，高寒作戰加成生效')
+  if(this.date()==='1937-06-07'&&!this.war('jp','cn'))this.offer('jp','cn')
+  if(this.date()==='1939-08-02'&&!this.war('de','fr'))this.offer('de','fr')
   for(const i of ids){
    if(!this.active(i))continue
-   const c=this.nations[i],[v,m]=this.factories(i)
-   c.pp+=.6+c.st/100;c.men+=.004+v*.0003;c.build+=v
-   if(c.build>=1200){c.build-=1200;if(c.civ>c.mil*1.5)c.mil++;else c.civ++}
-   if(c.men>.02){const gain=Math.min(.09,m*.002);c.army+=gain;c.men-=gain*.08}
+   const c=this.nations[i];this.daily(i)
    if(c.focus){
     const f=tree(i).find(x=>x.id===c.focus) 
+    if(f.days-c.progress===31&&['barb','west'].includes(f.id))this.offer('de',f.id==='barb'?'su':'fr')
     if(++c.progress>=f.days){
-     c.done.push(f.id);c.progress=0;c.focus='';this.grant(i,f.bonus)
-     if(i===this.player)this.note('完成國策 · '+f.title)
+     const reason=this.condition(i,f.id)
+     if(reason){this.note(f.title+'中止 · '+reason);c.focus='';c.progress=0;continue}
+     const before=Object.fromEntries(ids.map(j=>[j,this.snapshot(j)]));c.done.push(f.id);c.progress=0;c.focus='';const bonus={...f.bonus}
+     if(c.bloc>=6||i==='su'&&this.has('de','axis')||i==='de'&&this.has('de','axis')||i==='jp'&&this.has(i,'sea')||i==='us'&&this.has(i,'fortress')||c.bloc===5)delete bonus.bloc
+     if(!majors.includes(i)){if(bonus.army)bonus.army=Math.ceil(bonus.army*.15);if(bonus.mil)bonus.mil=1;if(bonus.civ)bonus.civ=1;delete bonus.men}
+     this.grant(i,bonus);this.effect(i,f.id);this.finish(i,f);this.updateModifiers()
+     if(this.known(i))this.record('國策',this.title(i)+' · '+f.title,[f.desc,...ids.map(j=>{const diff=this.changes(j,before[j]);return diff?this.title(j)+' '+diff:''})].filter(Boolean).join(' ／ ')||'國策進度 0 → 完成')
     }
    }
   }
   if(this.day%7===0)this.weekly()
   const d=this.date()
   if(d.endsWith('-01'))this.monthly()
-  this.pending=events.findIndex(e=>e.date===d)
+  this.pending=events.findIndex((_,k)=>this.eligible(k))
+  if(this.day%7!==0&&this.war('de','su')&&[90,150,180].includes(this.day-this.since['de:su']))this.updateModifiers()
  }
 }
+
 
 ;
 const compass=`<g class="rose" transform="translate(298 345)" fill="#e4d8af"><circle r="19" fill="none" stroke="currentColor" stroke-width=".7"/><circle r="16" fill="none" stroke="currentColor" stroke-dasharray="1 2" stroke-width="2"/>${Array.from({length:8},(_,i)=>`<g transform="rotate(${i*45}) scale(${i%2?.58:1})"><path d="M0-25L4 0H0Z"/><path d="M0-25L-4 0H0Z" fill="#213335" stroke="#dac797" stroke-width=".45"/></g>`).join('')}<circle r="2"/><text text-anchor="middle" y="-26" font-size="9">北</text></g>`
@@ -522,6 +1460,9 @@ function medal(k       ){return `<svg class="medal" viewBox="0 0 26 26"><path d=
 
 
 
+
+
+
 let g=new Game(),sel='de',playing=false,speed=0,popup='',region='',zoom=-1,political=false
 const key='storm1936.map2',app=document.querySelector('main') ,tip=document.getElementById('tip') ,toast=document.getElementById('toast') 
 let timer=0
@@ -534,34 +1475,130 @@ const bar=(v       )=>`<div class="bar"><i style="width:${v}%"></i></div>`
 const reg=(id       )=>regions.find(r=>r.id===id) 
 const titles=['歐洲','東亞','北美']
 const palette=['#804846','#416983','#577d91','#9a3933','#ad6456','#948350','#45776a','#937459','#917e65','#ac926a','#6d7d6d','#826859','#9a865b','#5b8092','#877b61']
+const countryName=(i       )=>g.title(i)
+const offered=()=>Object.entries(doctrines).filter(([,d])=>d.side===g.player&&g.windows[d.side+':'+d.front]>g.day)
+function brief(i       ){
+ const c=g.nations[i],lines         =[]
+ for(const p of Object.values(g.plans)){
+  const d=doctrines[p.id]
+  if(d.side!==i)continue
+  lines.push(d.title+' · '+(p.start<0?'待開戰':'餘 '+(p.end-g.day)+' 天'))
+  if(p.id==='arden'&&g.exposed())lines.push('裝甲縱隊暴露 · −6%')
+ }
+ if(i==='jp'&&g.unrest>g.day)lines.push('軍部動盪 −20 · 餘 '+(g.unrest-g.day)+' 天')
+ if(i==='jp'&&g.has(i,'north')&&g.day>=g.unrest)lines.push('高寒作戰 +7% · 對蘇推進 +9%')
+ if(i==='jp'&&g.has(i,'south'))lines.push('南洋資源 · 每日工廠工作日 +'+3*['ind','saig','lao','is'].filter(r=>g.owners[r]===i).length)
+ if(i==='de'&&g.has(i,'china'))lines.push('稀有物資補給 +15%')
+ if(i==='jp'&&g.embargo)lines.push('石油與工業封鎖 · 產出 −30%')
+ if(i==='fr'&&g.buff('fr','de',1))lines.push('已破譯德國情報')
+ if(i==='cn'&&g.has(i,'return'))lines.push('反攻大陸 · 推進 +15%')
+ if(i==='de'||i==='fr'){
+  const delta=c.control[5]-50
+  lines.push('歐洲空域 · '+(delta>=10?'掌握制空權':delta< -10?'喪失控制':'爭奪中'))
+ }
+ if(c.debt)lines.push('待付民廠工作日 '+Math.ceil(c.debt))
+ return lines.map(t=>'<small>'+t+'</small>').join('')
+}
+let logFilter='',agencyTarget='fr',denounce=''
+const ratioText=(v       )=>Math.round(v*100)+'%'
+const estimate=(n       )=>'約 '+Math.max(0,Math.floor(n/10)*10-10)+'～'+(Math.floor(n/10)*10+20)
+const labelPower=(i       )=>g.known(i)?Math.round(g.power(i)):estimate(g.power(i))
+const labelIndustry=(i       )=>g.factories(i).map(n=>g.known(i)?n:estimate(n)).join(' ／ ')
+function treasury(){
+ const i=g.player,c=g.nations[i],p=g.production(i)
+ return ['每日 +'+p.pp.toFixed(2)+'，穩定度倍率 '+ratioText(g.stMult(i)),'產出倍率 '+ratioText(p.output)+'，供給 '+p.supply.toFixed(1)+' ／ 需求 '+p.need.toFixed(1),'每週推進倍率 '+ratioText(g.wsMult(i)),'後備 '+c.reserve.toFixed(2)+' 萬，每日轉入 '+p.men.toFixed(3)+' 萬','每日建設 '+p.build.toFixed(1)+'、軍備 +'+p.stock.toFixed(2)+'，油料 '+p.oil.toFixed(1)]
+}
+function profileCard(i       ){
+ const c=g.nations[i],p=profiles[i],known=g.known(i)
+ const portrait='<svg class="portrait" viewBox="0 0 48 54"><rect x="1" y="1" width="46" height="52" fill="#c3b48e" stroke="#544731"/><path fill="#414534" d="M4 49L7 39L18 33V28Q14 24 14 15Q15 5 24 5Q35 5 34 16Q34 25 30 28V33L41 39L44 49Z"/><path fill="#e8d7ab" d="M16 33L24 38L32 33L24 48Z"/></svg>'
+ const ranks=[c.infantry,c.armor,c.fighter,c.ship]
+ const signal=(n       )=>n>=60?'掌握優勢':n>=40?'爭奪中':'喪失控制'
+ const info=p?'<div class="officer">'+portrait+(g.exile(i)?'流亡政府代表 · '+({fr:'戴高樂',uk:'邱吉爾',su:'史達林'}                         )[i]:i==='fr'&&g.union==='vichy'?'國家元首 · 貝當':i==='uk'&&g.union==='merged'?'聯邦內閣主席':p[0])+'</div><details><summary>代表性裝備與編制</summary>'+units.map((u,k)=>'<p>'+u+' · '+(known?p[k+1]+' ／ '+phases[Math.min(3,ranks[k])]+'<br>'+roles[k]:'情報未明')+'</p>').join('')+'</details>':''
+ if(!playing)return info
+ const details=modifierDefs.map(m=>'<b>'+m.label+'</b>'+m.rules.map(r=>'<p>'+r.triggerText+' → ×'+ratioText(r.multiplier)+'<br>恢復條件 · '+r.recoverText+'</p>').join('')).join('')
+ const mods=c.activeModifiers.map(m=>'<p class="effect" title="'+m.rules.map(r=>r.triggerText+' ／ 恢復條件 · '+r.recoverText).join('；')+'">'+m.label+' ×'+ratioText(m.factor)+' · '+m.status+(m.warning?'<small class="alarm">'+m.warning+'</small>':'')+'</p>').join('')
+ const lights=c.control.map((n,k)=>'<small title="'+(k<2?'租借援助':k===3?'南洋北運':'戰線推進')+' · 增強海空力量、掌握基地並改善油料供給">'+sectors[k]+' · '+signal(n)+(c.lost[k]?' '+c.lost[k]+' 週':'')+'</small>').join('')
+ return info+btn('agents','情報任務 · '+g.nations[g.player].slots.filter(Boolean).length+'／2')+(known?'<details><summary>海空控制度</summary>'+lights+'</details>':'')+'<b>生效中修正</b>'+(mods||'暫無')+'<details><summary>反制規則一覽</summary>'+details+'</details>'
+}
+function occupation(id       ){
+ if(!g.occupied(id))return ''
+ const left=Math.max(0,(g.occupations[id]?.next||0)-g.day)
+ return '<p>母國 · '+countryName(g.core(id))+'<br>佔領區政策 · '+policies[g.policy(id)]+'</p>'+(sel===g.player?policies.map((p,k)=>btn('policy:'+k,p,k===g.policy(id)?'on':'',k===g.policy(id)||left>0||g.nations[sel].pp<10)).join('')+'<small>切換 10 政治點，冷卻 30 天。剩 '+left+' 天<br>自治 40% · 恢復 +10%<br>軍管 70% · 高勝利點每月 −0.2 穩定度<br>徵發 100% · 每月 −0.6 穩定度，防守與恢復 −10%</small>':'')
+}
+function treaty(i       ){
+ const a=g.player,c=g.nations[a],b=g.nations[i],score=g.score(a,i),cease=g.cease[[a,i].sort().join(':')]||0
+ const found=!c.bloc?'<input id="blocName" maxlength="18" placeholder="新陣營名稱">'+btn('found','建立陣營 · 100 政治點，穩定度 55%','choice',c.pp<100||g.stability(a)<55):''
+ const leader=g.leaders[c.bloc]===a
+ return '<h3>陣營與議和</h3>'+found+(leader?(g.friendly(a,i)?btn('kick','移出陣營'):btn('invite','邀請加入 · 意願 '+g.willingness(a,i)+' ／ 50','',!!b.bloc||g.war(a,i))):'')+btn('agents','指派情報任務')+(cease>g.day?'<p>停戰剩 '+(cease-g.day)+' 天</p>':'')+(g.war(a,i)?'<p>戰爭分數 '+score+' · 佔領勝利點差與雙方耗損差</p>'+btn('white','維持現狀 · 停戰 180 天（−10 分以上）','choice',score< -10)+btn('force','強制退出戰爭（35 分）','choice',score<35)+g.land(a).filter(r=>g.core(r.id)===i).map(r=>btn('cede:'+r.id,'要求割讓 '+r.name+'（15 分）','choice',score<15)).join(''):'')
+}
+function choices(list         ,id       ,value       ){return '<select id="'+id+'">'+list.map(i=>'<option value="'+i+'" '+(value===i?'selected':'')+'>'+countryName(i)+'</option>').join('')+'</select>'}
+function national(){
+ const a=g.player,c=g.nations[a],p=g.production(a)
+ const hostile=majors.filter(i=>i!==a&&g.active(i)&&g.rel(a,i)< -20)
+ if(!hostile.includes(denounce))denounce=hostile[0]||''
+ return '<p>政治點 '+Math.floor(c.pp)+' ／ 軍備 '+c.stock.toFixed(1)+' ／ 人力 '+c.men.toFixed(1)+' 萬</p><p>'+treasury().join('<br>')+'</p><h3>建設佇列 '+c.projects.length+' ／ 3</h3>'+c.projects.map(q=>'<small>'+(q.k?'軍廠':'民廠')+' · 剩 '+Math.ceil(q.left/Math.max(.01,p.build))+' 天</small>').join('')+['興建民廠 · 40 政治點，800 工作日，建設及補給增加','興建軍廠 · 40 政治點，950 工作日，軍備與軍力提升','擴編陸軍 · 軍力 +5，3 萬人、40 軍備','擴編海空力量 · 海軍 +4、空軍 +6，3 萬人、40 軍備',economies[+c.econ]+' → '+economies[+!c.econ]+' · 35 政治點，戰時經濟需二階工業及支持 50%，軍備 +35%、建設 −15%',drafts[+c.draft]+' → '+drafts[+!c.draft]+' · 35 政治點，廣泛徵兵需二階軍改及支持 40%，補員加倍、工廠產出 −5%'].map((l,k)=>btn('build:'+k,l,'choice',k<2?c.pp<40||c.projects.length>=3:k<4?c.men<3||c.stock<40:c.pp<35||(k===4?!c.econ&&(c.ws<50||!g.has(a,'ii')):!c.draft&&(c.ws<40||!g.has(a,'mm'))))).join('')+'<h3>安定與動員決議</h3>'+civic.map(([l,cost,d,cd,h],k)=>(k===3&&hostile.length?choices(hostile,'enemy',denounce):'')+btn('reform:'+k,l+' · '+cost+' 政治點<small>'+h+' ／ '+d+' 天，冷卻 '+cd+' 天<br>生效剩 '+Math.max(0,c.ends[k]-g.day)+' 天 · 冷卻剩 '+Math.max(0,c.cool[k]-g.day)+' 天</small>','choice',c.pp<cost||c.cool[k]>g.day||k===3&&!hostile.length)).join('')
+}
+function agency(){
+ const a=g.player,c=g.nations[a],list=ids.filter(i=>i!==a&&g.active(i))
+ if(!list.length)return '目前無其他政府。'
+ if(!list.includes(agencyTarget))agencyTarget=list[0]
+ return choices(list,'intelTarget',agencyTarget)+'<p>政治點 '+Math.floor(c.pp)+' · 變更任務會重新付費與計時。</p>'+c.slots.map((m,s)=>'<h3>情報槽 '+(s+1)+' · '+(m?countryName(m.target)+' '+agencies[m.k]+' 餘 '+(m.end-g.day)+' 天':'空閒')+'</h3>'+agencies.map((l,k)=>btn('agent:'+s+'-'+k,l+' '+missions[k]+' 點 ／ '+duration[k]+' 天','',c.pp<missions[k])).join('')+(m?btn('cancel:'+s,'取消'):'')).join('')+'<p>偵察揭露軍工與國策 120 天。破譯使推進 +8%，持續 90 天。煽動期間每月穩定度 −1.2，完成時 −3。</p>'+Object.entries(c.buffs).filter(([,end])=>end>g.day).map(([key,end])=>'<p>'+countryName(key.split(':')[0])+agencies[+key.split(':')[1]]+' · 生效剩 '+(end-g.day)+' 天</p>').join('')
+}
+function report(){
+ const a=g.player,c=g.nations[a],items=g.audit(),v=Math.round(100*items.filter(r=>!r.ok).length/items.length)
+ return '<h3>'+countryName(a)+' ／ 歷史偏離度 '+v+'%</h3>'+bar(v)+'<p>'+(v<=25?'高度貼合史實':v<=60?'局部改寫戰史':'歐亞與太平洋秩序重塑')+'</p><p>控制 '+new Set(g.land(a).map(r=>r.zone)).size+' 個戰略區內的 '+g.land(a).length+' 省 · '+g.total(a)+' 勝利點<br>民廠／軍廠 '+labelIndustry(a)+' · 軍力 '+labelPower(a)+' · '+g.faction(a)+'<br>穩定度 '+g.stability(a)+'% · 支持度 '+c.ws+'%</p><table><tr><th>節點</th><th>史實參照</th><th>目前</th><th>判定</th></tr>'+items.map(r=>'<tr><td>'+r.label+'</td><td>'+r.expected+'</td><td>'+r.actual+'</td><td>'+(r.ok?'符合史實':'已改寫')+'</td></tr>').join('')+'</table><small>依日期與十項簡化史實節點等權比較。跨越戰後仍以最後一筆參照為準。</small>'+btn('close','返回繼續推演','choice',!g.active(a))+btn('reset','重新開局')
+}
+function records(){
+ return btn('toggle','號外自動暫停 · '+(g.autoPause?'開':'關'))+['全部','戰報','事件','國策','修正','情報','外交','投降'].map(x=>btn('filter:'+x,x,logFilter===x?'on':'')).join('')+g.archive.slice().reverse().filter(e=>!logFilter||logFilter==='全部'||logFilter===e.group).map(e=>'<details><summary>'+e.date+' 【'+e.group+'】'+e.title+'</summary><p>'+e.body+'</p>'+(e.id?btn('locate:'+e.id,'檢視戰區'):'')+'</details>').join('')
+}
+function locate(id       ){
+ const p=reg(id);zoom=p.t;select(g.owners[id],id);Object.assign(cameras[zoom],{x:p.x,y:p.y,k:3});popup=''
+}
+function telegram(){
+ let stack=document.getElementById('telegrams')
+ if(!stack){stack=document.createElement('div');stack.id='telegrams';app.append(stack)}
+ while(stack.children.length<2&&g.flashes.length){
+  const f=g.flashes.shift() ,b=document.createElement('button')
+  b.textContent='【電報】'+f.text.split(' · 戰略區')[0].slice(0,120)
+  if(f.id)b.dataset.a='locate:'+f.id
+  stack.append(b);window.setTimeout(()=>{b.remove();telegram()},4500)
+ }
+}
+
+function linkage(id       ){
+ const names=modifierDefs.filter(m=>m.targets.split(' ').includes(id)).map(m=>m.label)
+ return names.length?'\n戰略連動 · '+names.join(' ／ '):''
+}
+
 function dossier(){
- const c=g.nations[sel],d=countries[sel],f=tree(sel).find(x=>x.id===c.focus),r=region?reg(region):null
+ const c=g.nations[sel],d=countries[sel],f=g.known(sel)&&tree(sel).find(x=>x.id===c.focus),r=region?reg(region):null
  const row=(k       ,v              )=>`<div class="row"><span>${k}</span><strong>${v}</strong></div>`
  return `<aside><div class="folder">國 家 情 報　　 №  ${String(ids.indexOf(sel)+1).padStart(2,'0')}</div>
- <div class="identity"><i class="stamp">機 密</i>${majors.includes(sel)?flag(sel):''}<div><h2>${d[0]}</h2>${d[1]}</div></div>
- ${row('意識形態',d[2])}${row('所屬陣營',blocs[c.bloc])}${row('民廠 ／ 軍廠',g.factories(sel).join(' ／ '))}${row('綜合軍力',Math.round(g.power(sel)))}${row('可用人力',c.men.toFixed(1)+' 萬')}
- ${row('穩定度',c.st+'%')}${bar(c.st)}${row('戰爭支持度',c.ws+'%')}${bar(c.ws)}
- ${row('外交關係',sel===g.player&&playing?'本國':playing?'對我方 '+g.rel(g.player,sel):ids.filter(i=>i!==sel&&g.friendly(i,sel)).map(names).join('、')||'無盟友')}
- ${row('交戰中',g.foes(sel).map(names).join('、')||'無')}
- <div class="focusline">${f?f.title+'　'+c.progress+' / '+f.days+' 天':'尚未推行國策'}${f?bar(c.progress/f.days*100):''}</div>
- ${r?`<div class="localfile"><b>${r.name}</b>　工業 ${r.industry} · 駐軍 ${guard(r.id)}<small>${r.cities.map(p=>(p.capital?'★ ':'')+(p.name===city?'【'+p.name+'】':p.name)).join('、')}</small></div>`:''}
- ${playing?btn(sel===g.player?'tree':'dip',sel===g.player?'開啟國策樹':'外交行動 →','solid')+btn('home','返回本國情報','plain',sel===g.player):majors.includes(sel)?btn('begin','開始推演　→','solid'):`<small>非玩家勢力，請選下方七國之一。</small>`}</aside>`
+ <div class="identity"><i class="stamp">機 密</i>${majors.includes(sel)?flag(sel):''}<div><h2>${countryName(sel)}</h2>${sel==='uk'&&g.union==='merged'?'聯邦內閣':sel==='fr'&&g.union==='vichy'?'貝當':d[1]}</div></div>
+ ${row('意識形態',d[2])}${row('所屬陣營',g.faction(sel))}${row('民廠 ／ 軍廠',labelIndustry(sel))}${row('綜合軍力',labelPower(sel))}${row('可用人力',g.known(sel)?c.men.toFixed(1)+' 萬':'情報未明')}
+ ${row('穩定度',g.stability(sel).toFixed(1)+'%')}${bar(g.stability(sel))}${row('戰爭支持度',c.ws+'%')}${bar(c.ws)}
+ ${row('外交關係',sel===g.player&&playing?'本國':playing?'對我方 '+g.rel(g.player,sel):ids.filter(i=>i!==sel&&g.friendly(i,sel)).map(countryName).join('、')||'無盟友')}
+ ${row('交戰中',g.foes(sel).map(countryName).join('、')||'無')}
+ ${playing?row('投降進度',g.surrender(sel)+'% ／ '+g.limit(sel)+'%')+bar(g.surrender(sel))+(g.known(sel)?brief(sel):''):''}
+ <div class="focusline">${!g.known(sel)?"情報未明":f?f.title+'　'+c.progress+' / '+f.days+' 天':'尚未推行國策'}${f?bar(c.progress/f.days*100):''}</div>
+ ${r?`<div class="localfile"><b>${r.name}</b><small>${profile(r.id)} · 駐軍 ${guard(r.id)}</small>${playing?occupation(r.id):''}<small>${r.cities.map(p=>(p.capital?'★ ':'')+(p.name===city?'【'+p.name+'】':p.name)).join('、')}</small></div>`:''}
+ ${playing?btn(sel===g.player?'tree':'dip',sel===g.player?'開啟國策樹':'外交行動 →','solid')+btn('home','返回本國情報','plain',sel===g.player):majors.includes(sel)?btn('begin','開始推演　→','solid'):`<small>非玩家勢力，請選下方七國之一。</small>`}${profileCard(sel)}</aside>`
 }
-function guard(r       ){const a=g.owners[r];return Math.round(g.nations[a].army/g.land(a).length)}
+function guard(r       ){const a=g.owners[r];return g.known(a)?Math.round(g.nations[a].army/g.land(a).length):'情報未明'}
 function compassMark(){return `<svg viewBox="265 308 66 70">${compass}</svg>`}
 function top(){
  const c=g.nations[g.player]
- return playing?`<div class="hud">${btn('home',flag(g.player)+names(g.player),'home')}${['政治點數','穩定度','戰爭支持度','人力（萬）','民廠 / 軍廠'].map((s,i)=>`<div class="stat">${icon(marks[i])}<div><small>${s}</small><b>${[Math.floor(c.pp),c.st+'%',c.ws+'%',c.men.toFixed(1),g.factories(g.player).join(' / ')][i]}</b></div></div>`).join('')}<div class="clock"><b>${g.date().replaceAll('-',' . ')}</b>${[0,1,2,4].map(v=>btn('speed:'+v,v?v+'×':'暫停',speed===v?'on':'')).join('')}</div></div>
- <nav>${btn('tree','國策樹')+btn('dip','外交')+btn('mil','整備與戰況')+btn('guide','規則')}<em></em>${btn('save','快速存檔')+btn('load','讀檔')+btn('reset','重新開局')}</nav>`:
+ return playing?`<div class="hud">${btn('home',flag(g.player)+countryName(g.player),'home')}${['政治點數','穩定度','戰爭支持度','人力（萬）','民廠 / 軍廠'].map((s,i)=>`<div class="stat" title="${treasury()[i]}">${icon(marks[i])}<div><small>${s}</small><b>${[Math.floor(c.pp),g.stability(g.player).toFixed(1)+'%',c.ws+'%',c.men.toFixed(1),g.factories(g.player).join(' / ')][i]}</b></div></div>`).join('')}<div class="clock"><b>${g.date().replaceAll('-',' . ')}</b>${btn('finish','結束推演並結算')}${[0,1,2,4].map(v=>btn('speed:'+v,v?v+'×':'暫停',speed===v?'on':'')).join('')}</div></div>
+ <nav>${btn('tree','國策樹')+btn('national','國家建設與動員')+btn('agents','情報任務')+btn('dip','外交')+btn('plans','戰役方針'+(offered().length?' ◆':''),offered().length?'on':'')+btn('mil','整備與戰況')+btn('guide','規則')}<em></em>${btn('save','快速存檔')+btn('load','讀檔')+btn('reset','重新開局')}</nav>`:
  `<div class="mast"><div class="seal">${compassMark()}</div><div><small>戰 略 推 演 局　 /　劇 本 ０１</small><h1>風暴前夕</h1></div><div class="year">1936</div>${banner}<em></em>${btn('guide','推演說明')+btn('load','讀取存檔')}</div>`
 }
 function dock(){
  const c=g.nations[g.player],f=tree(g.player).find(x=>x.id===c.focus)
  return playing?`<footer><section><b>本國國策</b>${btn('tree',f?f.title+'　'+c.progress+'/'+f.days+' 天':'＋ 選擇國策')}${bar(f?100*c.progress/f.days:0)}<small>工廠擴建　${Math.floor(c.build/12)}%</small></section>
  <section><b>前線動態</b>${fronts().slice(0,3).join('')||'<p>各戰區尚無交戰前線。</p>'}</section><section class="log"><b>事件日誌</b>${btn('log','全部 ↗')}${g.log.slice(0,3).map(t=>'<small>'+t+'</small>').join('')}</section></footer>`:
- `<div class="sectionlabel">選 擇 執 政 國</div><div class="cards">${majors.map(i=>btn('pick:'+i,flag(i)+`<div>${names(i)}<small>${blocs[g.nations[i].bloc]}</small></div>`,sel===i?'picked':'')).join('')}</div><div class="fine">1936 年 1 月 1 日　／　點選國家或地圖查閱情報。陣營、旗幟、疆界與數據均為推演簡化設定。</div>`
+ `<div class="sectionlabel">選 擇 執 政 國</div><div class="cards">${majors.map(i=>btn('pick:'+i,flag(i)+`<div>${countryName(i)}<small>${g.faction(i)}</small></div>`,sel===i?'picked':'')).join('')}</div><div class="fine">1936 年 1 月 1 日　／　點選國家或地圖查閱情報。陣營、旗幟、疆界與數據均為推演簡化設定。</div>`
 }
-function fronts(){return Object.entries(g.fronts).filter(([k])=>{const [x,y]=k.split(':');return g.war(g.owners[x],g.owners[y])}).map(([k,v])=>{const [a,b]=k.split(':');return `<small>${reg(v>=0?a:b).name} → ${reg(v>=0?b:a).name}　${Math.floor(Math.abs(v))}%</small>`})}
+function fronts(){return Object.entries(g.fronts).filter(([k])=>{const [x,y]=k.split(':');return g.war(g.owners[x],g.owners[y])}).map(([k,v])=>{const [a,b]=k.split(':');return `<small>${reg(v>=0?a:b).name} → ${reg(v>=0?b:a).name}　${Math.floor(Math.abs(v))}% ${g.buff(g.owners[v>=0?a:b],g.owners[v>=0?b:a],1)?'已破譯':''}</small>`})}
 
 function bonus(b      ){
  const labels={pp:'政治點',civ:'民廠',mil:'軍廠',ws:'戰爭支持',army:'軍力',men:'人力',st:'穩定度',bloc:'陣營'}
@@ -570,38 +1607,63 @@ function bonus(b      ){
 function dialog(){
  const a=g.player,c=g.nations[a],e=events[g.pending]
  const box=(title       ,content       ,wide=false,lock=false)=>`<div class="veil"><section role="dialog" aria-label="${title}" class="modal ${wide?'wide':''}">${lock?'':btn('close','關閉 ×','close')}<small>${g.date().replaceAll('-',' . ')}　／　${e?'特別號外':'戰略推演局'}</small><h2>${title}</h2>${content}</section></div>`
+  if(g.extras.length&&popup!=='report'){
+  const n=g.archive[g.extras[0]]
+  return box('號外 · '+n.title,'<div class="paper"><b>'+n.date+'　軍部特別電訊</b><p>'+n.body+'</p></div>'+btn('ack','確認','choice')+(n.id?btn('inspect:'+n.id,'檢視戰區','choice'):''),false,true)
+ }
+ if(popup==='report')return box('戰後結算與歷史偏離度',report(),true)
+ if(popup==='finish')return box('結束推演並結算？','<p>結算不會清除本局，你仍可返回繼續推演。</p>'+btn('report','確認結算','solid'))
+ if(popup==='agents')return box('情報任務',agency())
+ if(popup==='national')return box('國家建設與動員',national())
+ if(playing&&g.vote)return box('英法聯邦合併',`<p>法國北部失守，投降進度達 ${g.surrender('fr')}%。雙方同意後整併剩餘領土、工業及海空軍。任一方否決即成立維琪政權。${g.has('uk','proposal')?'英方已備妥合併提案，合併後政治點 +50。':''}${g.has('fr','union')?'法方已完成協商，合併後穩定度 +8。':''}</p><h3>${g.vote==='fr'?'英國已同意，請代表法國表決':'請代表英國表決'}</h3>${btn('consent:1','同意組成英法聯邦','choice')}${btn('consent:0','拒絕合併','choice')}`,false,true)
+ if(playing&&g.revolt)return box('歐洲邊境危機 · '+countryName(g.revolt),'<p>滲透煽動已達臨界值，請決定事態發展。</p>'+btn('revolt:1','親蘇政變 · 加入蘇聯陣營，穩定度 −12','choice')+btn('revolt:0','赤潮內亂 · 穩定度 −30，軍力 −12','choice'),false,true)
+ if(popup==='plans'){
+  const options=offered()
+  return box('戰役方針',`<p>世界警覺 ${g.alert}%　／　政治點 ${Math.floor(c.pp)}</p>${brief(a)}
+  ${options.length?options.map(([id,d])=>btn('plan:'+id,campaigns[d.front][2]+' · '+d.title+'<small>選擇期限 '+(g.windows[a+':'+d.front]-g.day)+' 天　／　生效 '+d.days+' 天</small><small>'+d.detail+'</small>','choice',c.pp<(d.cost||0))).join(''):'<p>目前沒有待選方針。戰前 30 天或戰役爆發時開放，預選方針自開戰日起生效。</p>'}
+  <h3>戰略決議</h3><p>空域控制 ${c.air}　海軍 ${c.navy}　戰機第 ${c.fighter} 代<br>裝甲第 ${c.armor} 代　步兵與火砲第 ${c.infantry} 代</p>
+  ${g.decisions().map(([label,cost,ok],k)=>btn('decision:'+k,label+'<small>'+cost+' 政治點</small>','choice',!ok||c.pp<cost)).join('')}`)
+ }
  if(e&&playing)return box(e.title,`<p>${e.body}</p>${e.choices.map((o,i)=>btn('event:'+i,o.label+'<small>'+o.desc+'</small>','choice')).join('')}<small>以推演者身分決定歷史分歧。同陣營或已退出的國家不會互相宣戰。</small>`,false,true)
- if(playing&&!g.active(a))return box('政府失去全部領土',g.log.slice(0,4).map(t=>'<p>'+t+'</p>').join('')+btn('load','讀取存檔')+btn('restart','返回劇本'),false,true)
+ if(playing&&!g.active(a)&&popup!=='reset')return box('政府失去全部領土',g.log.slice(0,4).map(t=>'<p>'+t+'</p>').join('')+btn('report','戰後結算')+btn('load','讀取存檔')+btn('restart','返回劇本'),false,true)
  if(popup==='tree'){
  const list=tree(a),rows=Math.max(...list.map(f=>f.y))+1
- return box(names(a)+' 國策樹',`<p>工業建設　／　政治外交　／　國防動員　　歷史與架空路線互斥，選定後不可改線。</p><div class="treewrap"><div class="tree" style="height:${rows*146}px"><svg viewBox="0 0 880 ${rows*146}">${list.map(f=>f.needs.map(n=>{
+ return box(countryName(a)+' 國策樹',`<p>工業建設　／　政治外交　／　國防動員　　歷史與架空路線互斥，選定後不可改線。</p><div class="treewrap"><div class="tree" style="height:${rows*146}px"><svg viewBox="0 0 1100 ${rows*146}">${list.map(f=>[...f.needs,...f.any??[]].map(n=>{
  const p=list.find(x=>x.id===n) 
  return `<path d="M${p.x*220+110} ${p.y*146+105} V${f.y*146-20} H${f.x*220+110} V${f.y*146+1}" fill="none" stroke="${c.done.includes(n)?'#617d4e':'#96886c'}" stroke-width="3"/>`
  }).join('')).join('')}</svg>${list.map(f=>{
- const done=c.done.includes(f.id),active=c.focus===f.id,locked=f.lock&&c.done.includes(f.lock),ok=g.can(a,f)
- return `<button style="left:${f.x*220+10}px;top:${f.y*146}px" data-a="focus:${f.id}" class="node ${done?'done':active?'working':''}" ${ok?'':'disabled'}>${medal(f.id)}<small>${f.id==='h'?'歷史 · ':f.id==='a'?'架空 · ':''}${done?'已完成':locked?'互斥封鎖':active?c.progress+' / '+f.days+' 天':ok?f.days+' 天 · 可推行':f.days+' 天 · 等待'}</small>${f.title}<small>${bonus(f.bonus)}</small>${active?bar(100*c.progress/f.days):''}</button>`
+ const done=c.done.includes(f.id),active=c.focus===f.id,locked=g.blocked(a,f),ok=g.can(a,f)
+ const detail=[f.desc,bonus(f.bonus),...(f.any?['擇一完成 · '+f.any.map(k=>list.find(q=>q.id===k)?.title).join(' ／ ')]:[]),...f.needs.map(k=>'前置 · '+list.find(q=>q.id===k)?.title),...[f.lock,...f.locks??[]].filter(Boolean).map(k=>'互斥 · '+list.find(q=>q.id===k)?.title)].filter(Boolean).join(' ／ ')
+ return `<button title="${detail}" style="left:${f.x*220+10}px;top:${f.y*146}px" data-a="focus:${f.id}" class="node ${done?'done':active?'working':''}" ${ok?'':'disabled'}>${medal(f.id)}<small>第 ${f.y+1} 階 · ${f.category}</small><small>${f.id==='h'?'歷史 · ':f.id==='a'?'架空 · ':''}${done?'已完成':locked?'互斥封鎖':active?c.progress+' / '+f.days+' 天':ok?f.days+' 天 · 可推行':f.days+' 天 · 等待'}</small>${f.title}<small>${g.condition(a,f.id)||f.desc||bonus(f.bonus)}</small>${active?bar(100*c.progress/f.days):''}</button>`
  }).join('')}</div></div>`,true)
  }
  if(popup==='dip'){
  const i=sel,goal=g.goals[i]
- return box('外交檔案',`<select id="nation">${ids.filter(j=>j!==a&&g.active(j)).map(j=>`<option value="${j}" ${i===j?'selected':''}>${names(j)} ／ ${blocs[g.nations[j].bloc]}</option>`).join('')}</select><p>關係 ${g.rel(a,i)}　政治點 ${Math.floor(c.pp)}　${g.war(a,i)?'交戰中':g.guarantees.includes(a+':'+i)?'已保證獨立':''}${goal===undefined?'':goal>g.day?'正當化剩 '+(goal-g.day)+' 天':'戰爭目標就緒'}</p>
- ${g.actions(i).map(([l,cost,ok,h],k)=>btn('act:'+k,l+'　−'+cost+' 政治點<small>'+h+'</small>','choice',!ok||c.pp<cost)).join('')}<small>同陣營不得宣戰。此視窗開啟時時間暫停。</small>`)
+ return box('外交檔案',`<select id="nation">${ids.filter(j=>j!==a&&g.active(j)).map(j=>`<option value="${j}" ${i===j?'selected':''}>${countryName(j)} ／ ${g.faction(j)}</option>`).join('')}</select><p>關係 ${g.rel(a,i)}　政治點 ${Math.floor(c.pp)}　${g.war(a,i)?'交戰中':g.guarantees.includes(a+':'+i)?'已保證獨立':''}${goal===undefined?'':goal>g.day?'正當化剩 '+(goal-g.day)+' 天':'戰爭目標就緒'}</p>
+ ${treaty(i)}${g.actions(i).map(([l,cost,ok,h],k)=>btn('act:'+k,l+'　−'+cost+' 政治點<small>'+h+'</small>','choice',!ok||c.pp<cost)).join('')}<small>同陣營不得宣戰。此視窗開啟時時間暫停。</small>`)
  }
- if(popup==='mil')return box('整備與戰況',`<p>總軍力 ${c.army.toFixed(1)}　人力 ${c.men.toFixed(1)} 萬</p>${btn('train','擴編軍力 +5 ／ 消耗 30 政治點與 3 萬人力','choice',c.pp<30||c.men<3)}<h3>每週戰區壓力</h3>${fronts().join('')||'目前無交戰前線'}<h3>戰爭清單</h3>${g.wars.map(k=>'<p>'+k.split(':').map(names).join(' 對 ' )+'</p>').join('')||'目前和平'}`)
- if(popup==='log')return box('事件日誌',g.log.map(t=>'<p>'+t+'</p>').join(''))
+ if(popup==='mil')return box('整備與戰況',`<p>總軍力 ${c.army.toFixed(1)}　人力 ${c.men.toFixed(1)} 萬</p>${btn('train','擴編軍力 +5 ／ 消耗 40 軍備與 3 萬人力','choice',c.stock<40||c.men<3)}<h3>每週戰區壓力</h3>${fronts().join('')||'目前無交戰前線'}<h3>戰爭清單</h3>${g.wars.map(k=>'<p>'+k.split(':').map(countryName).join(' 對 ' )+'</p>').join('')||'目前和平'}`)
+ if(popup==='log')return box('事件日誌',records())
  if(popup==='routes')return box('跨洋航線',routes.map(([x,y])=>'<p>'+reg(x).name+'　⇄　'+reg(y).name+'</p>').join('')+'虛線通往圖幅邊緣，代表與另一戰區相連。')
  if(popup==='reset')return box('重新開局？','<p>未儲存進度將遺失，保留快速存檔。</p>'+btn('restart','返回劇本選擇','solid'))
- if(popup==='guide')return box('推演說明',`<p>地圖操作：按住拖移、滾輪縮放、雙擊放大。手機可雙指縮放。星號為劇本首都，圓點為城市。搜尋後按定位，點倍率復位。</p><h3>一、選擇政府</h3><p>點選七國之一並開始推演。選定國策，按 1×、2×、4× 推進，每秒約 4、8、16 天。空白鍵暫停或繼續，彈窗期間時間凍結。</p><h3>二、維持工業與人力</h3><p>每日獲得政治點、人力及工廠建造進度。每累積 1,200 民廠工作日自動增加一座工廠。國策可開闢新路線，其他政府每月決策。</p><h3>三、改變歷史</h3><p>點外國地區進入外交，正當化 30 天後可宣戰。與敵方接壤或有航線時，每週依軍力、戰爭支持、補給及控制區數量結算，推進滿 100% 即接管。失去所有地區則結束。</p><p>六次歷史事件讓你決定世界走向。自由推演無固定終局。快速存檔僅留在此瀏覽器、此網址，讀檔後暫停。</p>`)
+ if(popup==='guide')return box('推演說明',`<p>地圖操作：按住拖移、滾輪縮放、雙擊放大。手機可雙指縮放。星號為劇本首都，圓點為城市。搜尋後按定位，點倍率復位。</p><h3>一、選擇政府</h3><p>點選七國之一並開始推演。選定國策，按 1×、2×、4× 推進，每秒約 4、8、16 天。空白鍵暫停或繼續，彈窗期間時間凍結。</p><h3>二、維持工業與人力</h3><p>人力由有限的後備人口轉入。陸軍擴編與補員都需要人力及軍備，每週交戰消耗兵力與人力。無建設排程時，每累積 1,200 民廠工作日自動增加一座工廠。國策可開闢新路線，其他政府每月決策。</p><h3>三、改變歷史</h3><p>點外國地區進入外交，正當化 30 天後可宣戰。與敵方接壤或有航線時，每週依軍力、戰爭支持、補給及控制區數量結算，推進滿 100% 即接管。失去的初始勝利點達投降門檻時，戰勝方接管餘下轄區。</p><p>戰役方針可於開戰前預選，戰略決議可提升裝備與空域控制。空域與海區每週重算，達六成掌握優勢，未達四成即喪失控制。自由推演無固定終局。快速存檔僅留在此瀏覽器、此網址，讀檔後暫停。</p>`)
  return ''
 }
 let lastMap=''
 function render(auto=false){
  const scroll=app.querySelector('.sheets')?.scrollLeft||0
- if(!auto||g.pending>=0)tip.hidden=true
- const stamp=JSON.stringify([zoom,playing,g.owners,political,ids.map(i=>g.nations[i].bloc)])
+ if(!auto||g.pending>=0||g.extras.length)tip.hidden=true
+ const openSections=Array.from(app.querySelectorAll('aside details')).map(el=>el.hasAttribute('open'))
+ const lastScroll=app.querySelector('aside')?.scrollTop||0
+ const stamp=JSON.stringify([zoom,playing,g.plans,g.wars,g.fronts,g.exposed(),g.owners,political,ids.map(i=>g.nations[i].bloc)])
  if(!app.querySelector('.layout'))app.innerHTML='<div id="head"></div><div class="layout"><div id="info"></div><div id="board"></div></div><div id="dock"></div><div id="overlay"></div>'
  const fill=(id       ,html       )=>{const box=document.getElementById(id) ;if(box.dataset.last!==html){box.innerHTML=html;box.dataset.last=html}}
- fill('head',top());fill('info',dossier());fill('dock',dock());fill('overlay',dialog())
+ fill('head',top());fill('info',dossier())
+ if(auto){
+  app.querySelectorAll('aside details').forEach((el,k)=>{if(openSections[k])el.setAttribute('open','')})
+  const aside=app.querySelector('aside');if(aside)aside.scrollTop=lastScroll
+ }
+ fill('dock',dock());fill('overlay',dialog());telegram()
  const rebuilt=lastMap!==stamp; if(rebuilt){
   lastMap=stamp
   document.getElementById('board') .innerHTML=map()
@@ -620,10 +1682,10 @@ function run(cmd       ){
  const [op,arg]=cmd.split(':')
  if(op==='resetview'||op==='plus'||op==='minus'){
   const svg=app.querySelector               ('svg[data-t="'+arg+'"]') 
-  if(op==='resetview'){Object.assign(cameras[+arg],{x:275,y:295,k:1});repaint(svg)}else magnify(svg,op==='plus'?1.5:1/1.5)
+  if(op==='resetview'){Object.assign(cameras[+arg],homeView(+arg));repaint(svg)}else magnify(svg,op==='plus'?1.5:1/1.5)
   return
  }
- if(['fit','restart','load'].includes(op)){for(const c of cameras)Object.assign(c,{x:275,y:295,k:1});zoom=-1;searchText='';city=''}
+ if(['fit','restart','load'].includes(op)){cameras.forEach((c,t)=>Object.assign(c,homeView(t)));zoom=-1;searchText='';city=''}
  if(op==='towns'){showPlaces=!showPlaces;lastMap=''}
  if(op==='borders'){showBorders=!showBorders;lastMap=''}
  if(op==='lanes'){showLanes=!showLanes;lastMap=''}
@@ -631,15 +1693,35 @@ function run(cmd       ){
  if(op==='home')select(g.player)
  if(op==='zoom'){zoom=zoom===+arg?-1:+arg;if(zoom>=0&&cameras[zoom].k===1)cameras[zoom].k=1.17}
  if(op==='layer')political=!political
- if(op==='begin'){g.player=sel;playing=true;g.note(names(sel)+'政府就任 · 請選擇國策');region='';city=''}
+ if(op==='begin'){g.player=sel;g.updateModifiers();playing=true;g.note(countryName(sel)+'政府就任 · 請選擇國策');region='';city=''}
  if(op==='speed')speed=+arg
  if(op==='dip'&&(sel===g.player||!g.active(sel)))select(ids.find(i=>i!==g.player&&g.active(i))||g.player)
  if(['guide','tree','dip','mil','log','reset','routes'].includes(op))popup=op
  if(op==='close')popup=''
- if(op==='train'){const c=g.nations[g.player];if(c.men>=3&&c.pp>=30){c.men-=3;c.pp-=30;c.army+=5;g.note('完成擴編，軍力 +5')}}
- if(op==='act'&&g.act(sel,+arg))say('已執行外交行動')
+ if(op==='plans')popup='plans'
+ if(op==='plan'&&g.choose(arg)){popup='';say('戰役方針已登記')}
+ if(op==='decision'&&g.decide(+arg)){popup='';say('決議已生效')}
+ if(op==='consent'){g.consent(arg==='1');select(g.player);speed=0}
+ if(op==='revolt'){g.agitation(arg==='1');popup='';speed=0}
+  if(['national','agents','finish','report'].includes(op)){popup=op;speed=0;if(op==='agents'&&sel!==g.player)agencyTarget=sel}
+ if(op==='filter')logFilter=arg
+ if(op==='toggle')g.autoPause=!g.autoPause
+ if(op==='locate')locate(arg)
+ if(op==='ack'||op==='inspect'){g.extras.shift();if(op==='inspect')locate(arg);speed=0}
+ if(op==='policy'&&!g.policyChange(region,+arg))say('無法切換政策')
+ if(op==='build'&&!g.mobilize(+arg))say('資源或解鎖條件不足')
+ if(op==='reform'&&!g.reform(+arg,denounce))say('決議條件不足')
+ if(op==='agent'){const [slot,k]=arg.split('-').map(Number);if(!g.assign(slot,agencyTarget,k))say('情報任務無法啟動')}
+ if(op==='cancel')g.assign(+arg,agencyTarget,-1)
+ if(['invite','kick','found','white','force','cede'].includes(op)){
+  const name=app.querySelector                  ('#blocName')?.value||''
+  say(g.diplomacy(op,sel,op==='found'?name:arg)?'外交決議已執行':'條件未滿足或提案遭拒')
+ }
+ if(op==='restart'||op==='load'){document.getElementById('telegrams')?.replaceChildren();logFilter=''}
+ if(op==='train')g.mobilize(2)
+ if(op==='act'&&g.act(sel,+arg)){say('已執行外交行動');if(offered().length)popup='plans'}
  if(op==='focus'&&g.start(g.player,arg)){popup='';say(speed?'國策已啟動':'已選定國策，請按 1× 推進')}
- if(op==='event'){g.resolve(+arg);speed=0;say('決議已生效，請選擇速度繼續')}
+ if(op==='event'){g.resolve(+arg);if(offered().length)popup='plans';speed=0;say('決議已生效，請選擇速度繼續')}
  if(op==='restart'){g=new Game();select('de');playing=false;speed=0;popup='';zoom=-1;political=false}
  if(op==='save'||op==='load')try{
   if(op==='save'){localStorage.setItem(key,JSON.stringify(g));say('已在本機儲存 '+g.date())}
@@ -648,7 +1730,7 @@ function run(cmd       ){
    if(!data){say('此瀏覽器尚無地圖版快速存檔');return}
    const v=JSON.parse(data)
    if(!majors.includes(v.player)||!v.nations||!v.owners||!Number.isInteger(v.day))throw Error()
-   g=Object.assign(new Game(),v);playing=true;speed=0;popup='';zoom=-1;select(g.player);say('已載入 '+g.date())
+   g=Game.restore(v);playing=true;speed=0;popup='';zoom=-1;select(g.player);say('已載入 '+g.date())
   }
  }catch{say('無法存取存檔，請確認瀏覽器允許本機儲存')}
  render()
@@ -659,15 +1741,15 @@ app.addEventListener('click',e=>{
  const {r,a}=el.dataset
  if(r){select(g.owners[r],r);render();if(innerWidth<=900)app.querySelector("aside")?.scrollIntoView({behavior:"smooth"})}else if(a)run(a)
 })
-app.addEventListener('change',e=>{if((e.target           ).id!=='nation')return;select((e.target                     ).value);render()})
+app.addEventListener('change',e=>{const field=e.target                     ;if(field.id==='intelTarget')agencyTarget=field.value;if(field.id==='enemy')denounce=field.value;if((e.target           ).id!=='nation')return;select((e.target                     ).value);render()})
 app.addEventListener('pointermove',e=>{
  const el=(e.target           ).closest             ('[data-r]'),id=el?.dataset.r
  tip.hidden=!id
  if(!id)return
  const r=reg(id)
- tip.textContent=(el?.dataset.city?el.dataset.city+' · ':'')+r.name+' ｜ '+names(g.owners[id])+'　工業 '+r.industry+'　駐軍 '+guard(id)
+ tip.textContent=(el?.dataset.city?el.dataset.city+' · ':'')+r.name+' ｜ '+countryName(g.owners[id])+'\n'+profile(id)+'\n駐軍 '+guard(id)+(g.occupied(id)?' ／ '+policies[g.policy(id)]:'')+linkage(id)
  tip.style.left=Math.max(4,Math.min(innerWidth-tip.offsetWidth-8,e.clientX+14))+'px'
- tip.style.top=Math.min(innerHeight-50,e.clientY+18)+'px'
+ tip.style.top=Math.max(4,Math.min(innerHeight-tip.offsetHeight-8,e.clientY+18))+'px'
 })
 app.addEventListener('pointerleave',()=>tip.hidden=true)
 document.addEventListener('keydown',e=>{
@@ -677,13 +1759,14 @@ document.addEventListener('keydown',e=>{
 })
 setInterval(()=>{
  if(pointers.size||!playing||!speed||popup||g.pending>=0||!g.active(g.player)||app.matches(':active'))return
- for(let j=0;j<speed;j++){g.tick();if(g.pending>=0||!g.active(g.player)){speed=0;break}}
+ for(let j=0;j<speed;j++){const count=offered().length;g.tick();if(offered().length>count){popup='plans';speed=0;break}if(g.extras.length||g.vote||g.revolt||g.pending>=0||!g.active(g.player)){speed=0;break}}
  render(true)
 },250)
 
 
                                     
-const cameras=titles.map(()=>({x:275,y:295,k:1}))
+const homeView=(t       )=>({x:[316,220,294][t],y:305,k:1})
+const cameras=titles.map((_,t)=>homeView(t))
 let showPlaces=true,showBorders=true,showLanes=true,city='',searchText=''
 const riverLines=[
  ['9 47 8 48 7.6 49 8.4 50 6.9 51 5.5 52 4 52','8 48 11 49 13.5 48.6 16.4 48.2 19 47.8 19 46 20.4 44.8 25 43.7 29 45','35 55 30 54 30.5 50.5 35 48 33 46.5','20 49.5 20 50 22 50.8 21 52.2 18.7 53 18.9 54.3'],
@@ -744,18 +1827,18 @@ function view(t       ){
  }).join('')
  const lanes=routes.filter(l=>l.some(i=>reg(i).t===t)).map(([a,b],k)=>{
  let p=reg(a),q=reg(b);if(q.t===t)[p,q]=[q,p]
- const x=q.t===t?q.x:q.t<t?0:550,y=q.t===t?q.y:482+k*18
+ const x=q.t===t?q.x:q.t<t?-105:650,y=q.t===t?q.y:60+(k*43)%495
  return `<path d="M${p.x} ${p.y} Q${x*.6+p.x*.4} ${y+50} ${x} ${y}"/>`
  }).join('')
- return `<article class="sheet"><header><b>0${t+1}　${titles[t]}戰區</b>${btn('zoom:'+t,zoom<0?'展開 ⤢':'全圖 ↙')}</header><div class="pane"><svg class="geo" data-t="${t}" tabindex="0" aria-label="${titles[t]}互動地圖" viewBox="0 0 550 590">
+ return `<article class="sheet"><header><b>0${t+1}　${titles[t]}戰區</b>${btn('zoom:'+t,zoom<0?'展開 ⤢':'全圖 ↙')}</header><div class="pane"><svg class="geo" data-t="${t}" tabindex="0" aria-label="${titles[t]}互動地圖" viewBox="-110 0 764 640">
  ${under}${areas}${over}<path class="internal" d="${province}"/><path class="outer" d="${border}"/><g class="lanes">${lanes}</g><g class="markers"></g></svg>
  <div class="tools">${btn('minus:'+t,'−')}${btn('resetview:'+t,'100%','ratio')}${btn('plus:'+t,'＋')}</div>
  <div class="north">${compassMark()}</div></div></article>`
 }
 function map(){
  return `<div class="chart"><div class="mapbar"><b>局勢總圖</b>
- <form id="locate"><input id="query" aria-label="尋找地點" placeholder="城市、省區或國家" autocomplete="off" list="places"><datalist id="places">${regions.map(r=>[r.name,...r.cities.map(p=>p.name)]).flat().concat(ids.map(names)).map(n=>'<option value="'+n+'"></option>').join('')}</datalist><button>定位</button></form>
- ${btn('layer',political?'國別色':'陣營色')+btn('borders','省界',showBorders?'on':'')+btn('towns','城市',showPlaces?'on':'')+btn('lanes','航線',showLanes?'on':'')+btn('fit','全圖復位')}</div>
+ <form id="locate"><input id="query" aria-label="尋找地點" placeholder="城市、省區或國家" autocomplete="off" list="places"><datalist id="places">${regions.map(r=>[r.name,...r.cities.map(p=>p.name)]).flat().concat(ids.map(countryName)).map(n=>'<option value="'+n+'"></option>').join('')}</datalist><button>定位</button></form>
+ ${btn('layer',political?'國別色':'陣營色')+btn('borders','省界',showBorders?'on':'')+btn('towns','城市',showPlaces?'on':'')+btn('lanes','航線',showLanes?'on':'')+btn('fit','重置視角')}</div>
  <div class="sheets ${zoom>=0?'zoom':''}">${zoom<0?[0,1,2].map(view).join(''):view(zoom)}</div>
  <div class="routes"><span>★ 劇本首都　● 城市　━ 控制界　┄ 省區界</span>　滾輪縮放 · 拖曳平移 · 雙擊放大 · 點倍率復位 ${btn('routes','航線表 ↗')}</div>
  <div class="legend">${political?'依控制方分色':blocs.map((b,i)=>`<span><i style="background:${hues[i]}"></i>${b}</span>`).join('')}　圖界與省區經簡化</div></div>`
@@ -764,7 +1847,7 @@ function map(){
 const clampMap=(x       ,a       ,b       )=>Math.max(a,Math.min(b,x))
 function panel(svg              ){
  const t=Number(svg.dataset.t),c=cameras[t],r=svg.getBoundingClientRect()
- const unit=Math.min(r.width/550,r.height/590),s=c.k*unit
+ const unit=Math.min(r.width/[670,680,615][t],r.height/640),s=c.k*unit
  return {t,c,r,s,unit}
 }
 function repaint(svg              ){
@@ -774,7 +1857,7 @@ function repaint(svg              ){
  svg.querySelector('#hatch'+t)?.setAttribute('patternTransform','scale('+1/Math.pow(2,level)+')')
  svg.querySelector('#net'+t)?.setAttribute('patternTransform','scale('+1/Math.pow(2,level)+')')
  svg.querySelector('#summit'+t)?.setAttribute('transform','scale('+Math.min(1,1.65/s)+')')
- c.x=clampMap(c.x,0,550);c.y=clampMap(c.y,0,590)
+ c.x=clampMap(c.x,-110,654);c.y=clampMap(c.y,0,640)
  const w=r.width/s,h=r.height/s
  svg.setAttribute('viewBox',[c.x-w/2,c.y-h/2,w,h].join(' '))
  svg.parentElement .querySelector('.ratio') .textContent=Math.round(c.k*100)+'%'
@@ -795,6 +1878,41 @@ function repaint(svg              ){
    used.push([left,top,left+width,top+size+4])
    labels.push(`<text class="${cls}" ${attrs} x="${left+width/2}" y="${y+dy+size*.34}" font-size="${size}">${name}</text>`);return
   }
+ }
+ if(Object.keys(g.plans).length){
+ const marked=new Set        ()
+ function tag(a       ,b       ,mx       ,my       ){
+  const i=g.owners[a],j=g.owners[b]
+  if(!g.war(i,j))return
+  const x=(mx-c.x)*s+r.width/2,y=(my-c.y)*s+r.height/2
+  if(!visible(x,y))return
+  for(const {id} of Object.values(g.plans)){
+   const d=doctrines[id],[u,v]=campaigns[d.front]
+   if(!g.running(id)||marked.has(id))continue
+   const match=[i,j].includes(u)&&[i,j].includes(v)
+   if(id==='lowlands'?!([a,b].some(r=>['be','low','lu'].includes(r))&&[i,j].includes('de')):!match)continue
+   const before=used.length
+   write(x,y,id==='arden'&&g.exposed()?'縱隊暴露':d.tag,'operation',12,'pointer-events="none"',[[0,-13],[0,14],[9,0],[-9,0],[0,0]])
+   if(used.length>before)marked.add(id)
+  }
+ }
+ for(const k of geography[t].outline.keys()){
+  const [a,b]=provinces.get(k) 
+  if(!b||!g.war(g.owners[a],g.owners[b]))continue
+  const [[x,y],[u,v]]=k.split(' ').map(pt=>pt.split(',').map(Number))
+  tag(a,b,(x+u)/2,(y+v)/2)
+ }
+ for(const [a,b] of links){
+  const l=reg(a),h=reg(b)
+  if(l.t===t&&h.t===t)tag(a,b,(l.x+h.x)/2,(l.y+h.y)/2)
+ }
+ }
+ for(const [k,v] of Object.entries(g.fronts)){
+  const [a,b]=k.split(':'),i=g.owners[a],j=g.owners[b],p=reg(v>=0?b:a)
+  if(!g.war(i,j)||p.t!==t)continue
+  const x=(p.x-c.x)*s+r.width/2,y=(p.y-c.y)*s+r.height/2
+  const decoded=g.buff(v>=0?i:j,v>=0?j:i,1)
+  write(x,y,Math.floor(Math.abs(v))+'%'+(decoded?' 已破譯':''),'progress',12,'pointer-events="none"',[[0,12],[0,-12],[8,0],[-8,0],[0,26]])
  }
  const low=s<1.08
  if(showPlaces)for(const p of places){
@@ -817,7 +1935,7 @@ function repaint(svg              ){
    if(!visible(x,y))continue
    if(id==='ak'||id==='pac')continue
    const group=['brit','nf','core','pl','mo','it','ib','nc','jp','ce','mid','mx'].includes(id)
-   write(x,y,group?names(g.owners[id]):d.name.split('與')[0],group?'state':'district',group?15:11,`data-r="${id}"`,[[0,18],[0,-20],[0,31],[0,0]])
+   write(x,y,group?countryName(g.owners[id]):d.name.split('與')[0],group?'state':'district',group?15:11,`data-r="${id}"`,[[0,18],[0,-20],[0,31],[0,0]])
   }
  }else if(showBorders){
   for(const d of list){
@@ -842,7 +1960,7 @@ function jump(q       ){
  const canon=(s       )=>s.trim().replaceAll('台','臺').replace('北京','北平').replace('首爾','京城').replace('長春','新京')
  const term=canon(q);if(!term)return
  const places=regions.flatMap(d=>d.cities.map(p=>({p,d})))
- const match=places.find(a=>a.p.name===term)||places.find(a=>a.d.name===term)||places.find(a=>names(a.d.owner)===term&&a.p.capital)||places.find(a=>a.p.name.includes(term)||a.d.name.includes(term))
+ const match=places.find(a=>a.p.name===term)||places.find(a=>a.d.name===term)||places.find(a=>countryName(a.d.owner)===term&&a.p.capital)||places.find(a=>a.p.name.includes(term)||a.d.name.includes(term))
  if(!match){say('沒有符合的地點，請選擇建議清單');return}
  const {p,d}=match
  zoom=d.t;showPlaces=true;select(g.owners[d.id],d.id);city=p.name;searchText=p.name
@@ -891,7 +2009,7 @@ function release(e             ){
   if(!dragged&&e.type==='pointerup'&&downItem?.dataset.r){
    const id=downItem.dataset.r
    select(g.owners[id],id);city=downItem.dataset.city||'';render()
-   if(innerWidth<=900)say((city||reg(id).name)+' ｜ '+names(sel)+' · 情報在地圖下方')
+   if(innerWidth<=900)say((city||reg(id).name)+' ｜ '+countryName(sel)+' · 情報在地圖下方')
   }
   canvas=null;downItem=null
  }
