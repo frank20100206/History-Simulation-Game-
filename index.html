@@ -271,6 +271,39 @@ aside .identity{order:-2}
 @media(max-width:620px){.ledger{grid-template-columns:repeat(3,1fr)}.ledger .home{display:none}.dispatchDock{grid-template-columns:1fr}.cell{font-size:12px;white-space:normal}.coreTabs button{font-size:12px}.playing .zoom .pane{height:38vh}.timebox button{padding:4px}.playing .chart{padding-inline:6px}}
 
 .cabinet .focusLane[open]>summary{color:#ffe3a4;background:#37493c}
+
+.ledger button.cell{background:transparent;box-shadow:none;border:0;border-left:1px solid #97825575;cursor:pointer;text-align:left;min-width:0}
+.ledger button.cell:hover,.ledger button.cell:focus-visible{background:#b69c522b;outline:1px solid #cbb26d}
+.stockSheet{overflow-x:auto;border-block:2px solid #947b4d}
+.economy table{border-collapse:collapse;width:100%;font:13px/1.35 system-ui;font-variant-numeric:tabular-nums;color:#28291f;background:#e8ddbf}
+.economy td,.economy th{padding:5px 3px;white-space:nowrap;text-align:right;border-bottom:1px solid #a79a79}
+.economy th:first-child{text-align:left;padding-left:5px}
+.economy thead th{color:#f2e6c4;background:#414b3d;font-weight:500}
+.economy td small{display:block;font-size:10px;color:#615847}
+.economy tr:nth-child(even){background:#dacfaf}
+.economy .deficit{color:#992d21;font-weight:700}
+.economy .surplus{color:#24573e;font-weight:700}
+.economy>small{display:block;margin:6px 0;line-height:1.55}
+.economy p{margin:8px 0;line-height:1.5}
+.economy button,.marketTabs button{margin:2px;font-size:13px}
+.resourceKey{display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding:5px 8px;background:#212c26;color:#f0dfbd;font-size:12px;border-block:1px solid #928461}
+.resourceKey i{display:inline-block;width:14px;height:11px;margin:0 4px 0 6px;border:1px solid #d5c4a54f}
+.resourceKey button{font-size:13px;padding:3px 10px}
+.resourceChart .area.selected:not(.chosen){filter:none}
+.resourceChart text.yieldLabel{fill:#fff7db;stroke:#222b26;stroke-width:3px;paint-order:stroke;font-weight:800;text-anchor:middle}
+.nodeMore{display:block;line-height:1.6;border-top:1px dashed currentColor;padding-top:5px;margin-top:6px}
+.modal.wide:has(.focusBook){width:min(1460px,97vw);max-height:94vh}
+.modal.wide .focusTabs{padding-right:0}
+@media(max-width:500px){.economy table{font-size:11px}.economy td,.economy th{padding:5px 2px}.resourceKey{gap:3px}.resourceKey button{padding:4px 7px}}
+
+@media(min-width:901px){
+.modal.wide .focusBook{display:grid;grid-template-columns:clamp(235px,21vw,320px) minmax(0,1fr);gap:14px}
+.modal.wide .focusBook .focusInfo{order:0;position:sticky;top:0;max-height:82vh;overflow:auto}
+.modal.wide .focusBook .focusGrid{grid-template-columns:repeat(auto-fit,minmax(215px,1fr))}
+.modal.wide .focusLane>summary{display:flex;flex-wrap:wrap;gap:5px 9px;padding:10px}
+.modal.wide .focusLane>summary span{flex:1 0 80%}
+.modal.wide .focusLane .node{min-width:0;width:100%;white-space:normal;height:auto}
+}
 </style></head><body><main id="app"></main><div id="tip" hidden></div><div id="toast" role="status"></div><script type="module">// 戰區外以單一省份代表一國或一組殖民地。欄首為所屬空域。
 const worldRows=`
 2 col col 哥倫比亞 2 *波哥大:-74,4.7| -78,7.5 -77.5,8.6 -75,11 -72,12 -67,6 -67,2 -70,-4 -75,0 -79,1 -77,4
@@ -569,11 +602,15 @@ const regions=boards.flatMap((rows,t)=>rows.trim().split('\n').filter(Boolean).m
  })
  const industry=Number(val),capital=cities.some(c=>c.capital)
  const oil=({core:18,rh:12,bav:5,brit:13,scot:8,naf:6,nf:15,sf:6,kyu:8,jp:19,hok:4,scch:16,nw:6,mo:6,ural:15,cau:15,tx:17,is:10,ro:7,cal:6,suez:4,xin:3,ua:3,fe:2}                         )[id]||0
+ // 抽象產值，按劇本工業帶與產區配置
+ const steel=Math.ceil(industry*.45)+('rh core se ural ua lake man'.split(' ').includes(id)?4:0)
+ const rubber='mal ind is saig bur'.split(' ').includes(id)?6:('india tw yn gx ph nig eaf'.split(' ').includes(id)?2:0)
+ const aluminum=industry>=4?2:('no fr sf cau scch guy aus'.split(' ').includes(id)?3:0)
  const strategic='no se fi green ural india aus nz ind canal carib man mal scch nw mong tw hl'.split(' ').includes(id)?4:1
  const vp=capital?Math.max(12,industry*3):'ua cau ural is suez canal len fe green no india tw'.split(' ').includes(id)?12:Math.max(2,industry*2)
  const zone=zones.findIndex(z=>z.includes(id))
  const terrain                          =capital||'rh len lake ec ny'.split(' ').includes(id)?'urban':'no cau ch at scch yn gz xin nw sn ind lao mal is gr nap krn tw fe'.split(' ').includes(id)?'mountain':'se fi scot by lv ee lt ural ce cw que alb man jl hl hn fj hok'.split(' ').includes(id)?'forest':'plains'
- return {terrain,slots:Math.max(2,industry+1),id,name,capital,owner,initialOwner:owner,mother:owner,vp,zone,resources:{industry,people:Math.max(1,industry*2),oil,strategic},neighbors:[]            ,industry,t,cities,pieces,x:cities[0].x,y:cities[0].y}
+ return {terrain,slots:Math.max(2,industry+1),id,name,capital,owner,initialOwner:owner,mother:owner,vp,zone,resources:{industry,people:Math.max(1,industry*2),oil,strategic,steel,rubber,aluminum},neighbors:[]            ,industry,t,cities,pieces,x:cities[0].x,y:cities[0].y}
 }))
 const routes='brit-naf east-naf is-kyu moz-mad mad-india br-waf za-aus brit-no scot-no se-ee se-lv dk-no no-green green-brit nov-green que-green gr-suez naf-suez suez-india suez-mal gr-nap naf-sf mal-is ph-is is-aus aus-nz nz-pac aus-pac west-canal cal-canal east-canal carib-canal fl-carib brit-nf brit-low ul-scot dk-se mo-crime tw-fj tw-kyu tws-ph kyu-kr kyu-ec tws-ind saig-is kyu-hro kyu-shi shi-kan shi-hro hok-toh'.split(' ').map(p=>p.split('-')).concat([['ny','brit'],['ny','norm'],['pac','jp'],['cal','pac'],['pac','is'],['ak','fe'],['west','hok']])
 const links=[...Array.from(edges.values()).filter(a=>a.length===2),...routes,...worldLinks,...'ural-fe xin-nw mong-fe mong-xin se-fi fi-len no-se no-fi lv-ee cau-ua cau-mo india-yn india-mal fl-carib carib-canal mx-canal rh-nf kyu-ec tws-ind saig-is mo-fe ak-cw ul-scot brit-nf brit-low dk-se dan-ep mo-crime crime-ua tw-fj tw-kyu tws-ph kyu-kr kyu-hro kyu-shi shi-kan shi-hro hok-toh toh-chu krn-fe ph-is mal-is jp-kan'.split(' ').map(p=>p.split('-'))].filter((a,i,l)=>a[0]!==a[1]&&l.findIndex(b=>b.includes(a[0])&&b.includes(a[1]))===i)
@@ -586,7 +623,7 @@ for(const [a,b] of links){
 const provinceIndex=Object.fromEntries(regions.map(r=>[r.id,r]))
 function profile(id       ){
  const r=provinceIndex[id],a=r.resources
- return '戰略區 '+(r.zone+1)+' ｜ '+terrainTable[r.terrain][0]+' ｜ '+r.vp+' 勝利點 ｜ 工業 '+r.industry+' · 人力 '+a.people+' · 石油 '+a.oil+' · 戰略物資 '+a.strategic
+ return '戰略區 '+(r.zone+1)+' ｜ '+terrainTable[r.terrain][0]+' ｜ '+r.vp+' 勝利點 ｜ 工業 '+r.industry+' · 人力 '+a.people+' · 石油 '+a.oil+' · 鋼 '+a.steel+' · 橡膠 '+a.rubber+' · 鋁 '+a.aluminum+' · 戰略物資 '+a.strategic
 }
 
 
@@ -1050,7 +1087,7 @@ const homeStats=Object.fromEntries(ids.map(i=>{
 }))
 function init(i       ){
  const [,,,bloc,civ,mil,army,men,st,ws]=countries[i]
- return {customName:'',shortName:'',fuel:80,tanks:army*.15,casualties:0,deployed:0,pool:men+army*.438,isMinor:!majors.includes(i),office:newOffice(),ship:0,reserve:men*.4,stock:60,econ:false,draft:false,lastGain:0,projects:[]                                        ,ends:[0,0,0,0],cool:[0,0,0,0],slots:[null,null]                                                ,buffs:{}                         ,control:Array(8).fill(50)            ,lost:Array(8).fill(0)            ,activeModifiers:[]                    ,base:0,threshold:100,air:army*.15,navy:army*.1,armor:0,infantry:0,fighter:0,debt:0,bloc,civ,mil,army:army*.75,men,st,ws,pp:100,build:0,focus:'',progress:0,done:[]            }
+ return {contracts:[]                                                    ,reserves:[120,80,90],customName:'',shortName:'',fuel:80,tanks:army*.15,casualties:0,deployed:0,pool:men+army*.438,isMinor:!majors.includes(i),office:newOffice(),ship:0,reserve:men*.4,stock:60,econ:false,draft:false,lastGain:0,projects:[]                                        ,ends:[0,0,0,0],cool:[0,0,0,0],slots:[null,null]                                                ,buffs:{}                         ,control:Array(8).fill(50)            ,lost:Array(8).fill(0)            ,activeModifiers:[]                    ,base:0,threshold:100,air:army*.15,navy:army*.1,armor:0,infantry:0,fighter:0,debt:0,bloc,civ,mil,army:army*.75,men,st,ws,pp:100,build:0,focus:'',progress:0,done:[]            }
 }
 class Game{
  built                        ={}
@@ -1088,7 +1125,7 @@ class Game{
   return provinceIndex[id].slots-(this.built[id]||[]).reduce((a,b)=>a+b,0)-this.nations[this.owners[id]].projects.filter(q=>q.site===id).length
  }
  site(i       ){return this.land(i).find(r=>this.free(r.id)>0)?.id||''}
- addBuilding(id       ,k       ){(this.built[id]??=[0,0])[k]++}
+ addBuilding(id       ,k       ){const b=this.built[id]??=[0,0,0];b[k]=(b[k]||0)+1}
  areaFactories(id       ){
   const r=provinceIndex[id],src=this.nations[r.owner],built=this.built[id]||[0,0]
   let share=r.industry/homeStats[r.owner].industry
@@ -1300,6 +1337,31 @@ class Game{
   const size=countries[i][7]
   return Math.max(0,Math.min(size*.4-c.reserve,size*.004*Math.min(1,coreVP/55)*(c.draft?1.4:1)))
  }
+ // 每個國家的油庫依開局部隊平時日耗固定，擴編不會憑空增加油料
+ capacity(i       ){return Math.max(180,Math.round(countries[i][6]*.41*36))}
+ yields(id       ){
+  const r=provinceIndex[id].resources,n=this.built[id]?.[2]||0
+  return [r.oil+4*n,r.steel,r.rubber+n,r.aluminum]
+ }
+ market(i       ,k       ){
+  const suppliers=new Set        ()
+  for(const r of regions)if(this.yields(r.id)[k]>0)suppliers.add(this.owners[r.id])
+  return [...suppliers].filter(j=>i!==j&&this.active(j)&&!this.war(i,j)&&this.rel(i,j)>=0)
+ }
+ exportLimit(j       ,k       ){
+  return Math.floor(this.land(j).reduce((n,r)=>n+this.yields(r.id)[k]*this.rate(r.id),0))
+ }
+ sign(i       ,j       ,k       ,qty       ){
+  const c=this.nations[i],o=c.office,cost=o.staff[1]===2?20:40
+  if(!Number.isInteger(k)||k<0||k>3||!Number.isInteger(qty)||qty<1||qty>12||!this.market(i,k).includes(j)||qty>this.exportLimit(j,k))return false
+  if(c.pp<cost||c.contracts.some(t=>t.source===j&&t.k===k)||this.production(i).available<1+Math.ceil(qty/3))return false
+  c.pp-=cost;c.contracts.push({source:j,k,qty,end:this.day+180});this.change(i,j,10);this.syncTrade(i)
+  this.note(this.title(i)+'向'+this.title(j)+'進口'+['石油','鋼鐵','橡膠','鋁'][k]+' · 每日 '+qty+'，期限 180 天');return true
+ }
+ syncTrade(i       ){
+  const c=this.nations[i],t=c.contracts.find(t=>!t.k)
+  c.office.trade=t?.source||'';c.office.expires=t?.end||0
+ }
  oilMarket(i       ){
   return ids.filter(j=>i!==j&&this.active(j)&&!this.war(i,j)&&this.rel(i,j)>=0&&this.land(j).some(r=>r.resources.oil>0))
  }
@@ -1325,10 +1387,8 @@ class Game{
    o.staff[col]=v;c.pp-=45;label='任命'+staff[col][v+1]
   }
   if(op==='allocate'&&[30,40,50,60,70].includes(k)){o.allocation=k;label='軍備分配 '+k+'%'}
-  if(op==='trade'&&this.oilMarket(i).includes(arg)&&o.expires<=this.day&&c.pp>=(o.staff[1]===2?20:40)&&this.factories(i)[0]>=3){
-   c.pp-=o.staff[1]===2?20:40;o.trade=arg;o.expires=this.day+180;this.change(i,arg,10);label='能源進口 · '+this.title(arg)
-  }
-  if(op==='works'&&publicWorks[k]&&o.works<0&&c.pp>=60&&this.factories(i)[0]>=5){
+  if(op==='trade')return this.sign(i,arg,0,6)
+  if(op==='works'&&publicWorks[k]&&o.works<0&&c.pp>=60&&this.production(i).available>=5){
    c.pp-=60;o.works=k;o.due=this.day+120;label='開工 · '+publicWorks[k]
   }
   if(op==='priority'&&sectors[k]){
@@ -1347,9 +1407,13 @@ class Game{
     if(i===this.player)this.record('政務','研究完成 · '+science[k][0],science[k][1]+'，可選下一項。','',true)
    }
   }
-  if(o.trade&&(this.day>=o.expires||!this.oilMarket(i).includes(o.trade))){
-   if(i===this.player)this.note('能源協議結束 · '+this.title(o.trade))
-   o.trade='';o.expires=0
+  if(c.contracts.length){
+   c.contracts=c.contracts.filter(t=>{
+    if(t.end>this.day&&this.market(i,t.k).includes(t.source))return true
+    if(i===this.player)this.note('進口協議結束 · '+this.title(t.source)+' · '+['石油','鋼鐵','橡膠','鋁'][t.k])
+    return false
+   })
+   this.syncTrade(i)
   }
   if(o.works>=0&&this.day>=o.due){
    if(o.works===0)c.civ+=2
@@ -1424,6 +1488,7 @@ class Game{
   if(g.cipher){g.nations.fr.buffs['de:1']=g.day+90;g.cipher=false}
   for(const i of ids){
    const c=g.nations[i]
+   if(!v.nations?.[i]?.contracts&&c.office?.trade&&c.office.expires>g.day)c.contracts=[{source:c.office.trade,k:0,qty:6,end:c.office.expires}]
    c.office={...newOffice(),...c.office};c.slots=[c.slots?.[0]??null,c.slots?.[1]??null]
    c.cool=Array.from({length:4},(_,k)=>c.cool?.[k]??0)
    c.ends=Array.from({length:4},(_,k)=>c.ends?.[k]??0)
@@ -1807,9 +1872,9 @@ class Game{
  mobilize(k       ,i=this.player,site=this.site(i)){
   const c=this.nations[i]
   this.population(i)
-  if(k===0||k===1){
+  if(k===0||k===1||k===8){
    if(!site||this.owners[site]!==i||this.free(site)<=0||c.pp<40||c.projects.length>=3)return false
-   c.projects.push({site,k,left:k?950:800});c.pp-=40
+   c.projects.push({site,k:k===8?2:k,left:k===8?1100:k?950:800});c.pp-=40
   }else if([2,3,6,7].includes(k)){
    const j=[2,3,6,7].indexOf(k),cost=[20,55,40,60][j],amount=[5,3,4,3][j]
    if(c.men<amount*[.6,.22,.14,.24][j]||c.stock<cost||this.production(i).short>0)return false
@@ -1842,35 +1907,48 @@ class Game{
   const level=(x       )=>c.done.filter(id=>id.startsWith('long'+x)).length
   const rule=this.mandate(i),partners=rule?this.partners(i,this.scenario(i) ).length:0
   const st=this.stMult(i),output=st*(rule==='industry'?1.1:1)*(1+.04*o.tech[0]+.03*level(0))*(1-o.fatigue*.002)*(c.ends[0]>this.day?.95:1)*(c.draft?.95:1)*(i==='jp'&&this.embargo?.7:1)*(1+this.mod(i,'output'))
-  let people=0,oil=this.mod(i,'oil'),materials=0
+  let people=0,oil=this.mod(i,'oil'),materials=0,steel=0,rubber=0,aluminum=0,synthetic=0
   for(const r of this.land(i)){
    const w=this.rate(r.id)
-   people+=r.resources.people*w;oil+=r.resources.oil*w*(ports.some((l,k)=>l.includes(r.id)&&c.lost[k]>=2)?.5:1);materials+=r.resources.strategic*w
+   const f=w*(this.damage[r.id]>this.day?.5:1),n=this.built[r.id]?.[2]||0
+   steel+=r.resources.steel*f;rubber+=(r.resources.rubber+n)*f;aluminum+=r.resources.aluminum*f;synthetic+=4*n*f
+   people+=r.resources.people*w;oil+=r.resources.oil*f*(ports.some((l,k)=>l.includes(r.id)&&c.lost[k]>=2)?.5:1);materials+=r.resources.strategic*w
   }
-  oil+=(rule==='trade'?partners*2:0)+o.energy+2*o.tech[2]+(o.trade?6:0)
+  const incoming=[0,0,0,0]
+  let tradeCost=0
+  for(const t of c.contracts)if(this.day<t.end&&!this.war(i,t.source)&&this.rel(i,t.source)>=0){
+   incoming[t.k]+=Math.min(t.qty,this.exportLimit(t.source,t.k));tradeCost+=Math.ceil(t.qty/3)
+  }
+  steel+=incoming[1];rubber+=incoming[2];aluminum+=incoming[3]
+  oil+=(rule==='trade'?partners*2:0)+o.energy+2*o.tech[2]+synthetic+incoming[0]
   const supply=(rule==='league'?1+.07*partners:1)*(1+.05*(level(1)+o.tech[3]))*(20+v*2+m*1.5+materials+oil)*(1+this.mod(i,'supply'))*(this.has(i,'china')?1.15:1)
   const need=c.army*.65+c.air*.1+c.navy*.2
   const burn=(c.tanks*1.2+c.air*.8+c.navy*.8+(c.army-c.tanks)*.05)*(this.foes(i).length?1.5:1)
   const blockade=i==='uk'&&this.activeOp('lion',1)?3:i==='jp'&&this.activeOp('olympic',1)?4:0
   const net=oil-burn-blockade,gap=c.fuel<=0&&net<0?-net/(burn+blockade):0,fuel=1-.5*gap
-  const used=(o.trade?2:0)+(o.works>=0?4:0)
+  const used=tradeCost+(o.works>=0?4:0),available=Math.max(0,v-used)
+  const demand=m*o.allocation/50*(c.econ?1.35:1)
+  const steelUse=demand*.65,rubberUse=demand*.08,aluminumUse=demand*.25
+  const shortage=Math.max(0,...[steelUse,rubberUse,aluminumUse].map((d,k)=>d?1-([steel,rubber,aluminum][k]+c.reserves[k])/d:0))
+  const industrial=1-.25*shortage
   const build=(rule==='works'?1.18:1)*Math.max(0,v-used)*output*(c.econ?.85:1)*(2-o.allocation/50)*(1+o.tech[1]*.05)*(o.staff[1]===0?1.12:1)*(o.staff[0]===2?.9:1)
-  const stock=m*output*(c.econ?1.35:1)*.1*(o.allocation/50)*(o.staff[0]===2?1.15:1)*(i==='jp'&&this.activeOp('olympic',1)?.65:1)
+  const stock=industrial*m*output*(c.econ?1.35:1)*.1*(o.allocation/50)*(o.staff[0]===2?1.15:1)*(i==='jp'&&this.activeOp('olympic',1)?.65:1)
   const pop=this.population(i),upkeep=(c.army-c.tanks)*.004+c.tanks*.020+c.air*.014+c.navy*.018
   const short=upkeep>0?Math.max(0,1-stock/upkeep):0,thin=c.men<pop.active*.1
   const men=Math.min(c.reserve,c.casualties,people*.00024*(c.draft?2:1))
-  return {pop,upkeep,short,thin,net,burn,gap,blockade,v,m,people,oil,materials,supply,need,fuel,build,stock,men,pp:(rule==='cabinet'?.35:rule==='pact'?.15*partners:0)+1.1*st*(o.staff[0]===0?1.15:1)+this.mod(i,'pp'),output}
+  return {available,used,industrial,steel,rubber,aluminum,steelUse,rubberUse,aluminumUse,synthetic,imports:incoming[0],pop,upkeep,short,thin,net,burn,gap,blockade,v,m,people,oil,materials,supply,need,fuel,build,stock,men,pp:(rule==='cabinet'?.35:rule==='pact'?.15*partners:0)+1.1*st*(o.staff[0]===0?1.15:1)+this.mod(i,'pp'),output}
  }
  daily(i       ){
   this.officeDay(i)
   const c=this.nations[i],p=this.production(i)
-  c.fuel=clamp(c.fuel+p.net);c.casualties-=p.men;  c.pp+=p.pp;c.men+=p.men;c.reserve=Math.max(0,c.reserve-p.men)
+  c.reserves=c.reserves.map((v,k)=>Math.min(500,Math.max(0,v+[p.steel,p.rubber,p.aluminum][k]-[p.steelUse,p.rubberUse,p.aluminumUse][k])))
+  c.fuel=clamp(c.fuel+p.net*100/this.capacity(i));c.casualties-=p.men;  c.pp+=p.pp;c.men+=p.men;c.reserve=Math.max(0,c.reserve-p.men)
   c.stock=Math.max(0,Math.min(500,c.stock+p.stock-p.upkeep+(this.activeOp('typhoon',1,i)?1:0)))
   const work=Math.max(0,p.build-c.debt);c.debt=Math.max(0,c.debt-p.build)
   const project=c.projects[0]
   if(project){
    project.left-=work
-   if(project.left<=0){if(project.site)this.addBuilding(project.site,project.k);c.projects.shift();this.note(this.title(i)+'完成'+(project.k?'軍用':'民用')+'工廠')}
+   if(project.left<=0){if(project.site)this.addBuilding(project.site,project.k);c.projects.shift();this.note(this.title(i)+'完成'+(project.k===2?'合成燃料':project.k?'軍用':'民用')+'工廠')}
   }else{
    c.build+=work
    if(c.build>=1200){const site=this.site(i);if(site){c.build-=1200;this.addBuilding(site,+(p.v>p.m*1.5))}else c.build=1200}
@@ -2630,7 +2708,7 @@ function national(){
  const a=g.player,c=g.nations[a],p=g.production(a)
  const hostile=majors.filter(i=>i!==a&&g.active(i)&&g.rel(a,i)< -20)
  if(!hostile.includes(denounce))denounce=hostile[0]||''
- return '<h3>建設佇列 '+c.projects.length+' ／ 3</h3>'+c.projects.map(q=>'<small>'+(q.site?reg(q.site).name:'')+(q.k?'軍廠':'民廠')+' · 剩 '+Math.ceil(q.left/Math.max(.01,p.build))+' 天</small>').join('')+['興建民廠 · 40 政治點，800 工作日，建設及補給增加','興建軍廠 · 40 政治點，950 工作日，軍備與軍力提升','擴編陸軍 · 軍力 +5，3 萬人、40 軍備','擴編海空力量 · 海軍 +4、空軍 +6，3 萬人、40 軍備',economies[+c.econ]+' → '+economies[+!c.econ]+' · 35 政治點，戰時經濟需二階工業及支持 50%，軍備 +35%、建設 −15%',drafts[+c.draft]+' → '+drafts[+!c.draft]+' · 35 政治點，廣泛徵兵需二階軍改及支持 40%，核心徵兵 +40%、回補加倍、工廠產出 −5%'].map((l,k)=>k<4?'':btn('build:'+k,l,'choice',k<2?c.pp<40||c.projects.length>=3:k<4?c.men<3||c.stock<40:c.pp<35||(k===4?!c.econ&&(c.ws<50||!g.has(a,'ii')):!c.draft&&(c.ws<40||!g.has(a,'mm'))))).join('')+'<h3>安定與動員決議</h3>'+civic.map(([l,cost,d,cd,h],k)=>(k===3&&hostile.length?choices(hostile,'enemy',denounce):'')+btn('reform:'+k,l+' · '+cost+' 政治點<small>'+h+' ／ '+d+' 天，冷卻 '+cd+' 天<br>生效剩 '+Math.max(0,c.ends[k]-g.day)+' 天 · 冷卻剩 '+Math.max(0,c.cool[k]-g.day)+' 天</small>','choice',c.pp<cost||c.cool[k]>g.day||k===3&&!hostile.length)).join('')
+ return '<h3>建設佇列 '+c.projects.length+' ／ 3</h3>'+c.projects.map(q=>'<small>'+(q.site?reg(q.site).name:'')+(q.k===2?'合成燃料廠':q.k?'軍廠':'民廠')+' · 剩 '+Math.ceil(q.left/Math.max(.01,p.build))+' 天</small>').join('')+['興建民廠 · 40 政治點，800 工作日，建設及補給增加','興建軍廠 · 40 政治點，950 工作日，軍備與軍力提升','擴編陸軍 · 軍力 +5，3 萬人、40 軍備','擴編海空力量 · 海軍 +4、空軍 +6，3 萬人、40 軍備',economies[+c.econ]+' → '+economies[+!c.econ]+' · 35 政治點，戰時經濟需二階工業及支持 50%，軍備 +35%、建設 −15%',drafts[+c.draft]+' → '+drafts[+!c.draft]+' · 35 政治點，廣泛徵兵需二階軍改及支持 40%，核心徵兵 +40%、回補加倍、工廠產出 −5%'].map((l,k)=>k<4?'':btn('build:'+k,l,'choice',k<2?c.pp<40||c.projects.length>=3:k<4?c.men<3||c.stock<40:c.pp<35||(k===4?!c.econ&&(c.ws<50||!g.has(a,'ii')):!c.draft&&(c.ws<40||!g.has(a,'mm'))))).join('')+'<h3>安定與動員決議</h3>'+civic.map(([l,cost,d,cd,h],k)=>(k===3&&hostile.length?choices(hostile,'enemy',denounce):'')+btn('reform:'+k,l+' · '+cost+' 政治點<small>'+h+' ／ '+d+' 天，冷卻 '+cd+' 天<br>生效剩 '+Math.max(0,c.ends[k]-g.day)+' 天 · 冷卻剩 '+Math.max(0,c.cool[k]-g.day)+' 天</small>','choice',c.pp<cost||c.cool[k]>g.day||k===3&&!hostile.length)).join('')
 }
 function agency(){
  const a=g.player,c=g.nations[a],list=ids.filter(i=>i!==a&&g.active(i))
@@ -2695,22 +2773,60 @@ function sidebar(){
  const a=g.player,c=g.nations[a]
  const controls=tabs.map((t,k)=>btn('tab:'+k,t+(k===1&&offered().length?' ◆':''),page===k?'on':'')).join('')
  const body=page===0?dossier():'<aside>'+(page===1?
- '<h3>'+countryName(a)+' · 國策署</h3>'+brief(a)+planSummary(a)+section('特別戰役方針與戰略決議',planChoices()+g.decisions().map(([t,cost,ok],k)=>btn('decision:'+k,t+' · '+cost+' 政治點','choice',!ok||c.pp<cost)).join(''),!!offered().length)+focusBook(a):
+ '<h3>'+countryName(a)+' · 國策署</h3>'+btn('fullTree','⤢ 展開國策全覽','solid')+brief(a)+planSummary(a)+section('特別戰役方針與戰略決議',planChoices()+g.decisions().map(([t,cost,ok],k)=>btn('decision:'+k,t+' · '+cost+' 政治點','choice',!ok||c.pp<cost)).join(''),!!offered().length)+(popup==='fullTree'?'':focusBook(a)):
  page===2?domestic():foreign())+'</aside>'
  return '<section class="cabinet"><div class="coreTabs">'+controls+'</div>'+body+'</section>'
 }
+let resourceLayer=-1,commodity=0,tradePartner='',tradeQty=3
+const goods=['石油','鋼鐵','橡膠','鋁']
+const pigments=[['#766e53','#af8135','#dc9e29','#ffdb67'],['#506779','#638da3','#8fbcd1','#cef1ff'],['#445e45','#52895c','#87c575','#c8ef83'],['#766486','#9477b1','#c4a2d6','#f3ccff']]
+function tint(id       ){
+ const n=g.yields(id)[resourceLayer]
+ return n?pigments[resourceLayer][n>=7?3:n>=4?2:n>=2?1:0]:'#494d48'
+}
+function resourceReport(){
+ const a=g.player,c=g.nations[a],p=g.production(a),cap=g.capacity(a),fuel=c.fuel*cap/100
+ const row=(label       ,n       ,max       ,income       ,out       )=>{
+  const net=income-out
+  return '<tr><th>'+label+'</th><td>'+fixed(n)+'<small>／'+max+'</small></td><td>'+fixed(income)+'</td><td>'+fixed(out)+'</td><td class="'+(net<0?'deficit':'surplus')+'">'+(net>=0?'+':'')+fixed(net)+'</td><td>'+(net<0?(n<=0?'已耗盡':Math.ceil(n/-net)+' 日'):n>=max?'已滿':'穩定')+'</td></tr>'
+ }
+ return '<div class="economy"><h3>國家資源與經濟總覽</h3><div class="stockSheet"><table><thead><tr><th>資源</th><th>庫存</th><th>日產</th><th>日耗</th><th>淨額</th><th>可撐</th></tr></thead><tbody>'+
+ row('燃料',fuel,cap,p.oil,p.burn+p.blockade)+row('軍備',c.stock,500,p.stock+(a==='de'&&g.activeOp('typhoon',1,a)?1:0),p.upkeep)+
+ c.reserves.map((v,k)=>row(goods[k+1],v,500,[p.steel,p.rubber,p.aluminum][k],[p.steelUse,p.rubberUse,p.aluminumUse][k])).join('')+
+ '</tbody></table></div><small>依現有規模估計，未含擴編、補員與一次性支出。日產含進口，庫滿後結餘不累加。</small>'+
+ '<p>燃料 '+fixed(c.fuel)+'%　'+(p.net>=0?'+':'')+(p.net*100/cap).toFixed(2)+' 個百分點／日</p>'+bar(c.fuel)+
+ '<small>產區與政策 '+fixed(p.oil-p.synthetic-p.imports-c.office.energy-2*c.office.tech[2])+'　合成 '+fixed(p.synthetic)+'　工程與科技 '+(c.office.energy+2*c.office.tech[2])+'　進口 '+fixed(p.imports)+'<br>部隊 '+fixed(p.burn)+(g.foes(a).length?'（戰時 ×1.5）':'（平時）')+'　封鎖 '+p.blockade+'</small>'+
+ '<p>可用人力 '+fixed(c.men)+' 萬　現役 '+fixed(p.pop.active)+' 萬<br>剩餘民廠 '+fixed(p.available)+' ／ '+fixed(p.v)+'　軍廠 '+fixed(p.m)+'<br>補給需求 '+fixed(p.need)+' ／ 上限 '+fixed(p.supply)+'</p>'+
+ '<small>原料不足依最大缺口扣減軍備產出，最多 25%。目前扣減 '+fixed((1-p.industrial)*100)+'%。增加軍備比重也會提高耗材。</small>'+
+ btn('market','資源貿易')+btn('resource:0','資源地圖')+btn('synth','合成燃料廠 · 40 PP','',!g.site(a)||c.pp<40||c.projects.length>=3)+
+ '<small>自動選址，需 1 槽、1,100 民廠工日。每日燃料 +4、橡膠 +1。也可在領土總覽指定地點。</small></div>'
+}
+function trading(){
+ const i=g.player,c=g.nations[i],p=g.production(i),cost=c.office.staff[1]===2?20:40
+ const choices=g.market(i,commodity).filter(j=>!c.contracts.some(t=>t.source===j&&t.k===commodity)&&g.exportLimit(j,commodity)>0)
+ if(!choices.includes(tradePartner))tradePartner=choices[0]||''
+ const max=tradePartner?Math.min(12,g.exportLimit(tradePartner,commodity)):0
+ tradeQty=Math.max(1,Math.min(max,tradeQty))
+ const fee=Math.ceil(tradeQty/3)
+ return '<p>每份協議有效 180 天，需 '+cost+' 政治點。每 3 單位占用 1 民廠，不足 3 亦計 1，須保留 1 座民廠。開戰、關係轉負或產地全失時中止。</p>'+
+ '<div class="marketTabs">'+goods.map((x,k)=>btn('product:'+k,x,k===commodity?'on':'')).join('')+'</div>'+
+ (max?'<p>供應國 <select id="supplier">'+choices.map(j=>'<option value="'+j+'" '+(j===tradePartner?'selected':'')+'>'+countryName(j)+' · 最多 '+Math.min(12,g.exportLimit(j,commodity))+'</option>').join('')+'</select>　每日 <select id="quantity">'+Array.from({length:max},(_,j)=>'<option '+(tradeQty===j+1?'selected':'')+'>'+(j+1)+'</option>').join('')+'</select></p>'+
+ btn('contract','簽約 · 占用 '+fee+' 民廠','solid',c.pp<cost||p.available<fee+1):'<p>暫無其他符合條件的供應國。</p>')+
+ '<p>現有 '+Math.floor(c.pp)+' 政治點　可用民廠 '+fixed(p.available)+'</p><h3>進口協議</h3>'+
+ (c.contracts.map((t,k)=>'<p>'+countryName(t.source)+' · '+goods[t.k]+' '+Math.min(t.qty,g.exportLimit(t.source,t.k))+'／日　剩 '+(t.end-g.day)+' 天　'+btn('cancelDeal:'+k,'解約')+'</p>').join('')||'尚未簽約')+'<small>解約可釋出民廠，政治點不退還。</small>'+btn('balance','查看收支')
+}
 function overview(){
  const i=g.player,c=g.nations[i],p=g.production(i),o=c.office
- const low=c.fuel<20||p.net<0,eta=p.net<0?Math.ceil(c.fuel/-p.net)+' 天耗盡':'回補中'
+ const low=c.fuel<20||p.net<0,eta=p.net<0?Math.ceil(c.fuel*g.capacity(i)/100/-p.net)+' 天耗盡':'回補中'
  const stats=[
  ['政治點數',Math.floor(c.pp),'每日 +'+p.pp.toFixed(2)+'，穩定倍率 '+ratioText(g.stMult(i))+' ／ 維持 0，法案與決議另扣'],
  ['穩定度',fixed(g.stability(i))+'%','和平補給充足每月 +0.5，至 80% ／ 佔領每月 −'+fixed(g.land(i).reduce((v,r)=>v+(g.occupied(r.id)?[0,r.vp>=10?.2:0,.6][g.policy(r.id)]:0),0))+'，厭戰 −'+(o.fatigue>=60?.5:0)+' ／ 工廠倍率 '+ratioText(p.output)],
  ['戰爭支持度',c.ws+'%','遭宣戰 +15，奪取高勝利點 +4 ／ 失守 −5，僵持半年後每月 −1 ／ 推進 ×'+g.wsMult(i).toFixed(2)],
  ['可用人力（萬）',fixed(c.men),'核心 '+fixed(p.pop.home)+' ×'+(c.draft?1.4:1)+' ＋ 佔領 '+fixed(p.pop.occupied)+' ／ 現役 '+fixed(p.pop.active)+'，耗損 '+fixed(c.casualties)+(p.thin?'，兵源枯竭':'')],
- ['民廠 ／ 軍廠',fixed(p.v)+' / '+fixed(p.m),'建設 +'+fixed(p.build)+'，軍備 +'+p.stock.toFixed(2)+' ／ 維護 −'+p.upkeep.toFixed(2)+'，貿易與工程占用 '+((o.trade?2:0)+(o.works>=0?4:0))+' 民廠'+(p.short?'，裝備赤字':'')],
- ['燃料儲備'+(low?' ⚠ '+eta:''),fixed(c.fuel)+'% ('+(p.net>=0?'+':'')+fixed(p.net)+'/日)','控制區、科技與貿易 +'+fixed(p.oil)+' ／ 每日消耗 '+p.burn.toFixed(2)+'（步兵 ×0.05、裝甲 ×1.2、海空 ×0.8，戰時 ×1.5），封鎖 −'+p.blockade+(p.gap?' 油料赤字 '+ratioText(p.gap):'')]
+ ['民廠 ／ 軍廠',fixed(p.v)+' / '+fixed(p.m),'建設 +'+fixed(p.build)+'，軍備 +'+p.stock.toFixed(2)+' ／ 維護 −'+p.upkeep.toFixed(2)+'，貿易與工程占用 '+p.used+' 民廠'+(p.short?'，裝備赤字':'')],
+ ['燃料儲備'+(low?' ⚠ '+eta:''),fixed(c.fuel)+'% ('+(p.net>=0?'+':'')+(p.net*100/g.capacity(i)).toFixed(2)+'%/日)','控制區、科技與貿易 +'+fixed(p.oil)+' ／ 每日消耗 '+p.burn.toFixed(2)+'（步兵 ×0.05、裝甲 ×1.2、海空 ×0.8，戰時 ×1.5），封鎖 −'+p.blockade+(p.gap?' 油料赤字 '+ratioText(p.gap):'')]
  ]
- return '<div class="overview"><div class="ledger">'+btn('home',nationalFlag(i)+(c.shortName||countryName(i)),'home')+stats.map(([s,v,t],k)=>'<div tabindex="0" class="cell '+(k===5&&low?'warn':'')+'" title="'+t+'"><small>'+s+'</small><b>'+v+'</b></div>').join('')+'</div>'+seaStrip()+'<div class="timebox"><b>'+g.date().replaceAll('-',' . ')+'</b><div>'+[0,1,2,4].map(v=>btn('speed:'+v,v?v+'×':'暫停',speed===v?'on':'')).join('')+'</div><div>'+btn('toggle','號外自動暫停 '+(g.autoPause?'開':'關'))+btn('finish','結束推演並結算')+'</div><div>'+btn('guide','說明')+btn('save','存檔')+btn('load','讀檔')+btn('reset','重新開局')+'</div></div></div>'
+ return '<div class="overview"><div class="ledger">'+btn('home',nationalFlag(i)+(c.shortName||countryName(i)),'home')+stats.map(([s,v,t],k)=>'<button type="button" data-a="balance" class="cell '+(k===5&&low?'warn':'')+'" title="'+t+'"><small>'+s+'</small><b>'+v+'</b></button>').join('')+'</div>'+seaStrip()+'<div class="timebox"><b>'+g.date().replaceAll('-',' . ')+'</b><div>'+[0,1,2,4].map(v=>btn('speed:'+v,v?v+'×':'暫停',speed===v?'on':'')).join('')+'</div><div>'+btn('toggle','號外自動暫停 '+(g.autoPause?'開':'關'))+btn('finish','結束推演並結算')+'</div><div>'+btn('guide','說明')+btn('save','存檔')+btn('load','讀檔')+btn('reset','重新開局')+'</div></div></div>'
 }
 function editName(bloc=false){
  const c=g.nations[g.player],k=bloc?'bloc':'nation'
@@ -2730,7 +2846,7 @@ function territories(){
  ['全部','佔領','損毀','油田與工業'].map((t,j)=>btn('land:'+j,t,j===landFilter?'on':'')).join('')+
  list.map(r=>{
   const id=r.id,days=g.damage[id]-g.day,off=c.pp<40||g.free(id)<=0||c.projects.length>=3
-  return '<article class="landRow"><b>'+r.name+'</b> '+btn('locate:'+id,'定位')+'<small>'+terrainTable[r.terrain][0]+'　★ '+r.vp+' 勝利點　油 '+r.resources.oil+'　工業 '+r.industry+'<br>有效民／軍廠 '+g.areaFactories(id).map(fixed).join('／')+'　增建槽 '+(r.slots-g.free(id))+'/'+r.slots+(days>0?'　半產 '+days+' 天':'')+'</small>'+btn('construct:'+id+'-0','民廠 −40', '',off)+btn('construct:'+id+'-1','軍廠 −40','',off)+(days>0?btn('repair:'+id,'修復 15 天 · 45 民廠工日','',c.debt>0||g.factories(a)[0]<3):'')+(g.occupied(id)?policyButtons(id):'')+'</article>'
+  return '<article class="landRow"><b>'+r.name+'</b> '+btn('locate:'+id,'定位')+'<small>'+terrainTable[r.terrain][0]+'　★ '+r.vp+' 勝利點　油 '+r.resources.oil+'　工業 '+r.industry+'　合成廠 '+(g.built[id]?.[2]||0)+'<br>有效民／軍廠 '+g.areaFactories(id).map(fixed).join('／')+'　增建槽 '+(r.slots-g.free(id))+'/'+r.slots+(days>0?'　半產 '+days+' 天':'')+'</small>'+btn('construct:'+id+'-0','民廠 −40', '',off)+btn('construct:'+id+'-1','軍廠 −40','',off)+btn('construct:'+id+'-8','合成廠 −40','',off)+(days>0?btn('repair:'+id,'修復 15 天 · 45 民廠工日','',c.debt>0||g.factories(a)[0]<3):'')+(g.occupied(id)?policyButtons(id):'')+'</article>'
  }).join('')
 }
 function deployment(){
@@ -2748,7 +2864,7 @@ function domestic(){
  const a=g.player,c=g.nations[a],p=g.production(a),o=c.office
  const army=[c.army-c.tanks,c.tanks,c.air,c.navy]
  const warning=[p.short?'裝備赤字，停止擴編，推進 −'+ratioText(.3*p.short):'',p.thin?'兵源枯竭，推進 −15%':'',p.gap?'油料赤字，裝甲 −'+ratioText(.75*p.gap)+'，海空 −'+ratioText(.5*p.gap):''].filter(Boolean)
- return '<h3>工業調度</h3>民建 '+(100-o.allocation)+'% ／ 軍備 '+o.allocation+'%<input aria-label="軍備重心" id="allocation" type="range" min="30" max="70" step="10" value="'+o.allocation+'"><small>每日建設 '+fixed(p.build)+'　軍備 '+p.stock.toFixed(2)+' − 維護 '+p.upkeep.toFixed(2)+' ／ 庫存 '+fixed(c.stock)+'</small>'+
+ return resourceReport()+'<h3>工業調度</h3>民建 '+(100-o.allocation)+'% ／ 軍備 '+o.allocation+'%<input aria-label="軍備重心" id="allocation" type="range" min="30" max="70" step="10" value="'+o.allocation+'"><small>每日建設 '+fixed(p.build)+'　軍備 '+p.stock.toFixed(2)+' − 維護 '+p.upkeep.toFixed(2)+' ／ 庫存 '+fixed(c.stock)+'</small>'+
  warning.map(t=>'<p class="critical">'+t+'</p>').join('')+
  section('領土與佔領區管轄總覽 · 就地建廠',territories())+
  section('兵種擴編','<div class="recruit">'+army.map((n,j)=>btn('build:'+[2,3,6,7][j],['步兵師團','裝甲部隊','空軍聯隊','海軍艦隊'][j]+' '+fixed(n)+' ＋'+[5,3,4,3][j]+'<small>'+[3,.66,.56,.72][j]+' 萬人 · '+[20,55,40,60][j]+' 軍備</small>','',p.short>0||c.men<[3,.66,.56,.72][j]||c.stock<[20,55,40,60][j])).join('')+'</div>',true)+
@@ -2864,8 +2980,7 @@ function officePanel(){
  }else if(officeTab===2){
   body='<p>每次任命花費 45 政治點。每類選一人，新任人選會取代原有加成。</p>'+staff.map(([type,...names],x)=>'<h3>'+type+'</h3><div class="policyGrid">'+names.map((n,y)=>btn('appoint:'+(x*3+y),(o.staff[x]===y?'◆ 在任 · ':'')+n+'<small>'+staffEffects[x][y]+'</small>','choice',o.staff[x]===y||c.pp<45)).join('')+'</div>').join('')
  }else{
-  const cost=o.staff[1]===2?20:40
-  body='<h3>公共建設</h3><p>60 政治點，占用 4 民廠 120 天，至少須有 5 座民廠。完工後可再次推行。</p>'+publicWorks.map((w,k)=>btn('works:'+k,w+' · '+workEffects[k]+(o.works===k?'　剩 '+(o.due-g.day)+' 天':''),'choice',o.works>=0||c.pp<60||p.v<5)).join('')+'<h3>資源貿易</h3><p>石油 '+p.oil.toFixed(1)+' · 海空油料倍率 '+ratioText(p.fuel)+' ／ '+(o.trade?'自'+countryName(o.trade)+'進口中，剩 '+(o.expires-g.day)+' 天':'與持有油田且關係非負的非交戰國簽約。'+cost+' 政治點，占用 2 民廠 180 天，石油 +6。開戰或對方失去油田會中止合約。')+'</p>'+(o.trade?'':g.oilMarket(a).map(j=>btn('trade:'+j,countryName(j),'',c.pp<cost||p.v<3)).join(' ')||'目前沒有合適供應國')
+  body='<h3>公共建設</h3><p>60 政治點，占用 4 民廠 120 天，至少須有 5 座民廠。完工後可再次推行。</p>'+publicWorks.map((w,k)=>btn('works:'+k,w+' · '+workEffects[k]+(o.works===k?'　剩 '+(o.due-g.day)+' 天':''),'choice',o.works>=0||c.pp<60||p.available<5)).join('')+btn('market','資源貿易 · '+c.contracts.length+' 份協議')
  }
  return '<p>政治點 '+Math.floor(c.pp)+'　／　'+(r<0?'研究槽閒置':'研究中 · '+science[r][0])+'</p><div class="officeNav">'+['國政總覽','科技研究','內閣與將領','工程與貿易'].map((t,k)=>btn('office:'+k,t,k===officeTab?'on':'')).join('')+'</div>'+body
 }
@@ -2906,7 +3021,7 @@ function bonus(b      ){
  return Object.entries(b).map(([k,v])=>k==='bloc'?blocs[v]:labels[k               ]+(v<0?' ':' +')+v).join(' · ')
 }
 const focusPage=(f                                )=>f.scenario?'alternate':f.year?'late':'base'
-let preview='',shelf='base'
+let preview='',shelf='base',expandedNode=''
 const openLanes=new Set        ()
 app.addEventListener('toggle',event=>{
  const lane=event.target
@@ -2987,7 +3102,7 @@ function focusBook(a       ){
   const relation=upstream.has(f.id)?'前置':downstream.has(f.id)?'後續':locks(selected).includes(f.id)?'互斥':''
   return `<button class="node ${done(f.id)?'done':c.focus===f.id?'working':denied(f)?'shut':g.can(a,f)?'ready':g.condition(a,f.id)?'temporary':'waiting'} ${f.id===id?'pickedFocus':relation?'relatedNode':''}" data-a="preview:${f.id}" aria-pressed="${f.id===id}">
   <small>${f.year?'':'第 '+(f.y+1)+' 階　'}${triggers[f.id]?'◆ 世界事件 ':''}${relation?'<strong>'+relation+'</strong> ':''}${f.year?f.year+' 年':f.category}</small>${f.title}
-  <small>${status(f)}</small></button>`
+  <small>${status(f)}</small>${expandedNode===f.id?'<small class="nodeMore">'+f.days+' 天 · '+[f.desc,bonus(f.bonus)].filter(Boolean).join(' · ')+'<br>接續 '+(next.map(q=>q.title).join('、')||'本支線終點')+'</small>':''}</button>`
  }
  const lane=(key       ,title       ,members       ,content       )=>{
   const code=a+'-'+key
@@ -3061,6 +3176,9 @@ function dialog(){
 
  if(popup==='routes')return box('跨洋航線',routes.map(([x,y])=>'<p>'+reg(x).name+'　⇄　'+reg(y).name+'</p>').join('')+'跨越太平洋的航線從世界圖另一側接續。')
  if(popup==='reset')return box('重新開局？','<p>未儲存進度將遺失，保留快速存檔。</p>'+btn('restart','返回劇本選擇','solid'))
+ if(popup==='balance')return box(countryName(a)+' · 收支檔案',resourceReport())
+ if(popup==='market')return box('資源貿易',trading())
+ if(popup==='fullTree')return box(countryName(a)+' · 國策全覽',focusBook(a),true)
  if(popup==='guide')return box('推演說明',`<p>地圖操作：按住拖移、滾輪縮放、雙擊放大。手機可雙指縮放。按歐洲、東亞或北美可快速移動到該區。星號為劇本首都，圓點為城市。搜尋後按定位，點倍率復位。</p><h3>戰線指揮</h3><p>交戰後，開啟戰線指揮，調整投入份額和防守方式。同一條線的接壤邊界越多，力量越分散。主動防守只會奪回敵軍已推進的部分。休整減少耗損，但防守較弱。停戰後清除該線命令。</p><h3>一、選擇政府</h3><p>點選七國之一並開始推演。選定國策，按 1×、2×、4× 推進，每秒約 4、8、16 天。空白鍵暫停或繼續，彈窗期間時間凍結。</p><h3>二、維持工業與人力</h3><p>人力依控制區、徵兵法案、現役與耗損結算。陸軍擴編與補員都需要人力及軍備，每週交戰消耗兵力與人力。無建設排程時，每累積 1,200 民廠工作日自動增加一座工廠。國策可開闢新路線，其他政府每月決策。</p><h3>三、改變歷史</h3><p>點外國地區後開啟外交與情報，正當化 30 天後可宣戰。與敵方接壤或有航線時，每週依軍力、戰爭支持、補給及控制區數量結算，推進滿 100% 即接管。失去的初始勝利點達投降門檻時，戰勝方接管餘下轄區。</p><p>戰役方針於開戰後選擇，戰略決議可提升裝備與空域控制。空域與海區每週重算，達六成掌握優勢，未達四成即喪失控制。自由推演無固定終局。快速存檔僅留在此瀏覽器、此網址，讀檔後暫停。</p>`)
  return ''
 }
@@ -3070,7 +3188,7 @@ function render(auto=false){
  if(!auto||g.pending>=0||g.extras.length)tip.hidden=true
  const openSections=Array.from(app.querySelectorAll('aside details:not(.focusLane)')).map(el=>el.hasAttribute('open'))
  const lastScroll=app.querySelector('aside')?.scrollTop||0
- const stamp=JSON.stringify([playing,g.owners,political,ids.map(i=>g.nations[i].bloc)])
+ const stamp=JSON.stringify([playing,g.owners,political,resourceLayer,resourceLayer>=0?g.built:null,ids.map(i=>g.nations[i].bloc)])
  if(!app.querySelector('.layout'))app.innerHTML='<div id="head"></div><div class="layout"><div id="info"></div><div id="board"></div></div><div id="dock"></div><div id="overlay"></div>'
  const fill=(id       ,html       )=>{const box=document.getElementById(id) ;if(box.dataset.last!==html){box.innerHTML=html;box.dataset.last=html}}
  app.classList.toggle('playing',playing)
@@ -3105,6 +3223,15 @@ function render(auto=false){
 function select(i       ,r=''){sel=i;if(i!==g.player)target=agencyTarget=i;region=r;city=''}
 function run(cmd       ){
  const [op,arg]=cmd.split(':')
+ if(['fullTree','market','balance'].includes(op))popup=op
+ if(op==='fullTree'&&shelf!=='now'){
+  app.querySelectorAll                    ('.focusLane').forEach(el=>openLanes.add(el.dataset.lane ))
+ }
+ if(op==='product'){commodity=+arg;tradeQty=3}
+ if(op==='contract'&&!g.sign(g.player,tradePartner,commodity,tradeQty))say('無法簽約，請確認供應量與民廠')
+ if(op==='cancelDeal'){g.nations[g.player].contracts.splice(+arg,1);g.syncTrade(g.player)}
+ if(op==='synth'){const site=g.site(g.player);if(g.mobilize(8,g.player,site))say(reg(site).name+' · 合成燃料廠已排入建設')}
+ if(op==='resource'){resourceLayer=+arg;popup=''}
  if(op==='tab'){page=+arg;if(page===1&&!preview){preview=g.nations[g.player].focus||tree(g.player).find(f=>g.can(g.player,f))?.id||'i';shelf='jump'}}
  if(op==='strict')g.strict=!g.strict
  if(op==='dual'){g.answerDual(arg==='1');speed=0}
@@ -3122,7 +3249,7 @@ function run(cmd       ){
  if(op==='generate'){void essay();return}
  if(op==='forget'){for(const k of Object.keys(localStorage))if(k.startsWith('stormAI:'))localStorage.removeItem(k);app.querySelector                  ('#secret') .value='';say('已清除本機金鑰');return}
  if(op==='copy'){if(!navigator.clipboard){say('此瀏覽器不支援剪貼簿，請手動複製');return}const h=historyData();navigator.clipboard.writeText(h.dossier+'\n'+(deepText||h.sections.map(x=>x.join('\n')).join('\n'))).then(()=>say('已複製戰史')).catch(()=>say('無法存取剪貼簿，請手動複製'));return}
- if(['home','begin','load','restart'].includes(op)){page=0;preview='';previousPage=-1;target='';landFilter=0}
+ if(['home','begin','load','restart'].includes(op)){page=0;preview='';expandedNode='';previousPage=-1;target='';landFilter=0}
 
  if(op==='lanesOpen'){
   app.querySelectorAll                    ('.focusLane').forEach(el=>{
@@ -3153,17 +3280,17 @@ function run(cmd       ){
   const [x,y,k]=[[1930,242,5.4],[2960,465,3.1],[810,350,3.2],[1680,1000,1]][+arg]
   zoom=+arg;Object.assign(cameras[0],{x,y,k})
  }
- if(op==='layer')political=!political
+ if(op==='layer'){if(resourceLayer<0)political=!political;resourceLayer=-1}
  if(op==='begin'){g.player=sel;g.updateModifiers();playing=true;g.note(countryName(sel)+'政府就任 · 請選擇國策');region='';city=''}
  if(op==='speed')speed=+arg
  if(['guide','reset','routes'].includes(op))popup=op
 
- if(op==='shelf'){
+ if(op==='shelf'){expandedNode=''
   shelf=arg
   const list=tree(g.player)
   preview=list.find(f=>arg==='now'?g.can(g.player,f):focusPage(f)===arg&&g.can(g.player,f))?.id||list.find(f=>focusPage(f)===arg)?.id||preview
  }
- if(op==='preview'||op==='related'){preview=arg;if(op==='related')shelf='jump'}
+ if(op==='preview'||op==='related'){expandedNode=op==='preview'&&expandedNode===arg?'':arg;preview=arg;if(op==='related')shelf='jump'}
  if(op==='close')popup=''
  if(op==='plans')popup='plans'
  if(op==='plan'&&g.choose(arg)){popup='';say('戰役方針已登記')}
@@ -3196,7 +3323,7 @@ function run(cmd       ){
   if(g.start(g.player,arg)){popup='';say(speed?'國策已啟動':'已選定國策，請按 1× 推進')}
  }
  if(op==='event'){g.resolve(+arg);if(offered().length)popup='plans';speed=0;say('決議已生效，請選擇速度繼續')}
- if(op==='restart'){openLanes.clear();g=new Game();select('de');playing=false;speed=0;popup='';zoom=-1;political=false}
+ if(op==='restart'){resourceLayer=-1;openLanes.clear();g=new Game();select('de');playing=false;speed=0;popup='';zoom=-1;political=false}
  if(op==='save'||op==='load')try{
   if(op==='save'){localStorage.setItem(key,JSON.stringify(g));say('已在本機儲存 '+g.date())}
   else{
@@ -3208,10 +3335,13 @@ function run(cmd       ){
   }
  }catch{say('無法存取存檔，請確認瀏覽器允許本機儲存')}
  render()
- if(op==='preview'||op==='related'){
-  app.querySelector('.focusInfo')?.scrollIntoView({block:'nearest'})
+ if(op==='resource'&&innerWidth<900)app.querySelector('.mapbar')?.scrollIntoView()
+ if(op==='related'||op==='preview'&&expandedNode){
+  const panel=app.querySelector('.modal .focusInfo');if(panel)panel.scrollTop=0
+  app.querySelector(popup==='fullTree'?'.modal .focusInfo':'.focusInfo')?.scrollIntoView({block:'nearest'})
 
  }
+ if(popup==='fullTree'&&op==='preview'&&innerWidth>900){const book=app.querySelector('.modal');if(book)book.scrollTop=oldScroll}
  if(keep||op==='order'){const panel=app.querySelector('.modal');if(panel)panel.scrollTop=oldScroll}
 }
 app.addEventListener('click',e=>{
@@ -3220,13 +3350,13 @@ app.addEventListener('click',e=>{
  const {r,a}=el.dataset
  if(r){select(g.owners[r],r);render();if(innerWidth<=900)app.querySelector("aside")?.scrollIntoView({behavior:"smooth"})}else if(a)run(a)
 })
-app.addEventListener('change',e=>{const field=e.target                     ;if(field.id==='allocation'){run('allocate:'+field.value);return}if(field.id==='intelTarget')agencyTarget=field.value;if(field.id==='enemy')denounce=field.value;if((e.target           ).id!=='nation')return;select((e.target                     ).value);render()})
+app.addEventListener('change',e=>{const field=e.target                     ;if(field.id==='supplier'||field.id==='quantity'){if(field.id==='supplier')tradePartner=field.value;else tradeQty=+field.value;render();return}if(field.id==='allocation'){run('allocate:'+field.value);return}if(field.id==='intelTarget')agencyTarget=field.value;if(field.id==='enemy')denounce=field.value;if((e.target           ).id!=='nation')return;select((e.target                     ).value);render()})
 app.addEventListener('pointermove',e=>{
  const el=(e.target           ).closest             ('[data-r]'),id=el?.dataset.r
  tip.hidden=!id
  if(!id)return
  const r=reg(id)
- tip.textContent=(el?.dataset.city?el.dataset.city+' · ':'')+r.name+' ｜ '+countryName(g.owners[id])+'\n'+profile(id)+'\n駐軍 '+guard(id)+(g.occupied(id)?' ／ '+policies[g.policy(id)]:'')+linkage(id)
+ tip.textContent=(el?.dataset.city?el.dataset.city+' · ':'')+r.name+' ｜ '+countryName(g.owners[id])+'\n'+profile(id)+(resourceLayer>=0?' · '+goods[resourceLayer]+'潛力 '+g.yields(id)[resourceLayer]:'')+'\n駐軍 '+guard(id)+(g.occupied(id)?' ／ '+policies[g.policy(id)]:'')+linkage(id)
  tip.style.left=Math.max(4,Math.min(innerWidth-tip.offsetWidth-8,e.clientX+14))+'px'
  tip.style.top=Math.max(4,Math.min(innerHeight-tip.offsetHeight-8,e.clientY+18))+'px'
 })
@@ -3301,7 +3431,7 @@ function view(t       ){
   else province+=d
  }
  const areas=list.map(r=>{
- const i=g.owners[r.id],fill=political?palette[ids.indexOf(i)%palette.length]:hues[g.nations[i].bloc]
+ const i=g.owners[r.id],fill=resourceLayer>=0?tint(r.id):political?palette[ids.indexOf(i)%palette.length]:hues[g.nations[i].bloc]
  return `<path class="area ${i===sel?'selected':''} ${region===r.id?'chosen':''}" data-r="${r.id}" tabindex="0" role="button" aria-label="${r.name}" fill="${fill}" stroke="${fill}" d="${inked.get(r.id)}"/>`
  }).join('')
  const lanes=routes.map(([a,b])=>{
@@ -3315,12 +3445,13 @@ function view(t       ){
  <div class="north">${compassMark()}</div></div></article>`
 }
 function map(){
- return `<div class="chart"><div class="mapbar"><b>局勢總圖</b>
+ return `<div class="chart ${resourceLayer>=0?'resourceChart':''}"><div class="mapbar"><b>局勢總圖</b>
  <form id="locate"><input id="query" aria-label="尋找地點" placeholder="城市、省區或國家" autocomplete="off" list="places"><datalist id="places">${regions.map(r=>[r.name,...r.cities.map(p=>p.name)]).flat().concat(ids.map(countryName)).map(n=>'<option value="'+n+'"></option>').join('')}</datalist><button>定位</button></form>
- ${btn('layer',political?'國別色':'陣營色')+btn('borders','省界',showBorders?'on':'')+btn('towns','城市',showPlaces?'on':'')+btn('lanes','航線',showLanes?'on':'')+btn('fit','重置視角')}</div>
+ ${btn('resource:'+(resourceLayer<0?0:-1),resourceLayer<0?'資源地圖':'關閉資源',resourceLayer>=0?'on':'')+btn('layer',political?'國別色':'陣營色')+btn('borders','省界',showBorders?'on':'')+btn('towns','城市',showPlaces?'on':'')+btn('lanes','航線',showLanes?'on':'')+btn('fit','重置視角')}</div>
+ ${resourceLayer<0?'':'<div class="resourceKey">'+goods.map((name,k)=>btn('resource:'+k,name,resourceLayer===k?'on':'')).join('')+'<span>日產潛力　'+['無','1','2–3','4–6','7+'].map((label,k)=>'<i style="background:'+(k?pigments[resourceLayer][k-1]:'#494d48')+'"></i>'+label).join(' ')+'</span></div>'}
  <div id="watch"></div><div class="sheets zoom">${view(0)}</div>
  <div class="routes"><span>★ 劇本首都　● 城市　━ 控制界　┄ 省區界</span>　滾輪縮放 · 拖曳平移 · 雙擊放大 · 點倍率復位 ${btn('routes','航線表 ↗')}</div>
- <div class="legend">${political?'依控制方分色':blocs.map((b,i)=>`<span><i style="background:${hues[i]}"></i>${b}</span>`).join('')}　圖界與省區經簡化</div></div>`
+ <div class="legend">${resourceLayer>=0?goods[resourceLayer]+' · 含合成廠，未扣除損毀、徵用與封鎖':political?'依控制方分色':blocs.map((b,i)=>`<span><i style="background:${hues[i]}"></i>${b}</span>`).join('')}　圖界與省區經簡化</div></div>`
 }
                                
 const clampMap=(x       ,a       ,b       )=>Math.max(a,Math.min(b,x))
@@ -3359,6 +3490,12 @@ function repaint(svg              ){
    if(used.some(([l,u,a,b])=>left<a&&left+width>l&&top<b&&top+size+5>u))continue
    used.push([left,top,left+width,top+size+4])
    labels.push(`<text class="${cls}" ${attrs} x="${left+width/2}" y="${y+dy+size*.34}" font-size="${size}">${name}</text>`);return
+  }
+ }
+ if(resourceLayer>=0){
+  for(const d of [...list].sort((a,b)=>g.yields(b.id)[resourceLayer]-g.yields(a.id)[resourceLayer])){
+   const n=g.yields(d.id)[resourceLayer],x=(d.x-c.x)*s+r.width/2,y=(d.y-c.y)*s+r.height/2
+   if(n&&visible(x,y))write(x,y,(s>1?d.name+' ':'')+'+'+n,'yieldLabel',12,'pointer-events="none"',[[0,-9],[0,10]])
   }
  }
  if(Object.keys(g.plans).length||Object.keys(g.operations).length){
