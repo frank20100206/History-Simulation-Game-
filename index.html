@@ -751,7 +751,7 @@ const agencies=['偵察情報','密碼破譯','滲透煽動']
 const missions=[25,40,35],duration=[45,60,60]
 const theatre=['歐洲','東亞','北美']
 const sectors=['北大西洋','北海','地中海','西太平洋','印度洋',...theatre]
-const ports=['ny green brit nov que east','no brit scot low dk se','gr suez nap naf sf','tw jp is pac ak ph aus nz canal','india suez mal is ind'].map(s=>s.split(' '))
+const ports=['ny green brit nov que east','no brit scot low nf dk se','gr suez nap naf sf','tw jp is pac ak ph aus nz canal','india suez mal is ind'].map(s=>s.split(' '))
 const profiles                        ={
  de:['總理','機動軍團','鋼鐵縱隊','蒼鷹航空隊','北海艦隊'],
  uk:['首相','遠征軍團','皇家機動旅','本土航空隊','皇家艦隊'],
@@ -860,7 +860,10 @@ class Game{
   const westernFront=i==='uk'&&this.union==='merged'&&['fr','de','low','be','lu'].includes(o.owner)&&o.t===0&&r!=='naf'
   const control=c.control[sea?z:1]
   if(!sea&&!westernFront)return 1
-  const capacity=Math.min(1,.52+c.navy/150+control*.003)
+  const channel=sea&&z===1&&['brit','nf','low'].includes(r)
+  const portsHeld=['nf','low'].filter(id=>this.owners[id]===i).length
+  const support=channel&&control>=40?(r==='brit'?portsHeld*.075:0)+(c.control[5]>=60?.10:0):0
+  const capacity=Math.min(1,.52+c.navy/150+control*.003+support)
   return Math.min(westernFront?.84:1,capacity)*(control<40?.72:control>=60?1:.9)
  }
  nextClass(i       ){
@@ -1251,7 +1254,8 @@ class Game{
    c.build+=work
    if(c.build>=1200){c.build-=1200;if(c.civ>c.mil*1.5)c.mil++;else c.civ++}
   }
-  const gain=!c.office.refill?0:Math.min(c.men/.6,c.stock/8,.002*p.m+this.mod(i,'restore'),Math.max(0,countries[i][6]*1.25-c.army))
+  const wartime=this.foes(i).length>0
+  const gain=!c.office.refill?0:Math.min(c.men/.6,c.stock/8,(wartime?.004:.002)*p.m+this.mod(i,'restore'),Math.max(0,countries[i][6]*(wartime?1.7:1.25)-c.army))
   c.army+=gain;c.men=Math.max(0,c.men-gain*.6);c.stock=Math.max(0,c.stock-gain*8)
   this.taskDay(i)
  }
@@ -1421,7 +1425,6 @@ class Game{
    const recovery=(r       )=>this.occupied(r)?[1.1,1,.9][this.policy(r)]:1
    const x=forces[i]*(this.occupied(a)&&this.policy(a)===2?.9:1),y=forces[j]*(this.occupied(b)&&this.policy(b)===2?.9:1)
    const battle=this.battles[key]??={weeks:0,effort:0}
-   battle.weeks++
    const prev=this.fronts[key]||0
    const sea=routes.some(l=>l.includes(a)&&l.includes(b))
    const z=sea?seaIndex(a,b):5+provinceIndex[a].t
@@ -1443,12 +1446,17 @@ class Game{
     const force=(u       ,base       )=>base*position(u).share/(1+.13*Math.sqrt(position(u).lines-1))
     const guard=(u       )=>[1,1.25,.84,.9][position(u).mode]
     const left=force(i,x),right=force(j,y)
+    const forward=advance(i,j,b,offense(i,b,left,right*guard(j)),a)
+    const reverse=advance(j,i,a,offense(j,a,right,left*guard(i)),b)
+    const value=prev+forward-reverse
+    // 雙方都無法渡海時，陸軍留在岸上，不累積會戰週數或傷亡。
+    if(sea&&forward===0&&reverse===0){this.fronts[key]=prev;continue}
+    battle.weeks++
     battle.effort+=left+right
-    const value=prev+advance(i,j,b,offense(i,b,left,right*guard(j)),a)-advance(j,i,a,offense(j,a,right,left*guard(i)),b)
    this.fronts[key]=value
    if(Math.abs(value)>=100)updates.push(value>0?[a,b,i]:[b,a,j])
    for(const [u,v] of [[i,j],[j,i]]){
-    const c=this.nations[u],loss=Math.min(c.army,(.12+Math.min(1.5,force(v,forces[v])/150))*[1,.8,.45,1.35][position(u).mode]/Math.sqrt(count[u]))
+    const c=this.nations[u],loss=Math.min(c.army,(.12+Math.min(1.5,force(v,forces[v])/150))*[1,.8,.45,1.35][position(u).mode]/Math.sqrt(count[u])/(sea?position(u).lines:1))
     c.army=Math.max(0,c.army-loss);c.men=Math.max(0,c.men-loss*.2)
     this.losses[u+':'+v]=(this.losses[u+':'+v]||0)+loss
    }
@@ -1916,11 +1924,20 @@ function commandPanel(){
   return `<div class="gazette deployment"><h3>${countryName(f.enemy)} · ${f.sea?'海上航線':'陸上戰線'}　${(100*f.share).toFixed(1)}%</h3>
   ${bar(100*f.share)}<p>投入軍力 ${(c.army*f.share).toFixed(1)}　／　${f.lines} 段邊界　${btn('locate:'+f.home,reg(f.home).name+' ↗')}　敵軍推進 ${f.threat}%</p>
   ${act('less','−',f.weight===1)}　${f.weight} 份　${act('more','＋',f.weight===9)}　${modes.map((v,k)=>act(String(k),v)).join(' ')}
-  <p>${notes[f.mode]}</p></div>`
+  <p>${notes[f.mode]}</p>
+  ${f.sea?channelStatus(f.enemy):''}</div>`
  }).join('')
 }
 
 
+function channelStatus(enemy       ){
+ const i=g.player,c=g.nations[i],sea=c.control[1],air=c.control[5]
+ const ports=['nf','low'].filter(r=>g.owners[r]===i).length
+ const outbound=g.owners.brit===enemy&&ports>0
+ if(!outbound&&!(g.owners.brit===i&&['nf','low'].some(r=>g.owners[r]===enemy)))return ''
+ const tip=sea<40?'北海失控，港口與空中支援失效。優先把艦隊調往北海。':sea<60?'北海仍在爭奪，優先調派艦隊。':air<60?'可調派空軍至歐洲，提高渡海效率。':'若仍僵持，可提高此線兵力份額。'
+ return '<p>英吉利海峽 · 北海 '+sea+'% ／ 歐洲制空 '+air+'%<br>渡海可用戰力 '+ratioText(g.transport(i,outbound?'brit':'nf',true,1))+'（上限 100%）。'+(outbound?'前沿港口 '+ports+'／2，每處 +7.5%。':'')+'歐洲制空優勢 +10%。'+tip+' 雙方無法渡海時，這條航線不扣陸軍。</p>'
+}
 function national(){
  const a=g.player,c=g.nations[a],p=g.production(a)
  const hostile=majors.filter(i=>i!==a&&g.active(i)&&g.rel(a,i)< -20)
@@ -1994,7 +2011,7 @@ function peoplePanel(){
  const can=c.army>=15&&o.release<=g.day
  return `<div class="gazette"><h3>人力調度　${c.men<.1?'人力告急':''}</h3>
  <p>可用 ${c.men.toFixed(2)} 萬　後備 ${c.reserve.toFixed(2)} 萬<br>下月新增後備 ${Math.round(g.nextClass(i)*10000)} 人　每日轉入 ${Math.round(p.men*10000)} 人</p>
- <p>每月依保有的核心勝利點補入新兵，後備上限為開局人力的 40%。自動補員會花費可用人力和軍備。暫停可累積人力，交戰仍會耗損。</p>
+ <p>每月依保有的核心勝利點補入新兵，後備上限為開局人力的 40%。自動補員每補 1 軍力花費 0.6 萬人和 8 軍備。戰時軍工補員速度加倍，上限由初始兵力的 125% 提升至 170%。暫停可累積人力。</p>
  ${btn('refill',o.refill?'暫停自動補員':'恢復自動補員')} ${btn('release','部分復員 · 陸軍 −10 換 5 萬人','',!can)}
  <small>復員需 15 陸軍，冷卻 90 天。${o.release>g.day?'剩 '+(o.release-g.day)+' 天':''}</small></div>`
 }
