@@ -2064,6 +2064,7 @@ class Game{
   }
   g.occupations={}
   for(const i of ids)g.population(i)
+  g.intelInbox=Array.isArray(v.intelInbox)?v.intelInbox.filter(k=>Number.isInteger(k)&&g.archive[k]?.group==='情報'):[]
   g.flashes=[];g.checkUnion();g.updateModifiers()
   return g
  }
@@ -2295,6 +2296,7 @@ class Game{
 
  }
  stability(i       ){return clamp(this.nations[i].st-(i==='jp'&&this.unrest>this.day?20:0))}
+ intelInbox         =[]
  archive                                                                =[]
  flashes                          =[]
  extras         =[];autoPause=false;reportVersion=1;lastExtra=-999
@@ -2410,8 +2412,19 @@ class Game{
    if(k<2)c.buffs[j+':'+k]=this.day+(k===0?120:90)
    else{c.buffs[j+":2"]=this.day+120;this.grant(j,{st:-3});if(i==='su'&&this.has(i,'export'))this.infiltrate(j)}
    const target=this.nations[j]
-   const report=['軍力 '+Math.round(this.power(j))+'，民／軍廠 '+this.factories(j).map(Math.round).join('/')+' · 精確情報 120 天','破譯優勢 90 天 · 對該國推進 +8','目標穩定度 −3，目前 '+target.st.toFixed(1)+'%'][k]
-   if(i===this.player)this.record('情報','情報回報 · '+this.title(j)+' · '+agencies[k],report,'',true)
+   if(i===this.player){
+    const focus=[target.focus,target.second].map((id,index)=>{
+     const f=tree(j).find(x=>x.id===id)
+     return f?f.title+'（'+(index?target.secondDays:target.progress)+'／'+f.days+' 天）':''
+    }).filter(Boolean).join('、')||'未執行國策'
+    const results=[
+     '綜合軍力 '+this.power(j).toFixed(1)+'，民廠／軍廠 '+this.factories(j).map(n=>n.toFixed(1)).join('／')+'。國策進度：'+focus+'。精確情報維持 120 天。',
+     '破譯優勢維持 90 天。交戰時對該國每週基礎推進 +8 點。',
+     '目標穩定度 −3，目前 '+this.stability(j).toFixed(1)+'%。120 天內可在外交與情報查看可支援的地方運動。'
+    ]
+    this.record('情報','情報回報 · '+this.title(j)+' · '+agencies[k],'情報槽 '+(s+1)+'　'+results[k]+' 有效至 '+this.date(k===1?90:120)+' 前。')
+    this.intelInbox.push(this.archive.length-1)
+   }
    else if(j===this.player&&k===2)this.record('情報','國內騷動','穩定度 −3','',true)
    c.slots[s]=null
   })
@@ -3681,7 +3694,7 @@ function planChoices(){
 
 function records(){
  const filter=logFilter||'全部'
- return ['全部','戰報','外交','事件'].map(x=>btn('filter:'+x,x,filter===x?'on':'')).join('')+g.archive.map((e,k)=>({e,k})).reverse().filter(({e})=>filter==='全部'||filter===(['戰報','投降'].includes(e.group)?'戰報':e.group==='外交'?'外交':'事件')).map(({e,k})=>'<details data-entry="'+k+'"><summary>'+e.date+'　'+e.title+'</summary><p>'+e.body+'</p>'+(e.id?btn('locate:'+e.id,'檢視戰區'):'')+'</details>').join('')
+ return ['全部','戰報','外交','情報','事件'].map(x=>btn('filter:'+x,x,filter===x?'on':'')).join('')+g.archive.map((e,k)=>({e,k})).reverse().filter(({e})=>filter==='全部'||filter===(['戰報','投降'].includes(e.group)?'戰報':e.group==='外交'||e.group==='情報'?e.group:'事件')).map(({e,k})=>'<details data-entry="'+k+'"><summary>'+e.date+'　'+e.title+'</summary><p>'+e.body+'</p>'+(e.id?btn('locate:'+e.id,'檢視戰區'):'')+'</details>').join('')
 }
 function locate(id       ){
  const p=reg(id);zoom=0;select(g.owners[id],id);Object.assign(cameras[zoom],{x:p.x,y:p.y,k:11});popup=''
@@ -3959,6 +3972,11 @@ function dialog(){
 
  if(playing&&g.vote===g.player)return box('英法聯邦合併',`<p>法國北部失守，投降進度達 ${g.surrender('fr')}%。雙方同意後整併剩餘領土、工業及海空軍。任一方否決即成立維琪政權。${g.has('uk','proposal')?'英方已備妥合併提案，合併後政治點 +50。':''}${g.has('fr','union')?'法方已完成協商，合併後穩定度 +8。':''}</p><h3>${g.vote==='fr'?'英國已同意，請代表法國表決':'請代表英國表決'}</h3>${btn('consent:1','同意組成英法聯邦','choice')}${btn('consent:0','拒絕合併','choice')}`,false,true)
  if(playing&&g.revolt)return box('歐洲邊境危機 · '+countryName(g.revolt),'<p>滲透煽動已達臨界值，請決定事態發展。</p>'+btn('revolt:1','親蘇政變 · 加入蘇聯陣營，穩定度 −12','choice')+btn('revolt:0','赤潮內亂 · 穩定度 −30，軍力 −12','choice'),false,true)
+ if(playing&&g.intelInbox.length){
+  const entry=g.archive[g.intelInbox[0]],next=g.intelInbox.length-1
+  const caption=next?'下一份報告 · 還有 '+next+' 份':speed?'確認並繼續 '+speed+'×':'確認收悉'
+  return box('情報報告','<article class="paper"><small>機密　／　'+escapeText(entry.date)+'</small><h3>'+escapeText(entry.title)+'</h3><p>'+escapeText(entry.body)+'</p></article><p>已存入右下角日誌的「情報」分類。</p>'+btn('ackIntel',caption,'solid')+(speed&&!next?btn('holdIntel','確認並保持暫停'):''),false,true)
+ }
  if(popup==='plans'&&offered().length)return box('戰役方針',planChoices()+'<p>亦可在國策路線分頁於限期內選擇。</p>')
 
  if(e&&playing)return box(e.title,`<p>${e.body}</p>${e.choices.map((o,i)=>btn('event:'+i,o.label+'<small>'+o.desc+'</small>','choice')).join('')}<small>以推演者身分決定歷史分歧。同陣營或已退出的國家不會互相宣戰。</small>`,false,true)
@@ -3977,7 +3995,7 @@ let lastMap='',lastFront=''
 function render(auto=false){
  if(playing)g.delegateNews()
  const scroll=app.querySelector('.sheets')?.scrollLeft||0
- if(!auto||g.pending>=0||g.extras.length)tip.hidden=true
+ if(!auto||g.pending>=0||g.extras.length||g.intelInbox.length)tip.hidden=true
  const openSections=Array.from(app.querySelectorAll('aside details:not(.focusLane)')).map(el=>el.hasAttribute('open'))
  const lastScroll=app.querySelector('aside')?.scrollTop||0
  const stamp=JSON.stringify([playing,g.owners,political,mode,mode>=0?[sector,g.wars,g.nations[g.player].control,g.nations[g.player].office.airFocus,g.nations[g.player].office.seaFocus]:null,ids.map(i=>g.nations[i].bloc)])
@@ -4053,6 +4071,7 @@ function run(cmd       ){
  if(op==='strict')g.strict=!g.strict
  if(op==='dual'){g.answerDual(arg==='1');speed=0}
  if(op==='country')select(arg)
+ if(op==='ackIntel'||op==='holdIntel'){g.intelInbox.shift();if(op==='holdIntel')speed=0}
  if(op==='ackNews'){g.bulletins.shift();if(offered().length)popup='plans'}
  if(op==='launch')g.launch(g.opQueue[0],+arg)
  if(op==='land')landFilter=+arg
@@ -4181,11 +4200,11 @@ app.addEventListener('pointerleave',()=>tip.hidden=true)
 document.addEventListener('keydown',e=>{
  if((e.target           ).tagName==='INPUT')return; if(e.key==='Escape'&&popup)run('close')
  if(e.key==='Enter'&&(e.target               ).dataset.r){const r=(e.target               ).dataset.r ;select(g.owners[r],r);render()}
- if(e.code==='Space'&&playing&&!popup&&g.pending<0){e.preventDefault();run('speed:'+(speed?0:1))}
+ if(e.code==='Space'&&playing&&!g.intelInbox.length&&!popup&&g.pending<0){e.preventDefault();run('speed:'+(speed?0:1))}
 })
 setInterval(()=>{
- if(document.activeElement?.matches("aside input,aside select")||pointers.size||!playing||!speed||popup||g.pending>=0||!g.active(g.player)||app.matches(':active'))return
- for(let j=0;j<speed;j++){const count=offered().length;g.tick();if(offered().length>count){popup='plans';speed=0;break}if(g.bulletins.length||g.opQueue.length||g.dualPending||g.extras.length||g.vote||g.revolt||g.pending>=0||!g.active(g.player)){speed=0;break}}
+ if(document.activeElement?.matches("aside input,aside select")||pointers.size||!playing||!speed||popup||g.intelInbox.length||g.pending>=0||!g.active(g.player)||app.matches(':active'))return
+ for(let j=0;j<speed;j++){const count=offered().length;g.tick();if(offered().length>count){popup='plans';speed=0;break}if(g.bulletins.length||g.opQueue.length||g.dualPending||g.extras.length||g.vote||g.revolt||g.pending>=0||!g.active(g.player)){speed=0;break}if(g.intelInbox.length)break}
  render(true)
 },250)
 
