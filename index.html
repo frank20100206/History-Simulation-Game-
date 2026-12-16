@@ -458,6 +458,100 @@ aside .identity{order:-2}
 #app.playing .treeScroll{height:100%;max-height:100%;overflow:auto;contain:paint}
 @media(max-width:700px){#app.playing #telegrams{top:auto;bottom:110px}#app.playing #telegrams button{font-size:13px;padding:7px}}
 body:has(#app.playing) #toast{bottom:145px;max-width:min(460px,85vw);width:max-content;text-align:center}
+
+/* 指揮室 · 黃銅與墨綠 */
+:root{--brass:#d9b574;--deep:#152622;--vellum:#f4e7c7;--serif:"Noto Serif TC","PMingLiU",serif}
+body{background-color:#14231f}
+#app{font-variant-numeric:tabular-nums}
+#app button{transition:border-color .14s,box-shadow .14s,filter .14s}
+#app button:focus-visible,#app input:focus-visible,#app summary:focus-visible{outline:2px solid #de9e43;outline-offset:1px}
+#app:not(.playing) .cards button{border:1px solid #887956;border-top:2px solid #b49d6f;background:linear-gradient(115deg,#374639,#263630);box-shadow:inset 0 0 0 3px #17231f66,0 3px 8px #0003;font-weight:700}
+#app:not(.playing) .cards .picked{background:linear-gradient(110deg,#f4dfad,#d4b378);color:#30291e;border-color:#ffda89;box-shadow:inset 0 0 0 3px #ae884e,0 0 10px #d7ab5133}
+#app .cards .picked small{color:#523c27}
+#app:not(.playing) .sectionlabel{letter-spacing:2px;color:#efdbac;margin:7px 0}
+#app .sectionlabel button{font:13px "Microsoft JhengHei",sans-serif;padding:5px 10px}
+#app .solid{background:linear-gradient(#984e32,#713321);box-shadow:inset 0 0 0 2px #f4d59542,0 2px 5px #36251330;border:1px solid #582f24;color:#fff4d3}
+@media(min-width:901px){
+ #app:not(.playing){display:flex;flex-direction:column;padding-top:10px}
+ #app:not(.playing) #dock{order:-1;margin-bottom:10px}
+ #app:not(.playing) #head{order:-2}
+ #app:not(.playing) .mast{height:clamp(72px,9vh,94px);margin-bottom:0}
+ #app:not(.playing) .cards button{padding:8px;min-height:60px;gap:10px}
+ #app:not(.playing) .fine{font-size:12px;line-height:1.4;margin:7px 0 0}
+ #app:not(.playing) .zoom .pane{height:clamp(310px,calc(100dvh - 392px),780px)}
+ #app:not(.playing) #info aside{max-height:clamp(465px,calc(100dvh - 238px),935px)}
+}
+#app.playing{--panel:linear-gradient(125deg,#2d4037,#172923 87%);--rim:1px solid #b69c66}
+.playing .overview{background:linear-gradient(180deg,#34463b,#1b302a);border-top:2px solid #bba475;box-shadow:inset 0 -1px #bda67366}
+.playing .ledger button.cell small{display:flex;align-items:center;gap:6px;color:#e0cfac;letter-spacing:1px}
+.playing .ledger .ico,.playing .mapbar .ico{width:17px;height:17px;stroke:currentColor;stroke-width:1.65;fill:none;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle;color:var(--brass)}
+.playing .mapbar .ico{margin-right:5px}
+.playing .mapbar .on .ico{color:inherit}
+.playing .ledger button.cell.warn{box-shadow:inset 0 -3px #de925f;background:#af562324}
+.playing .ledger button.cell.warn small{color:#ffbc8e}
+.playing .ticker{background:#11211f;border-bottom:1px solid #b99354}
+.playing .ticker strong{color:#ebcf99}
+.playing .ticker .notice{background:#413823;border-color:#8b7548;color:#ffe09e}
+#app.playing .rail{background:linear-gradient(90deg,#172823,#243730);box-shadow:3px 0 11px #101b193d;padding-inline:3px}
+#app.playing .rail button{color:#eee0c5;letter-spacing:1px}
+#app.playing .rail .ico{color:#e1c184}
+#app.playing .rail button.on,#app.playing .rail button:hover{background:linear-gradient(90deg,#6a5635,#3b4433);border-color:#b99a64;box-shadow:inset 3px 0 #f6cf82;color:#fff0c6}
+#app.playing .drawer header,.playing .dispatchDock>section{background:linear-gradient(115deg,#304337fa,#192923fa);border-color:#c8af76}
+.playing .drawer header{border-bottom:3px double #c6a267;font-weight:bold;letter-spacing:1px}
+.playing .drawer aside,.playing .modal{scrollbar-color:#8d774e #dccba6}
+.playing .drawer aside h3,.playing .focusInfo h3{border-left:3px solid #99542e;padding-left:8px;line-height:1.4;margin-block:12px 8px}
+#app .focusTabs .chip{display:inline-block;width:10px;height:10px;border:1px solid #3b32264d;vertical-align:baseline;margin:0 4px 0 7px;background:var(--tone)}
+#app .modal.wide .treeScroll{background-color:#d8c9a6;background-image:linear-gradient(#72553510 1px,transparent 1px),linear-gradient(90deg,#72553510 1px,transparent 1px);background-size:20px 20px}
+#app .treeScroll .focusLane>summary{border-bottom:2px solid #b29558}
+#app .treeScroll button.node{box-shadow:0 2px 3px #3c301a2b,inset 0 0 0 2px #fff2}
+#app .treeScroll button.node.pickedFocus{outline:2px solid #553c26;outline-offset:2px}
+#app .focusBook .focusInfo{box-shadow:inset 0 0 0 4px #e6d5af,0 2px 7px #47341d33}
+@media(max-width:1150px){.playing .ledger .cell .ico{display:none}}
+@media(max-width:760px){.playing .mapbar .ico{display:none}.playing .ledger button.cell small{letter-spacing:0}}
+@media(prefers-reduced-motion:reduce){#app button{transition:none}}
+
+
+#app:not(.playing) .zoom .pane{box-shadow:inset 0 0 14px #101f19aa}
+#app .globe .geo .state{stroke-width:3.5px;stroke:#162521eb;fill:#fff1d1}
+#app .globe .geo .ocean{fill:#d3ece4bb}
+#app.playing #telegrams{max-width:calc(100vw - var(--rail) - 20px);left:calc(50% + var(--rail)/2)}
+#app.playing .mapbar,#app.playing .dockKeys,#app.playing .globe header{box-shadow:0 3px 10px #0a181850,inset 0 0 0 2px #c1a26a15}
+@media(min-width:901px){
+ #app:not(.playing) .zoom .pane{height:clamp(296px,calc(100dvh - 420px),780px)}
+ #app:not(.playing) #info aside{max-height:clamp(455px,calc(100dvh - 251px),930px)}
+ #app:not(.playing) #info .solid{position:sticky;bottom:0;z-index:1}
+}
+@media(max-width:900px){
+ #app:not(.playing){display:flex;flex-direction:column}
+ #app:not(.playing) #head{order:-2}
+ #app:not(.playing) #dock{order:-1;margin-bottom:10px}
+ #app:not(.playing) .layout{display:flex;flex-direction:column}
+ #app:not(.playing) .cards{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+ #app:not(.playing) .cards button{font-size:13px;padding:7px 2px;flex-direction:column;gap:4px}
+ #app:not(.playing) .cards .flag{width:36px;height:24px}
+ #app:not(.playing) .cards small{font-size:11px}
+ #app:not(.playing) #info aside{max-height:none;display:block;padding:12px}
+ #app:not(.playing) #info .identity{padding:6px 0;margin:4px 0}
+ #app:not(.playing) .fine{font-size:11px;margin:6px 0}
+ #app:not(.playing) #info .focusline{display:none}
+ #app:not(.playing) .mast{margin-bottom:4px}
+ #app:not(.playing) #board{min-width:0}
+}
+
+
+@media(max-width:620px){
+ #app:not(.playing) .mast{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px 0;height:auto}
+ #app:not(.playing) .mast em,#app:not(.playing) .mast .seal{display:none}
+ #app:not(.playing) .mast .year{border:0;margin:0;padding:0;text-align:right;padding-right:8px}
+ #app:not(.playing) .mast button{padding:6px;font-size:14px}
+ #app:not(.playing) #info aside{display:flex;flex-direction:column;align-items:stretch;gap:2px}
+ #app:not(.playing) aside .folder{order:-3}
+ #app:not(.playing) aside .identity{order:-2}
+ #app:not(.playing) aside [data-a="begin"]{order:-1;margin:4px 0 9px}
+ #app:not(.playing) aside .row{margin:0}
+}
+
+@media(max-width:620px){#app:not(.playing) .mast .sky{right:24%;width:40%;height:54px;top:3px;opacity:.7;mask-image:linear-gradient(90deg,transparent,#000 42%,#000 70%,transparent)}#app:not(.playing) .mast .year{font-size:29px;text-shadow:1px 2px 3px #14261c}}
 </style></head><body><main id="app"></main><div id="tip" hidden></div><div id="toast" role="status"></div><script type="module">// 戰區外以單一省份代表一國或一組殖民地。欄首為所屬空域。
 const worldRows=`
 2 col col 哥倫比亞 2 *波哥大:-74,4.7| -78,7.5 -77.5,8.6 -75,11 -72,12 -67,6 -67,2 -70,-4 -75,0 -79,1 -77,4
@@ -3455,6 +3549,17 @@ let g=new Game(),sel='de',playing=false,speed=0,popup='',region='',zoom=-1,polit
 const key='storm1936.map2',app=document.querySelector('main') ,tip=document.getElementById('tip') ,toast=document.getElementById('toast') 
 let timer=0
 function say(msg       ){toast.textContent=msg;clearTimeout(timer);timer=window.setTimeout(()=>toast.textContent='',2600)}
+// 指揮室銅版圖示，與狀態文字並列
+const resourceMarks=[
+ 'M4 20h16M6 17h12M7 8v9m5-9v9m5-9v9M3 7l9-5 9 5Z',
+ 'M12 2l8 3v6q0 7-8 11-8-4-8-11V5Z M8 11l3 3 5-6',
+ 'M5 22V3m0 1q4-3 8 0t7 0v10q-3 2-7 0t-8 0',
+ 'M8 12a4 4 0 1 0 0-8 4 4 0 1 0 0 8ZM1 21q0-7 7-7t7 7M15 5a3 3 0 1 1 0 6m1 4q6 0 6 6',
+ 'M2 21V4h4v9l7-5v5l8-5v13ZM6 17h2m3 0h2m3 0h2',
+ 'M12 2Q4 12 5 16a7 7 0 0 0 14 0Q20 12 12 2ZM9 15q0 3 3 3',
+ 'M3 6h18v14H3ZM3 10h18M8 6V3h8v3M7 10v10m10-10v10'
+]
+const serviceMarks=['M2 19L9 7l4 6 3-4 6 10ZM6 13l3 1 2-3','M12 2v12m-4-9h8M3 12l9-3 9 3-4 6H7ZM2 21q3-2 5 0t5 0 5 0 5 0','M12 2q2 0 2 7l8 5v2l-8-2v4l3 3-5-1-5 1 3-3v-4l-8 2v-2l8-5q0-7 2-7Z']
 const icon=(d       )=>`<svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="${d}"/></svg>`
 const marks=['M12 2l3 6 7 2-5 5 1 7-6-4-6 4 1-7-5-5 7-2z','M12 2l9 4v6q-1 7-9 10Q4 19 3 12V6z','M3 3h2v18H3zM6 4h15l-4 5 4 5H6z','M8 3a4 4 0 1 0 .1 0M1 21v-4q7-9 14 0v4zM15 4a3 3 0 1 0 .1 0M15 13Q23 11 23 21H17z','M2 21V4h4v9l7-5v5l9-5v13z']
 
@@ -3749,7 +3854,7 @@ function overview(){
  ['燃料儲備'+(low?' ⚠ '+eta:''),fixed(c.fuel)+'% ('+(p.net>=0?'+':'')+(p.net*100/g.capacity(i)).toFixed(2)+'%/日)','控制區、科技與貿易 +'+fixed(p.oil)+' ／ 每日消耗 '+p.burn.toFixed(2)+'（步兵 ×0.05、裝甲 ×1.2、海空 ×0.8，戰時 ×1.5），封鎖 −'+p.blockade+(p.gap?' 油料赤字 '+ratioText(p.gap):'')]
  ]
  stats.push(['軍備庫存',fixed(c.stock),'每日產出 '+p.stock.toFixed(2)+' ／ 維護 '+p.upkeep.toFixed(2)+'，負荷 '+Math.round(100*p.upkeep/Math.max(.001,p.stock))+'%'])
- const cells=stats.map(([s,v,t],k)=>'<button data-a="metric:'+k+'" class="cell '+((k===5&&low||k===6&&p.short||k===3&&p.thin)?'warn':'')+'" title="'+s+'　'+t+'"><small>'+['政治點','穩定度','戰爭支持','人力 · 萬','民廠／軍廠','燃料','軍備'][k]+'</small><b>'+v+'</b></button>').join('')
+ const cells=stats.map(([s,v,t],k)=>'<button data-a="metric:'+k+'" class="cell '+((k===5&&low||k===6&&p.short||k===3&&p.thin)?'warn':'')+'" title="'+s+'　'+t+'"><small>'+icon(resourceMarks[k])+['政治點','穩定度','戰爭支持','人力 · 萬','民廠／軍廠','燃料','軍備'][k]+'</small><b>'+v+'</b></button>').join('')
  if(popup.startsWith('metric'))metricText='<h3>'+stats[+popup.slice(6)][0]+'　'+stats[+popup.slice(6)][1]+'</h3><p>'+stats[+popup.slice(6)][2]+'</p>'+btn('metricGo:'+ [7,7,7,5,2,2,5][+popup.slice(6)],'前往管理','solid')
  const alerts         =[]
  const alert=(action       ,label       ,level='')=>alerts.push(btn(action,label,'notice '+level))
@@ -3990,7 +4095,7 @@ function officePanel(officeTab       ){
 function dossier(){
  const c=g.nations[sel],d=countries[sel],f=g.known(sel)&&tree(sel).find(x=>x.id===c.focus),r=region?reg(region):null
  const row=(k       ,v              )=>`<div class="row"><span>${k}</span><strong>${v}</strong></div>`
- return `<aside><div class="folder">國 家 情 報　　 №  ${String(ids.indexOf(sel)+1).padStart(2,'0')}</div>
+ return `<aside><div class="folder">國家情報　№ ${String(ids.indexOf(sel)+1).padStart(2,'0')}</div>
  <div class="identity"><i class="stamp">機 密</i>${majors.includes(sel)?nationalFlag(sel):''}<div><h2>${countryName(sel)}</h2>${sel==='uk'&&g.union==='merged'?'聯邦內閣':sel==='fr'&&g.union==='vichy'?'貝當':g.exile(sel)?({uk:'邱吉爾',fr:'戴高樂',su:'史達林'}                         )[sel]:g.identity(sel)?.[1]??d[1]}</div></div>
  ${temperament(sel)}${g.members[sel]?.length?'聯邦成員　'+g.members[sel].map(countryName).join('、'):''}${row('意識形態',g.identity(sel)?.[2]??d[2])}${row('所屬陣營',g.faction(sel))}${row('民廠 ／ 軍廠',labelIndustry(sel))}${row('綜合軍力',labelPower(sel))}${row('可用人力',g.known(sel)?c.men.toFixed(1)+' 萬':'情報未明')}
  ${row('穩定度',g.stability(sel).toFixed(1)+'%')}${bar(g.stability(sel))}${row('戰爭支持度',c.ws+'%')}${bar(c.ws)}
@@ -3999,7 +4104,7 @@ function dossier(){
  ${playing?row('投降進度',g.surrender(sel)+'% ／ '+g.limit(sel)+'%')+bar(g.surrender(sel)):''}
  <div class="focusline">${!g.known(sel)?"情報未明":f?f.title+'　'+c.progress+' / '+f.days+' 天':'尚未推行國策'}${f?bar(c.progress/f.days*100):''}</div>
  ${playing&&sel===g.player?editName():''}
- ${playing?'':majors.includes(sel)?btn('begin','開始推演　→','solid'):`<small>非玩家勢力，請選下方七國之一。</small>`}${profileCard(sel)}</aside>`
+ ${playing?'':majors.includes(sel)?btn('begin','開始推演　→','solid'):`<small>非玩家勢力，請選上方七國之一。</small>`}${profileCard(sel)}</aside>`
 }
 function guard(r       ){const a=g.owners[r];return g.known(a)?Math.round(g.nations[a].army/g.land(a).length):'情報未明'}
 function compassMark(){return `<svg viewBox="265 308 66 70">${compass}</svg>`}
@@ -4026,7 +4131,7 @@ function dock(){
   const panel=rightPane==='war'?warDesk():rightPane==='log'?'<div class="journal">'+records()+'</div>':rightPane==='region'?(r?'<b>'+r.name+'　／　'+countryName(g.owners[region])+'</b><p>'+profile(region)+'<br>'+g.season(region).text+'</p><small>駐軍 '+guard(region)+' · 可用槽位 '+g.free(region)+'／'+r.slots+'　'+r.cities.map(p=>(p.capital?'★ ':'')+p.name).join('、')+'</small>'+(g.damage[region]>g.day?'<p>戰火損毀 · 工業半產，剩 '+(g.damage[region]-g.day)+' 天</p>':'')+occupation(region):'<b>區域檔案</b><p>點選地圖上的省區查閱資源、地形與駐軍。</p>')+(r?btn('inspectGov:'+g.owners[region],'國家檔案')+btn('peaceDesk:'+g.owners[region],g.owners[region]===g.player?'本國外交':'雙邊外交'):''):''
   return '<div class="dockKeys">'+(war?btn('pane:war','戰況 '+g.foes(g.player).length,rightPane==='war'?'on':''):'')+btn('pane:region','區域',rightPane==='region'?'on':'')+btn('pane:log','日誌',rightPane==='log'?'on':'')+'</div>'+(panel?'<div class="dispatchDock"><section>'+panel+'</section></div>':'')
  }
- return  `<div class="sectionlabel">選 擇 執 政 國　${btn('strict','嚴格史實決策 · '+(g.strict?'開':'關'))}</div><div class="cards">${majors.map(i=>btn('pick:'+i,flag(i)+`<div>${countryName(i)}<small>${g.faction(i)}</small></div>`,sel===i?'picked':'')).join('')}</div><div class="fine">1936 年 1 月 1 日　／　點選國家或地圖查閱情報。陣營、旗幟、疆界與數據均為推演簡化設定。</div>`
+ return  `<div class="sectionlabel">選擇執政國　${btn('strict','嚴格史實決策 · '+(g.strict?'開':'關'))}</div><div class="cards">${majors.map(i=>btn('pick:'+i,flag(i)+`<div>${countryName(i)}<small>${g.faction(i)}</small></div>`,sel===i?'picked':'')).join('')}</div><div class="fine">1936 年 1 月 1 日　／　點選國家或地圖查閱情報。陣營、旗幟、疆界與數據均為推演簡化設定。</div>`
 
 }
 function fronts(){return Object.entries(g.fronts).filter(([k])=>{const [x,y]=k.split(':');return g.war(g.owners[x],g.owners[y])}).map(([k,v])=>{const [a,b]=k.split(':');return `<small>${reg(v>=0?a:b).name} → ${reg(v>=0?b:a).name}　${Math.floor(Math.abs(v))}% ${g.buff(g.owners[v>=0?a:b],g.owners[v>=0?b:a],1)?'已破譯':''}</small>`})}
@@ -4158,7 +4263,7 @@ function focusBook(a       ){
  const page=shelf==='jump'?focusPage(selected):shelf
  const body=page==='now'?available.map(node).join('')||'<p>目前沒有可推行的國策。請查看正在推行的項目或其他路線。</p>':page==='alternate'?alternateLanes():(page==='base'?[0,1,2,3]:[4,5,6,7,8]).map(group).join('')
  shelf=page
- return `<div class="focusTabs">${[['base','主要路線'],['alternate','架空轉折'],['late','長期建設'],['now','現在可選 · '+available.length]].map(([k,t])=>btn('shelf:'+k,t,shelf===k?'on':'')).join('')}<span>綠 已完成　金 可選　藍 推行中　灰 待解鎖　紅 互斥　紫 架空</span></div>
+ return `<div class="focusTabs">${[['base','主要路線'],['alternate','架空轉折'],['late','長期建設'],['now','現在可選 · '+available.length]].map(([k,t])=>btn('shelf:'+k,t,shelf===k?'on':'')).join('')}<span><i class="chip" style="--tone:#395c48"></i>已完成 <i class="chip" style="--tone:#e7c474"></i>可選 <i class="chip" style="--tone:#335e80"></i>推行中 <i class="chip" style="--tone:#bcb9ac"></i>待解鎖 <i class="chip" style="--tone:#864138"></i>互斥 <i class="chip" style="--tone:#745385"></i>架空 </span></div>
  <div class="focusHelp">${shelf==='now'?'只顯示現在可以推行的國策。':(shelf==='alternate'?'每局擇一路線。跨國合作保留各國領土，關係不足或開戰會失去合作加成。':'點路線名稱展開或收合，可同時比較多條路線。')+'<span>'+btn('lanesOpen:all','全部展開')+btn('lanesOpen:none','全部收合')+'</span>'}</div>
  <div class="focusBook">${detail}<div class="treeScroll"><div class="focusGrid ${shelf}" style="zoom:${treeZoom}">${body}</div></div></div>`
 }
@@ -4543,7 +4648,7 @@ function commandBar(){
 function map(){
  return `<div class="chart ${mode>=0?'resourceChart':''}"><div class="mapbar"><b>局勢總圖</b>
  <form id="locate"><input id="query" aria-label="尋找地點" placeholder="城市、省區或國家" autocomplete="off" list="places"><datalist id="places">${regions.map(r=>[r.name,...r.cities.map(p=>p.name)]).flat().concat(ids.map(countryName)).map(n=>'<option value="'+n+'"></option>').join('')}</datalist><button>定位</button></form>
- ${(playing?['陸戰','海戰','空戰'].map((x,k)=>btn('theater:'+k,x,mode===k?'on':'')).join(''):'')+btn('layer',political?'國別色':'陣營色')+btn('borders','省界',showBorders?'on':'')+btn('towns','城市',showPlaces?'on':'')+btn('lanes','航線',showLanes?'on':'')+btn('fit','重置視角')}</div>
+ ${(playing?['陸戰','海戰','空戰'].map((x,k)=>btn('theater:'+k,icon(serviceMarks[k])+x,mode===k?'on':'')).join(''):'')+btn('layer',political?'國別色':'陣營色')+btn('borders','省界',showBorders?'on':'')+btn('towns','城市',showPlaces?'on':'')+btn('lanes','航線',showLanes?'on':'')+btn('fit','重置視角')}</div>
  <div id="fieldDesk"></div>
  <div id="watch"></div><div class="sheets zoom">${view(0)}</div>
  <div class="routes"><span>★ 劇本首都　● 城市　━ 控制界　┄ 省區界</span>　滾輪縮放 · 拖曳平移 · 雙擊放大 · 點倍率復位 ${btn('routes','航線表 ↗')}</div>
@@ -4662,14 +4767,15 @@ function repaint(svg              ){
   }
  }
  if(low){
-  const keys=[...new Set(['br','mo','mid','nc','aus','india','core','waf','arg','za','iran','jp','brit','nf','mx','ce','ua','it','ib',...list.filter(p=>p.capital).map(p=>p.id)])]
+  const keys=[...new Set(['core','brit','nf','jp','nc','mo','mid','br','aus','india','waf','arg','za','iran','mx','ce','ua','it','ib',...list.filter(p=>p.capital).map(p=>p.id)])]
   for(const id of keys){
    const d=reg(id),x=(d.x-c.x)*s+r.width/2,y=(d.y-c.y)*s+r.height/2
    if(!visible(x,y))continue
-   if(id==='ak'||id==='pac'||s<.38&&!['br','mo','mid','nc','aus','india','core','waf','arg','za','iran','jp','brit','nf','mx','ce','it','ib'].includes(id))continue
+   if(s<.18&&!['mo','mid','nc','core','jp','aus','br','ce'].includes(id))continue
+   if(id==='ak'||id==='pac'||s<.38&&!['br','mo','mid','nc','aus','india','core','waf','arg','za','iran','mx','ce','it','ib'].includes(id))continue
    if(id==='mo'&&s<.65){write((2610-c.x)*s+r.width/2,(167-c.y)*s+r.height/2,countryName(g.owners.swest),'state',15,'data-r="swest"',[[0,0]]);continue}
    const group=d.capital||['brit','nf','core','pl','mo','it','ib','nc','jp','ce','mid','mx'].includes(id)
-   write(x,y,group?countryName(g.owners[id]):d.name.split('與')[0],group?'state':'district',group?15:11,`data-r="${id}"`,[[0,18],[0,-20],[0,31],[0,0]])
+   write(x,y,group?countryName(g.owners[id]):d.name.split('與')[0],group?'state':'district',group?(s<.18?12:15):11,`data-r="${id}"`,[[0,0],[0,18],[0,-20],[0,31]])
   }
  }else if(showBorders){
   for(const d of list){
