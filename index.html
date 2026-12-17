@@ -4180,7 +4180,7 @@ function officersDesk(){
  return section('軍事指揮部 · 戰時人選','<small>代表將領依兵種各任命一人。人選跨越戰爭時期，任命時間與效果依劇本設定。</small>'+officers[a].map((name,k)=>btn('commission:'+k,['陸軍','海軍','空軍'][k]+' · '+name+'　'+(c.command[k]?'已任命':'30 政治點')+'<small>'+commandEffects[k]+'</small>','choice',c.command[k]||c.pp<30)).join('')+'<p>戰損 · 本週 ／ 累計</p>'+c.wear.map((n,k)=>'<small>'+['步兵','裝甲','空軍','海軍','軍備'][k]+'　'+c.weekWear[k].toFixed(2)+' ／ '+n.toFixed(2)+'</small>').join(''),true)
 }
 function fileMenu(){
- return btn('lightMap',lightMap?'切換深色地圖':'切換淺色地圖')+btn('guide','說明')+btn('save','存檔')+btn('exportSave','匯出存檔')+btn('load','讀檔')+btn('reset','重新開局')
+ return btn('lightMap',lightMap?'切換深色地圖':'切換淺色地圖')+btn('guide','說明')+btn('save','存檔')+btn('exportSave','匯出存檔')+btn('load','快速讀檔')+btn('importSave','匯入 JSON')+btn('reset','重新開局')
 }
 function editName(bloc=false){
  const c=g.nations[g.player],k=bloc?'bloc':'nation'
@@ -4410,7 +4410,7 @@ function guard(r       ){const a=g.owners[r];return g.known(a)?Math.round(g.nati
 function compassMark(){return `<svg viewBox="265 308 66 70">${compass}</svg>`}
 function top(){
  if(playing)return overview()
- return  `<div class="mast"><div class="seal">${compassMark()}</div><div><small>戰 略 推 演 局　 /　劇 本 ０１</small><h1>風暴前夕</h1></div><div class="year">1936</div>${banner}<em></em>${btn('guide','推演說明')+btn('load','讀取存檔')}</div>`
+ return  `<div class="mast"><div class="seal">${compassMark()}</div><div><small>戰 略 推 演 局　 /　劇 本 ０１</small><h1>風暴前夕</h1></div><div class="year">1936</div>${banner}<em></em>${btn('guide','推演說明')+btn('load','快速讀檔')+btn('importSave','匯入 JSON')}</div>`
 
 }
 function warDesk(){
@@ -4601,7 +4601,7 @@ function dialog(){
  if(popup==='plans'&&offered().length)return box('戰役方針',planChoices()+'<p>亦可在國策路線分頁於限期內選擇。</p>')
 
  if(e&&playing)return box(e.title,`<p>${e.body}</p>${e.choices.map((o,i)=>btn('event:'+i,o.label+'<small>'+o.desc+'</small>','choice')).join('')}<small>以推演者身分決定歷史分歧。同陣營或已退出的國家不會互相宣戰。</small>`,false,true)
- if(playing&&!g.active(a)&&popup!=='reset')return box('政府失去全部領土',g.log.slice(0,4).map(t=>'<p>'+t+'</p>').join('')+btn('report','戰後結算')+btn('load','讀取存檔')+btn('restart','返回劇本'),false,true)
+ if(playing&&!g.active(a)&&popup!=='reset')return box('政府失去全部領土',g.log.slice(0,4).map(t=>'<p>'+t+'</p>').join('')+btn('report','戰後結算')+btn('load','快速讀檔')+btn('importSave','匯入 JSON')+btn('restart','返回劇本'),false,true)
 
  if(popup==='routes')return box('跨洋航線',routes.map(([x,y])=>'<p>'+reg(x).name+'　⇄　'+reg(y).name+'</p>').join('')+'跨越太平洋的航線從世界圖另一側接續。')
  if(popup==='reset')return box('重新開局？','<p>未儲存進度將遺失，保留快速存檔。</p>'+btn('restart','返回劇本選擇','solid'))
@@ -4618,7 +4618,7 @@ function dialog(){
  if(popup==='market')return box('資源貿易',trading())
  if(popup==='fullTree')return box(countryName(a)+' · 國策路線','<div class="treeHead"><div class="slotRow">'+[c.focus,c.second].map((id,k)=>{const f=tree(a).find(q=>q.id===id);return f?btn('related:'+id,f.title+' · 剩 '+(f.days-(k?c.secondDays:c.progress))+' 天'):k===1&&g.integration?btn('tabUnity','核心整合中'):btn('shelf:now','槽位 '+(k+1)+' · 閒置')}).join('')+btn('tabUnity','領土統一')+'</div><form id="findFocus"><input type="search" aria-label="搜尋國策" list="focusNames" placeholder="搜尋國策"><datalist id="focusNames">'+tree(a).map(f=>'<option value="'+f.title+'"></option>').join('')+'</datalist><button>定位</button></form>'+btn('scale:out','−')+btn('scale:reset',Math.round(treeZoom*100)+'%')+btn('scale:in','＋')+'</div>'+focusBook(a),true)
  if(popup==='unify')return box('領土統一與外交目標',unity()+northernTreaty()+btn('fullTree','返回國策'))
- if(popup==='guide')return box('推演說明',`<p>左側點選功能，再點一次收合。上方資源可查收支，值勤簿可直達待辦。國策可搜尋定位與縮放。下方切換陸、海、空作戰圖，右側查閱戰況與日誌。</p><p>地圖操作：按住拖移、滾輪縮放、雙擊放大。手機可雙指縮放。按歐洲、東亞或北美可快速移動到該區。星號為劇本首都，圓點為城市。搜尋後按定位，點倍率復位。</p><h3>戰線指揮</h3><p>交戰後，開啟戰線指揮，調整投入份額和防守方式。同一條線的接壤邊界越多，力量越分散。主動防守只會奪回敵軍已推進的部分。休整減少耗損，但防守較弱。停戰後清除該線命令。</p><h3>一、選擇政府</h3><p>點選七國之一並開始推演。選定國策，按 1×、2×、4× 推進，每秒約 4、8、16 天。空白鍵暫停或繼續，彈窗期間時間凍結。</p><h3>二、維持工業與人力</h3><p>人力依控制區、徵兵法案、現役與耗損結算。陸軍擴編與補員都需要人力及軍備，每週交戰消耗兵力與人力。無建設排程時，每累積 1,200 民廠工作日自動增加一座工廠。國策可開闢新路線，其他政府每月決策。</p><h3>三、改變歷史</h3><p>點外國地區後開啟「外交」，正當化 30 天後可宣戰。與敵方接壤或有航線時，每週依軍力、戰爭支持、補給及控制區數量結算，推進滿 100% 即接管。失去的初始勝利點達投降門檻時，戰勝方接管餘下轄區。</p><p>戰役方針於開戰後選擇，戰略決議可提升裝備與空域控制。空域與海區每週重算，達六成掌握優勢，未達四成即喪失控制。自由推演無固定終局。快速存檔僅留在此瀏覽器、此網址，讀檔後暫停。</p>`)
+ if(popup==='guide')return box('推演說明',`<p>左側點選功能，再點一次收合。上方資源可查收支，值勤簿可直達待辦。國策可搜尋定位與縮放。下方切換陸、海、空作戰圖，右側查閱戰況與日誌。</p><p>地圖操作：按住拖移、滾輪縮放、雙擊放大。手機可雙指縮放。按歐洲、東亞或北美可快速移動到該區。星號為劇本首都，圓點為城市。搜尋後按定位，點倍率復位。</p><h3>戰線指揮</h3><p>交戰後，開啟戰線指揮，調整投入份額和防守方式。同一條線的接壤邊界越多，力量越分散。主動防守只會奪回敵軍已推進的部分。休整減少耗損，但防守較弱。停戰後清除該線命令。</p><h3>一、選擇政府</h3><p>點選七國之一並開始推演。選定國策，按 1×、2×、4× 推進，每秒約 4、8、16 天。空白鍵暫停或繼續，彈窗期間時間凍結。</p><h3>二、維持工業與人力</h3><p>人力依控制區、徵兵法案、現役與耗損結算。陸軍擴編與補員都需要人力及軍備，每週交戰消耗兵力與人力。無建設排程時，每累積 1,200 民廠工作日自動增加一座工廠。國策可開闢新路線，其他政府每月決策。</p><h3>三、改變歷史</h3><p>點外國地區後開啟「外交」，正當化 30 天後可宣戰。與敵方接壤或有航線時，每週依軍力、戰爭支持、補給及控制區數量結算，推進滿 100% 即接管。失去的初始勝利點達投降門檻時，戰勝方接管餘下轄區。</p><p>戰役方針於開戰後選擇，戰略決議可提升裝備與空域控制。空域與海區每週重算，達六成掌握優勢，未達四成即喪失控制。自由推演無固定終局。快速存檔僅留在此瀏覽器、此網址，讀檔後暫停。跨裝置或跨網址時請先匯出存檔，再用「匯入 JSON」選取下載的檔案。匯入後按「存檔」才會更新本機快速存檔。</p>`)
  return ''
 }
 let lastMap='',lastFront=''
@@ -4693,8 +4693,52 @@ function render(auto=false){
  lastFront=frontStamp
 }
 function select(i       ,r=''){if(playing&&r){rightPane='region';if(innerWidth<950)page=-1}sel=i;if(i!==g.player)target=agencyTarget=i;region=r;city=''}
+function readCampaign(data       ){
+ const v=JSON.parse(data.replace(/^\uFEFF/,''),(k,x)=>{
+  if(['__proto__','prototype','constructor'].includes(k)||/[<>"']/.test(k))throw Error()
+  if(typeof x==='number'&&!Number.isFinite(x))throw Error()
+  if(typeof x==='string')return x.replaceAll('<','&lt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')
+  return x
+ })
+ if(!v||!majors.includes(v.player)||!Number.isSafeInteger(v.day)||v.day<0||!v.nations?.[v.player]||
+    !v.owners||Array.isArray(v.owners)||!regions.some(r=>Object.prototype.hasOwnProperty.call(v.owners,r.id))||
+    Object.values(v.owners).some(i=>typeof i!=='string'||!ids.includes(i))||
+    Object.keys(v).some(k=>typeof Game.prototype[k              ]==='function'))throw Error()
+ const next=Game.restore(v)
+ next.date()
+ next.production(next.player)
+ return next
+}
+function resumeCampaign(next     ){
+ const old=g,wasPlaying=playing
+ try{
+  g=next;playing=true;speed=0;popup='';zoom=-1;mode=page=previousPage=-1
+  preview=expandedNode=logFilter=target=lineKey=tradePartner=deepText=rightPane=lastMap=lastFront=lastWar=''
+  agencyTarget=ids.find(i=>i!==g.player&&g.active(i))||'fr'
+  unread=0;shelf='base';openLanes.clear();select(g.player)
+  document.getElementById('telegrams')?.replaceChildren()
+  render()
+ }catch(error){
+  g=old;playing=wasPlaying;select(old.player);lastMap='';render();throw error
+ }
+}
+function importCampaign(){
+ const picker=document.createElement('input')
+ picker.type='file';picker.accept='.json,application/json'
+ picker.onchange=async()=>{
+  const file=picker.files?.[0];if(!file)return
+  try{
+   const next=readCampaign(await file.text())
+   if(playing&&!confirm('載入「'+next.title(next.player)+'」 '+next.date()+'？目前尚未儲存的進度會被取代，本機快速存檔會保留。'))return
+   resumeCampaign(next)
+   say('已匯入 '+g.date()+'，按「存檔」可更新本機快速存檔')
+  }catch{say('無法匯入，請選擇《風暴前夕》匯出的完整 JSON 存檔')}
+ }
+ picker.click()
+}
 function run(cmd       ){
  const [op,arg,recipient]=cmd.split(':')
+ if(op==='importSave'){importCampaign();return}
  if(op==='exportSave'){
   const url=URL.createObjectURL(new Blob([JSON.stringify(g)],{type:'application/json'}))
   const link=document.createElement('a');link.href=url;link.download='storm1936-save-'+g.date()+'.json';link.click()
@@ -4858,10 +4902,8 @@ function run(cmd       ){
   if(op==='save'){localStorage.setItem(key,JSON.stringify(g));say('已在本機儲存 '+g.date())}
   else{
    const data=localStorage.getItem(key)
-   if(!data){say('此瀏覽器尚無地圖版快速存檔');return}
-   const v=JSON.parse(data)
-   if(!majors.includes(v.player)||!v.nations||!v.owners||!Number.isInteger(v.day))throw Error()
-   g=Game.restore(v);playing=true;speed=0;popup='';zoom=-1;select(g.player);say('已載入 '+g.date())
+   if(!data){say('沒有快速存檔。下載的檔案請用「匯入 JSON」開啟');return}
+   resumeCampaign(readCampaign(data));say('已載入 '+g.date());return
   }
  }catch{say('無法存取存檔，請確認瀏覽器允許本機儲存')}
  render()
