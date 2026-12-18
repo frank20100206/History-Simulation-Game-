@@ -1,0 +1,38 @@
+export const strategies = {};
+function registerPlan(id, name, cost, days, cool, effects, country = '') {
+    strategies[id] = { name, cost, days, cool, country, ...effects };
+}
+registerPlan('space', '以空間換時間', 35, 60, 90, { losses: -30, enemySupply: 20, enemyPush: 15 });
+registerPlan('hold', '寸土不讓', 40, 45, 90, { guard: 35, losses: 25, upkeep: 20 });
+registerPlan('elastic', '彈性防禦', 30, 60, 60, { losses: -15, recover: 25, push: -30 });
+registerPlan('muster', '全民總動員', 70, 90, 180, { recruit: 15, guard: 20, stability: -8, output: -15 });
+registerPlan('rebuild', '戰略整補', 25, 45, 60, { refill: 40, oil: -25, push: -100 });
+registerPlan('scorch', '焦土政策', 45, 60, 120, { scorch: 75, stability: -5 });
+registerPlan('spear', '集中突破', 45, 42, 90, { push: 30, otherGuard: -15 });
+registerPlan('advance', '全面攻勢', 65, 56, 120, { all: 18, upkeep: 35 });
+registerPlan('limit', '有限攻勢', 25, 42, 60, { losses: -25, push: -15 });
+registerPlan('gamble', '孤注一擲', 80, 30, 180, { push: 45, losses: 40, fatigue: 30 });
+registerPlan('sky', '空地協同', 50, 56, 90, { air: 25, oil: 30 });
+registerPlan('drain', '持久消耗戰', 40, 90, 120, { enemyUpkeep: 20, push: -20 });
+registerPlan('blitz', '閃擊戰', 60, 42, 120, { push: 35, oil: 35 }, 'de');
+registerPlan('fort', '堡壘歐洲', 55, 70, 120, { guard: 40, push: -45 }, 'de');
+registerPlan('last', '最後動員', 75, 60, 180, { recruit: 22, stability: -10, output: -12 }, 'de');
+registerPlan('britain', '不列顛保衛戰', 50, 60, 90, { guard: 30, air: 15, oil: 25 }, 'uk');
+registerPlan('life', '帝國生命線', 40, 84, 120, { oil: -22, output: -8 }, 'uk');
+registerPlan('save', '國民救亡', 45, 60, 90, { recruit: 12, guard: 15, output: -10 }, 'fr');
+registerPlan('resist', '自由法國地下抵抗', 45, 84, 120, { enemyUpkeep: 25, losses: -10, push: -30 }, 'fr');
+registerPlan('depth', '縱深防禦', 40, 70, 90, { guard: 20, losses: -20, push: -40 }, 'su');
+registerPlan('move', '工業大撤遷', 60, 90, 150, { output: 20, push: -25 }, 'su');
+registerPlan('winter', '冬季反攻', 60, 56, 120, { push: 30, upkeep: 20 }, 'su');
+registerPlan('long', '持久抗戰', 40, 90, 120, { losses: -30, enemySupply: 25, push: -35 }, 'cn');
+registerPlan('behind', '敵後戰場', 35, 60, 90, { enemyUpkeep: 25, losses: 10 }, 'cn');
+registerPlan('rear', '西南大後方', 55, 84, 120, { refill: 45, output: 10, push: -40 }, 'cn');
+registerPlan('national', '國家總動員', 65, 84, 150, { recruit: 15, output: 15, stability: -9 }, 'jp');
+registerPlan('islands', '本土決戰', 70, 60, 150, { guard: 45, losses: 30, push: -30 }, 'jp');
+registerPlan('southSea', '南洋資源動員', 45, 70, 120, { oil: -30, upkeep: 20 }, 'jp');
+registerPlan('arsenal', '民主兵工廠', 55, 90, 120, { output: 25, oil: 20 }, 'us');
+registerPlan('oceans', '兩洋動員', 65, 60, 120, { all: 20, oil: 30 }, 'us');
+registerPlan('aid', '盟軍物資援助', 40, 70, 90, { refill: 50, upkeep: 15 }, 'us');
+registerPlan('continental', '大陸補給整備', 40, 70, 120, { refill: 30, oil: -15, output: -10 }, 'jp');
+export const commodities = ['石油', '鋼鐵', '橡膠', '鋁', '鎢', '鉻'];
+export const priorities = ['均衡配給', '步兵優先', '裝甲優先', '空軍優先', '海軍優先'];

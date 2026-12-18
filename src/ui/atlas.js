@@ -1,0 +1,13 @@
+export const compass = `<g class="rose" transform="translate(298 345)" fill="#e4d8af"><circle r="19" fill="none" stroke="currentColor" stroke-width=".7"/><circle r="16" fill="none" stroke="currentColor" stroke-dasharray="1 2" stroke-width="2"/>${Array.from({ length: 8 }, (_, i) => `<g transform="rotate(${i * 45}) scale(${i % 2 ? .58 : 1})"><path d="M0-25L4 0H0Z"/><path d="M0-25L-4 0H0Z" fill="#213335" stroke="#dac797" stroke-width=".45"/></g>`).join('')}<circle r="2"/><text text-anchor="middle" y="-26" font-size="9">北</text></g>`;
+export const banner = `<svg class="sky" viewBox="0 0 620 94" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs><linearGradient id="sun" x2="0" y2="1"><stop stop-color="#f5df9e"/><stop offset="1" stop-color="#b27f4a"/></linearGradient>
+<pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 1H4" stroke="#232921" stroke-width=".7"/></pattern>
+<g id="flight"><path d="M-57 1L-41-1-51-17-45-17-30-2 8-7 1-38 8-40 27-8 45-6Q62-2 60 1L28 4 1 31-9 31 9 5-29 4-46 12-51 11-42 4-57 3Z" fill="currentColor"/><path d="M15-20H35M9 17H32" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><path d="M38-27V-12M34 10V23" stroke="currentColor" stroke-width=".7"/></g></defs>
+<circle cx="378" cy="60" r="54" fill="url(#sun)"/><circle cx="378" cy="60" r="60" fill="none" stroke="#d6ad6a" opacity=".45"/>
+<path fill="#8e9274" d="M0 93L52 76 95 78 148 55 184 59 205 51 230 65 265 63 304 40 339 56 353 56 390 71 469 52 502 59 550 38 620 63V94Z"/>
+<path fill="#566253" d="M0 90L67 73 105 76 168 66 193 77 257 54 286 63 355 79 401 52 424 63 485 49 515 61 570 42 620 64V94H0Z"/>
+<path fill="#29382f" d="M0 94L138 74 230 86 289 72 330 85 379 80 425 74 463 65 511 82 559 70 620 73V94Z"/>
+<g fill="#ede0b6" opacity=".47"><path d="M178 28l112-2-19 3zM293 16l102-2-22 3zM405 41l158-3-78 4zM73 49l115-3-38 4z"/></g>
+<use href="#flight" transform="translate(366 43) rotate(-9) scale(.72)" color="#222c24"/><use href="#flight" transform="translate(244 30) rotate(-9) scale(.41)" color="#d6c796"/><use href="#flight" transform="translate(155 42) rotate(-9) scale(.28)" color="#bdb591"/><rect width="620" height="94" fill="url(#scan)" opacity=".48"/></svg>`;
+const medalPaths = ['M3 24V9H7V17L13 13V17L20 13V24ZM4 6H7M8 21H10M13 21H15', 'M3 10L13 4 23 10ZM4 23H22M6 12V20M10 12V20M16 12V20M20 12V20', 'M13 3L23 7V13Q22 20 13 24Q4 20 3 13V7ZM13 7V18M8 12H18'];
+export function medal(k) { return `<svg class="medal" viewBox="0 0 26 26"><path d="${medalPaths[k.startsWith('i') ? 0 : k.startsWith('m') ? 2 : 1]}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>`; }
