@@ -37,7 +37,7 @@ export function warRoom(g,btn){
     for(const [id,i,b,,,title,,yes,no] of orders){
         if(a!==i)continue;
         const r=g.campaignsRun[id],name='<b>'+title+'</b>　'+g.title(b);
-        const label=(action,text)=>btn('order:'+id+':'+action,text+'<small>'+g.orderText(id,action==='go')+'</small>','choice',action==='go'&&!g.canSpend(id));
+        const label=(action,text)=>btn('campaign:'+id+':'+action,text+'<small>'+g.orderText(id,action==='go')+'</small>','choice',action==='go'&&!g.canSpend(id));
         if(r){
             const days=r.day+60-g.day;
             finished.push('<p>'+name+' · '+(r.attack?yes:no)+(r.attack&&days>0&&g.war(a,b)&&!['italy','dynamo','evac'].includes(id)?'　剩 '+days+' 天':'')+'</p><small>'+g.orderText(id,r.attack)+'</small>');

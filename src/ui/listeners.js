@@ -76,13 +76,16 @@ export function bindListeners({loadLocal,loadFile}){
     }
     function run(cmd) {
         const [op, arg, recipient] = cmd.split(':');
+        if(ui.popup==='notices'&&!['autoSlow','pauseFocus','pauseIntel','pauseFall','toggle','notices'].includes(op))ui.popup='';
+        if(op==='pauseFocus')ui.pauseFocus=!ui.pauseFocus;
+        if(op==='autoSlow')ui.autoSlow=!ui.autoSlow;
         if(op==='slow')ui.slow=!ui.slow;
         if(op==='slowOrders')ui.fastOrders=!ui.fastOrders;
         if(op==='warRoom'||op==='medals')ui.popup=op;
         if(op==='draft')send('draft',arg,recipient);
         if(op==='ratify'&&send('ratify')){ui.popup='';ui.speed=0;}
         if(op==='commissionAlt')send('commissionAlt');
-        if(op==='order')send('chooseOrder',arg,recipient);
+        if(op==='campaign')send('chooseOrder',arg,recipient);
         if(op==='partition'){send('partition',arg);say('已更新波蘭預案');}
         if (op === 'importSave') {
             importCampaign();
@@ -182,7 +185,12 @@ export function bindListeners({loadLocal,loadFile}){
         }
         if (op === 'mineral')
             ui.resourceLayer = +arg;
+        if(op==='assess'){ui.assessed=arg;ui.popup='assess';}
+        if(op==='scout'){ui.agencyTarget=arg;ui.page=6;ui.sub[6]=0;ui.popup='';ui.rightPane='';}
+        if(op==='layers')ui.popup='layers';
+        if(op==='political'){ui.popup='';ui.mode=-1;}
         if (op === 'theater') {
+            ui.popup='';
             ui.page = -1;
             ui.mode = +arg;
             if (ui.mode === 1)
@@ -192,6 +200,10 @@ export function bindListeners({loadLocal,loadFile}){
         }
         if (op === 'zone')
             ui.sector = +arg;
+        if(op==='sub'){ui.sub[ui.page]=+arg;ui.previousPage=-1;}
+        if(op==='tab'&&+arg===8&&ui.page===2)ui.sub[8]=0;
+        if(op==='tab'&&+arg===6&&ui.page===3)ui.sub[6]=0;
+        if(op==='tab'&&+arg===1)ui.popup='';
         if (op === 'tab') {
             if (+arg === 1 && !openLanes.size)
                 for (let k = 0; k < 9; k++)
@@ -217,6 +229,7 @@ export function bindListeners({loadLocal,loadFile}){
             ui.speed = 0;
         }
         if (op === 'country') {
+            ui.sub[3]=0;
             select(arg);
             ui.previousPage = -1;
         }
@@ -384,6 +397,7 @@ export function bindListeners({loadLocal,loadFile}){
             ui.lightMap = !ui.lightMap;
         if (op === 'metricGo' || op === 'go') {
             ui.page = +arg;
+            ui.sub[ui.page]=recipient?+recipient:0;
             ui.popup = '';
             ui.previousPage = -1;
         }
@@ -395,7 +409,7 @@ export function bindListeners({loadLocal,loadFile}){
         }
         if (op === 'inspectGov') {
             select(arg);
-            ui.page = 0;
+            ui.page = 0;ui.sub[0]=0;
             ui.rightPane = '';
         }
         if (op === 'pane') {
@@ -405,12 +419,12 @@ export function bindListeners({loadLocal,loadFile}){
         }
         if (op === 'peaceDesk') {
             select(arg);
-            ui.page = 3;
+            ui.page = 3;ui.sub[3]=0;
             ui.rightPane = '';
             ui.previousPage = -1;
         }
         if (op === 'milDesk') {
-            ui.page = 5;
+            ui.page = 5;ui.sub[5]=0;
             ui.rightPane = '';
             ui.previousPage = -1;
         }
@@ -557,6 +571,7 @@ export function bindListeners({loadLocal,loadFile}){
             catch {
                 say('無法存取存檔，請確認瀏覽器允許本機儲存');
             }
+        slowForWar();
         render();
         const area = app.querySelector('.treeScroll');
         if (area) {
@@ -643,33 +658,38 @@ export function bindListeners({loadLocal,loadFile}){
             run('speed:' + (ui.speed ? 0 : 1));
         }
     });
-    let phase=0;
+    let elapsed=0;
+    function slowForWar(){
+        if(!ui.playing)return false;
+        const current=ui.g.foes(ui.g.player);
+        const danger=current.length&&ui.g.land(ui.g.player).some(r=>r.owner===ui.g.player&&r.capital&&ui.g.threat(r.id)>=60);
+        const urgent=ui.lastSession===ui.g&&(current.some(i=>!ui.lastEnemies.includes(i))||danger&&!ui.wasDanger);
+        ui.lastSession=ui.g;ui.lastEnemies=current;ui.wasDanger=danger;
+        if(urgent&&ui.autoSlow&&ui.speed>1){
+            ui.speed=1;say('新戰事或首都危急，已降至 1×');return true;
+        }
+        return false;
+    }
     setInterval(() => {
         const deciding=!ui.fastOrders&&Object.keys(ui.g.windowsOpen).length>0;
-        const interval=deciding?4:ui.slow?2:1;
-        if(++phase%interval)return;
+
         if(ui.g.councils.length)return;
         if (document.activeElement?.matches("aside input,aside select") || pointers.size || !ui.playing || !ui.speed || ui.popup || ui.g.intelInbox.length || ui.g.pending >= 0 || !ui.g.active(ui.g.player) || app.matches(':active'))
             return;
-        for (let j = 0; j < (deciding?1:ui.speed); j++) {
-            const count = offered().length;
-            send('tick');
-            if(ui.g.councils.length){ui.speed=0;break;}
-            if (offered().length > count) {
-                ui.popup = 'plans';
-                ui.speed = 0;
-                break;
-            }
-            if (ui.g.civilChoice === 'pending' || ui.g.bulletins.length || ui.g.opQueue.length || ui.g.dualPending || ui.g.extras.length || ui.g.vote || ui.g.revolt || ui.g.pending >= 0 || !ui.g.active(ui.g.player)) {
-                ui.speed = 0;
-                break;
-            }
-            if(!ui.fastOrders&&Object.keys(ui.g.windowsOpen).length)break;
-            if (ui.g.intelPause && ui.g.intelInbox.length)
-                break;
-        }
+        elapsed+=50;
+        const interval=Math.max(deciding?1000:0,[0,2000,1000,500,250,100][ui.speed]*(ui.slow?2:1));
+        if(elapsed<interval)return;
+        elapsed=0;
+        const count = offered().length;
+        const player=ui.g.nations[ui.g.player],done=player.done.length;
+        send('tick');
+        slowForWar();
+        if(ui.pauseFocus&&player.done.length>done){ui.speed=0;say('國策完成，已暫停');}
+        if(ui.g.councils.length)ui.speed=0;
+        else if(offered().length>count){ui.popup='plans';ui.speed=0;}
+        else if(ui.g.civilChoice==='pending'||ui.g.bulletins.length||ui.g.opQueue.length||ui.g.dualPending||ui.g.extras.length||ui.g.vote||ui.g.revolt||ui.g.pending>=0||!ui.g.active(ui.g.player))ui.speed=0;
         render(true);
-    }, 250);
+    }, 50);
     app.addEventListener('submit', e => { if (e.target.id !== 'locate')
         return; e.preventDefault(); jump(document.querySelector('#query').value); });
     app.addEventListener('input', e => { if (e.target.id === 'query')

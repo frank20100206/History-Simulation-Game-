@@ -2279,7 +2279,7 @@ export class Game extends Campaign {
             weather === '雨季' ? (this.trained(i, 3) ? 40 : 0) + (this.readyUntil[i + ':1'] > this.day + offset ? 35 : 0) :
                 weather === '酷暑' && this.trained(i, 4) || weather === '泥濘' && this.trained(i, 5) ? 50 : 0;
         const net = Math.round(loss * (1 - Math.min(90, resist) / 100) * 10) / 10;
-        return { weather, cold: frost, wet, factor: 1 - net / 100, text: name + ' · ' + weather + ' ｜ 我方陸戰推進 −' + net + '%' + (loss !== net ? '（原 −' + loss + '%）' : '') };
+        return { weather, cold: frost, wet, factor: 1 - net / 100, text: name + ' · ' + weather + ' ｜ 我方陸戰推進 ' + (net?'−':'') + net + '%' + (loss !== net ? '（原 −' + loss + '%）' : '') };
     }
     weekly() {
         this.reviewStrategies();
@@ -2324,16 +2324,37 @@ export class Game extends Campaign {
                 const reverse = u === i ? prev < 0 : prev > 0;
                 const scale = own?.push === -100 ? 0 : Math.max(0, 1 + ((own?.push || 0) + global + (enemy?.enemyPush || 0) + (air ? own?.air || 0 : 0) - (this.restUntil[line] > this.day ? 20 : 0)) / 100);
                 const p = weekSupply[u], defensive = position(u).mode === 1 || c.isMinor && !c.bloc && u !== this.player && forces[u] < forces[v] * .5;
-                if (position(u).mode === 2 || defensive && (u === i ? prev >= 0 : prev <= 0))
+                const explain = text => {
+                    if (u !== this.player) return;
+                    const rows = this.lineReview[line];
+                    rows[rows.length - 1] += '<br>' + text;
+                };
+                if (position(u).mode === 2 || defensive && (u === i ? prev >= 0 : prev <= 0)) {
+                    explain('固守陣地，本週不主動進攻。');
                     return 0;
+                }
                 const amount = this.opPush(u, v, dest, this.pressure(u, v, dest, base) + (this.buff(u, v, 1) ? 8 : 0));
-                if (c.army < 1 || !c.men && c.army < 4)
+                if (c.army < 1 || !c.men && c.army < 4) {
+                    explain('兵力不足，須先補充陸軍。');
                     return 0;
+                }
                 const joint = this.joint[c.bloc] === v && this.war(this.leaders[c.bloc], v) ? 1.12 : 1;
-                const push = [1, .85, 0, 1.18][position(u).mode] * amount * this.commandRate(u,dest,sea) * this.theaterRate(u,dest) * this.wsMult(u) * joint *
-                    (1 - .3 * p.short) * (p.thin ? .85 : 1) * (1 - .95 * p.gap * c.tanks / c.army) * (1 - p.gap * (sea ? .95 : .55)) * (1 - .55 * p.short) *
-                    (!sea && control >= 60 ? 1.06 : 1) * (1 + (u === 'de' && v === 'su' ? this.mod(u, 'push') : 0)) * (this.threat(home) > 0 ? recovery(home) : 1);
-                const capped = Math.max(0, push * scale * (sea ? 1 : this.season(dest, u).factor) * (u === 'jp' && v === 'su' && !sea && this.has(u, 'kwan') ? 1.12 : 1));
+                const factors = [
+                    ['戰線姿態',[1,.85,0,1.18][position(u).mode]], ['將領',this.commandRate(u,dest,sea)],
+                    ['歷史行動',this.theaterRate(u,dest)], ['戰爭支持',this.wsMult(u)], ['協同',joint],
+                    ['軍備',1-.3*p.short], ['兵源',p.thin?.85:1], ['裝甲缺油',1-.95*p.gap*c.tanks/c.army],
+                    ['燃料',1-p.gap*(sea?.95:.55)], ['維護',1-.55*p.short], ['空優',!sea && control>=60?1.06:1],
+                    ['東線後勤',1+(u==='de' && v==='su'?this.mod(u,'push'):0)], ['佔領政策',this.threat(home)>0?recovery(home):1],
+                    ['作戰方針與整補',scale], ['季節',sea?1:this.season(dest,u).factor], ['北進',u==='jp'&&v==='su'&&!sea&&this.has(u,'kwan')?1.12:1]
+                ];
+                const capped = Math.max(0,factors.reduce((x,[,n])=>x*n,amount));
+                if (u===this.player) {
+                    const active=factors.filter(([,n])=>n!==1).sort((a,b)=>a[1]-b[1]);
+                    explain('基礎 '+base.toFixed(1)+' → 戰役與情報 '+amount.toFixed(1)+' → 修正後 '+capped.toFixed(1));
+                    if(active.length) explain(active.map(([name,n])=>name+' ×'+n.toFixed(2)).join(' · '));
+                    if(amount<=0) explain('攻勢停滯，請集中兵力或另選突破口。');
+                    else if(active[0]?.[1]<1) explain('最大阻力 · '+active[0][0]);
+                }
                 return (defensive ? Math.min(Math.abs(prev), capped) : capped) + (reverse ? Math.min(Math.abs(prev), capped) * (own?.recover || 0) / 100 : 0);
             };
             // 海上運力限制進攻，守方不因海峽而削弱本土防衛。
