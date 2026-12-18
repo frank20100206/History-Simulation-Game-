@@ -5,7 +5,7 @@ export const agencies = ['偵察情報', '密碼破譯', '滲透煽動'];
 export const missions = [25, 40, 35], duration = [45, 60, 60];
 export const theatre = ['歐洲', '東亞', '北美'];
 export const sectors = ['北大西洋', '北海', '地中海', '西太平洋', '印度洋', ...theatre];
-export const ports = ['ny green brit nov que east', 'no brit scot low nf dk se', 'gr suez nap naf sf', 'tw jp is pac ak ph aus nz canal', 'india suez mal is ind'].map(s => s.split(' '));
+export const ports = ['ny green brit nov que east', 'no brit scot low nf dk se', 'gr suez nap naf sf malta gib alex beng tobruk libya tunis moroc', 'tw jp is pac ak ph aus nz canal', 'india suez mal is ind'].map(s => s.split(' '));
 export const profiles = {
     de: ['總理', '機動軍團', '鋼鐵縱隊', '蒼鷹航空隊', '北海艦隊'],
     uk: ['首相', '遠征軍團', '皇家機動旅', '本土航空隊', '皇家艦隊'],
@@ -29,6 +29,7 @@ export const history = [
 ];
 export const liberation = { nf: '1944-08-25', ua: '1943-11-06', pl: '1945-01-17', ec: '1945-09-02', nc: '1945-09-02', is: '1945-09-02', cz: '1945-05-09' };
 export const special = {
+    tobruk:'托布魯克要塞易手', alamein:'阿拉曼防線告破', malta:'馬爾他島攻防戰落幕', gib:'直布羅陀海峽易手', alex:'亞歷山卓軍港失守', tunis:'突尼西亞戰役落幕',
     mo: '莫斯科門前攻防戰', suez: '蘇伊士運河易手', ec: '京滬會戰落幕', ua: '烏克蘭平原易幟', nf: '巴黎政局震盪', brit: '英倫三島告急', jp: '東京灣風雲', is: '南洋群島爭奪戰', canal: '兩洋門戶易手', cau: '高加索油田易手', ural: '工業後方告急', green: '北大西洋航道之爭'
 };
 export const commentary = { mo: '首都外圍失守，烏拉爾成為政府最後的工業腹地。', suez: '兩洋之間的運輸線將隨之改道。', ec: '長江下游的工業與交通重心易主。', canal: '兩洋之間的航程與補給平衡出現變化。', nf: '巴黎的消息傳至北非，聯邦問題再度浮現。', cau: '油田的歸屬改變了東線補給局勢。' };
@@ -49,7 +50,7 @@ export function seaIndex(a, b) {
         return 0;
     if (has('suez') && has('mal india') || has('india mal'))
         return 4;
-    if (has('suez gr naf nap'))
+    if (has('suez gr naf nap malta gib alex beng tobruk libya tunis moroc'))
         return 2;
     if (has('green ny nov que east fl carib'))
         return 0;

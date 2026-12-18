@@ -76,6 +76,14 @@ export function bindListeners({loadLocal,loadFile}){
     }
     function run(cmd) {
         const [op, arg, recipient] = cmd.split(':');
+        if(op==='slow')ui.slow=!ui.slow;
+        if(op==='slowOrders')ui.fastOrders=!ui.fastOrders;
+        if(op==='warRoom'||op==='medals')ui.popup=op;
+        if(op==='draft')send('draft',arg,recipient);
+        if(op==='ratify'&&send('ratify')){ui.popup='';ui.speed=0;}
+        if(op==='commissionAlt')send('commissionAlt');
+        if(op==='order')send('chooseOrder',arg,recipient);
+        if(op==='partition'){send('partition',arg);say('已更新波蘭預案');}
         if (op === 'importSave') {
             importCampaign();
             return;
@@ -153,7 +161,15 @@ export function bindListeners({loadLocal,loadFile}){
             ui.commodity = +arg;
             ui.tradeQty = 3;
         }
-        if (op === 'contract' && !(ui.selling ? send('sign', ui.tradePartner, ui.g.player, ui.commodity, ui.tradeQty) : send('sign', ui.g.player, ui.tradePartner, ui.commodity, ui.tradeQty)))
+        if(op==='deal')ui.deal=arg;
+        if(op==='tradeWith'){
+            ui.tradePartner=arg;
+            ui.selling=false;
+            ui.popup='market';
+            ui.commodity=Math.max(0,commodities.findIndex((_,k)=>ui.g.exportLimit(arg,k)>0));
+        }
+        if(op==='collective'&&confirm('對該國實施 180 天集體禁運？將消耗 50 政治點並降低關係。'))send('collective',arg);
+        if (op === 'contract' && !(ui.selling ? send('sign', ui.tradePartner, ui.g.player, ui.commodity, ui.tradeQty, ui.deal) : send('sign', ui.g.player, ui.tradePartner, ui.commodity, ui.tradeQty, ui.deal)))
             say('無法簽約，請確認供應量與民廠');
         if (op === 'cancelDeal') send('cancelDeal',arg,ui.target);
         if (op === 'synth' || op === 'construct') {
@@ -600,7 +616,7 @@ export function bindListeners({loadLocal,loadFile}){
         if (!id)
             return;
         const r = reg(id);
-        tip.textContent = (el?.dataset.city ? el.dataset.city + ' · ' : '') + r.name + ' ｜ ' + countryName(ui.g.owners[id]) + '\n' + profile(id) + (ui.mode === 3 ? '\n' + commodities[ui.resourceLayer] + ' 基礎日產 ' + fixed(ui.g.yields(id)[ui.resourceLayer]) + '（未計徵用與損毀）' : '') + ' ｜ ' + ui.g.season(id).text + (ui.mode === 2 ? ' · ' + sectors[r.t + 5] + '空域 ' + ui.g.nations[ui.g.player].control[r.t + 5] + '%' : '') + (ui.g.scorched[id] > ui.g.day ? ' · 焦土剩 ' + (ui.g.scorched[id] - ui.g.day) + ' 天' : '') + '\n駐軍 ' + guard(id) + (ui.g.occupied(id) ? ' ／ ' + policies[ui.g.policy(id)] : '') + linkage(id);
+        tip.textContent = (el?.dataset.city ? el.dataset.city + ' · ' : '') + r.name + ' ｜ ' + countryName(ui.g.owners[id]) + '\n' + profile(id) + (ui.mode === 3 ? '\n' + commodities[ui.resourceLayer] + ' 基礎日產 ' + fixed(ui.g.yields(id)[ui.resourceLayer]) + '（未計徵用與損毀）' : '') + ' ｜ ' + ui.g.season(id).text + (ui.mode === 2 ? ' · ' + sectors[r.t + 5] + '空域 ' + ui.g.nations[ui.g.player].control[r.t + 5] + '%' : '') + (ui.g.scorched[id] > ui.g.day ? ' · 焦土剩 ' + (ui.g.scorched[id] - ui.g.day) + ' 天' : '') + '\n全國平均兵力（非實際駐軍） ' + guard(id) + (ui.g.occupied(id) ? ' ／ ' + policies[ui.g.policy(id)] : '') + linkage(id);
         tip.style.left = Math.max(4, Math.min(innerWidth - tip.offsetWidth - 8, e.clientX + 14)) + 'px';
         tip.style.top = Math.max(4, Math.min(innerHeight - tip.offsetHeight - 8, e.clientY + 18)) + 'px';
     });
@@ -627,12 +643,18 @@ export function bindListeners({loadLocal,loadFile}){
             run('speed:' + (ui.speed ? 0 : 1));
         }
     });
+    let phase=0;
     setInterval(() => {
+        const deciding=!ui.fastOrders&&Object.keys(ui.g.windowsOpen).length>0;
+        const interval=deciding?4:ui.slow?2:1;
+        if(++phase%interval)return;
+        if(ui.g.councils.length)return;
         if (document.activeElement?.matches("aside input,aside select") || pointers.size || !ui.playing || !ui.speed || ui.popup || ui.g.intelInbox.length || ui.g.pending >= 0 || !ui.g.active(ui.g.player) || app.matches(':active'))
             return;
-        for (let j = 0; j < ui.speed; j++) {
+        for (let j = 0; j < (deciding?1:ui.speed); j++) {
             const count = offered().length;
             send('tick');
+            if(ui.g.councils.length){ui.speed=0;break;}
             if (offered().length > count) {
                 ui.popup = 'plans';
                 ui.speed = 0;
@@ -642,6 +664,7 @@ export function bindListeners({loadLocal,loadFile}){
                 ui.speed = 0;
                 break;
             }
+            if(!ui.fastOrders&&Object.keys(ui.g.windowsOpen).length)break;
             if (ui.g.intelPause && ui.g.intelInbox.length)
                 break;
         }

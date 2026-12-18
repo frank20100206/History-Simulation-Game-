@@ -560,3 +560,10 @@ body{background-color:#14231f}
 #app .recruit button small{white-space:normal;overflow-wrap:anywhere}
 
 .drawer aside p>.ico{width:18px;height:18px;stroke:currentColor;stroke-width:1.6;fill:none;vertical-align:middle}
+
+.fieldFile article{border-top:1px solid #a38a56;padding:10px 2px;line-height:1.7}
+.fieldFile article small,.fieldFile article b{display:block}
+.fieldFile button{margin:3px;white-space:normal}
+.fieldFile footer{position:sticky;bottom:0;background:#343b32;color:#ffe8b0;padding:9px;z-index:2}
+.fieldFile button.on{background:#465341;color:#fff4cc;outline:1px solid #c19e59}
+.fieldFile.honors{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:12px}

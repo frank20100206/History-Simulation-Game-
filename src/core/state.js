@@ -1,3 +1,4 @@
+import {splits} from '../data/campaigns.js';
 import {countries,majors,initialRelations,initialOwners} from '../data/countries.js';
 import {regions,provinceIndex} from '../data/mapData.js';
 import {newOffice} from '../data/development.js';
@@ -8,6 +9,7 @@ export const ids = Object.keys(countries);
 export function init(i) {
     const [, , , bloc, civ, mil, army, men, st, ws] = countries[i];
     return {
+        credit: 60,
         sellSurplus: false,
         airDrill: 0,
         kits: [1, 1, 1, 1],
@@ -83,6 +85,8 @@ export class CampaignState {
     planCooldown = {};
     deniedTrade = {};
     scorched = {};
+    creditLog = [];
+    boycotts = {};
     buyers = {};
     entered = {};
     shockUntil = {};
@@ -181,6 +185,13 @@ export class CampaignState {
         if (g.union === 'merged' && v.federalDay === undefined)
             g.federalDay = g.day - 180;
         g.owners = { ...o, ...v.owners };
+        for(const [id,parent] of Object.entries(splits)){
+            if(v.owners?.[id] || !v.owners?.[parent])continue;
+            g.owners[id]=v.owners[parent];
+            for(const key of ['cores','damage','entered','occupations']){
+                if(v[key]?.[parent]!=null)g[key][id]=structuredClone(v[key][parent]);
+            }
+        }
         for (const id of ['swest', 'scentral', 'baikal', 'yakut']) {
             if (v.owners?.fe && !v.owners[id]) {
                 g.owners[id] = v.owners.fe;

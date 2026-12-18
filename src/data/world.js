@@ -23,7 +23,9 @@ export const worldRows = `
 1 nep nep 尼泊爾 1 *加德滿都:85.3,27.7| 80,30 89,28 89,26.8 83,26 80,28
 1 tib cn 西藏 1 拉薩:91.1,29.7| 75,37 84,40 88,35.6 95,34.6 98.5,32 99,29 96,28 89,28 80,30
 1 bur uk 緬甸 1 仰光:96.2,16.8| 92,22 92,25 96,28 99,29 97.5,24.2 100,22 101.8,21.25 100.5,20.3 98.45,19.4 98,15.5 99.2,11.8 97,16 94,16
-0 libya it 義屬利比亞 1 的黎波里:13.2,32.9| 9,32 11,35 12,33 16,31 20,30 21,33 25,31.5 25,25 25,22 22,20 15,23 10,24 9,28
+0 libya it 的黎波里 1 的黎波里:13.2,32.9| 9,32 11,35 12,33 16,31 17,30.5 17,22 15,23 10,24 9,28
+0 beng it 班加西 0 班加西:20.07,32.12| 17,30.5 20,30 20,32.3 22,32.9 22,20 17,22
+0 tobruk it 托布魯克 0 托布魯克:23.96,32.08| 22,32.9 25,31.5 25,25 25,22 22,20
 0 waf fr 法屬西非 1 達卡:-17,14.7| -6,34 -6,29 6,29 9,32 9,28 10,24 15,23 14,13 8,13 3,11 1,6 -2,5 -7,5 -11,8 -15,11 -17.6,15 -16,20 -13,27 -10,30
 0 nig uk 奈及利亞 1 拉哥斯:3.4,6.5| 1,6 3,11 8,13 14,13 10,6 8,4 5,4
 0 equ fr 法屬赤道非洲 1 布拉薩:15.3,-4.3| 15,23 22,20 22,10 26,5 19,4 15,1 16,-5 12,-6 9,-1 10,6 14,13
@@ -38,4 +40,4 @@ export const worldRows = `
 0 za za 南非聯邦 3 *普利托利亞:28,-25.7| 12,-17 23,-17 27,-22 32,-22 32,-27 29,-31 25,-34 18,-34 16,-29 14,-23
 0 mad fr 馬達加斯加 1 塔那那利佛:47.5,-18.9| 49,-12 50,-16 47,-25 44,-25 43.5,-21 45,-16
 `.trim().split('\n');
-export const worldLinks = 'canal-col col-ven col-ecu col-per br-col ven-guy br-guy br-ven ecu-per per-bol per-br bol-br bol-par par-br uru-br arg-chi arg-uru arg-par arg-bol chi-per bg-tur gr-tur tur-cau tur-syr tur-iran syr-pal irq-iran irq-arab pal-suez iran-afg afg-india afg-tib afg-xin iran-ural arab-yemen arab-oman india-tib india-nep india-bur bur-siam bur-yn tib-nw tib-xin tib-yn naf-waf naf-libya libya-suez suez-sud sud-eth eth-horn eth-eaf eaf-congo congo-equ equ-waf waf-nig congo-ang rho-za za-ang moz-za'.split(' ').map(s => s.split('-'));
+export const worldLinks = 'canal-col col-ven col-ecu col-per br-col ven-guy br-guy br-ven ecu-per per-bol per-br bol-br bol-par par-br uru-br arg-chi arg-uru arg-par arg-bol chi-per bg-tur gr-tur tur-cau tur-syr tur-iran syr-pal irq-iran irq-arab pal-suez iran-afg afg-india afg-tib afg-xin iran-ural arab-yemen arab-oman india-tib india-nep india-bur bur-siam bur-yn tib-nw tib-xin tib-yn naf-waf naf-tunis tunis-libya libya-beng beng-tobruk tobruk-alamein suez-sud sud-eth eth-horn eth-eaf eaf-congo congo-equ equ-waf waf-nig congo-ang rho-za za-ang moz-za'.split(' ').map(s => s.split('-'));

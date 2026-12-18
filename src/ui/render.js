@@ -1,3 +1,5 @@
+import {remember,awards,alternative,warRoom,councilView} from './campaign.js';
+import { deals } from '../core/trade.js';
 import { factoryNames, commandEffects, officers, equipmentCost } from '../data/command.js';
 import { climateStudies, preparations, ids } from '../core/game.js';
 import { strategies, commodities, priorities } from '../data/strategies.js';
@@ -44,6 +46,7 @@ export const ui = {
     commodity: 0,
     tradePartner: '',
     tradeQty: 3,
+    deal: 'normal',
     selling: false,
     lineKey: '',
     highlightHistory: false,
@@ -383,8 +386,8 @@ function quotas() {
 
 function focusSlots(i) {
     const c = ui.g.nations[i], list = tree(i);
-    const jobs = [c.focus, c.second].map((id, k) => { const f = list.find(q => q.id === id); return f ? btn('related:' + id, f.title + ' · ' + (f.days - (k ? c.secondDays : c.progress)) + ' 天', 'choice') : ''; }).filter(Boolean);
-    return '<p>國策槽 ' + (jobs.length + Number(!!ui.g.integration)) + ' / 2 · 可同時推行兩項相容國策</p>' + jobs.join('') + '<small>工業與運輸開發每項增加 3% 地區資源產出，目前 +' + Math.round((ui.g.extraction(i) - 1) * 100) + '%。</small>';
+    const jobs = [c.focus, c.second].map((id, k) => { const f = list.find(q => q.id === id); return f ? btn('related:' + id, focusTime(i,f,k), 'choice') : ''; }).filter(Boolean);
+    return '<p>國策槽 ' + (jobs.length + Number(!!ui.g.integration)) + ' / 2 · 主要 100% ／ 輔助 60%，穩定度低於 30% 暫停輔助</p>' + jobs.join('') + '<small>工業與運輸開發每項增加 3% 地區資源產出，目前 +' + Math.round((ui.g.extraction(i) - 1) * 100) + '%。</small>';
 }
 
 function unity() {
@@ -434,23 +437,65 @@ function resourceReport() {
 }
 
 function trading() {
-    const i = ui.g.player, c = ui.g.nations[i], p = ui.g.production(i), cost = c.office.staff[1] === 2 ? 20 : 40;
-    const buyers = ids.filter(j => j !== i && ui.g.active(j) && !ui.g.tradeBlocked(i, j) && !ui.g.war(i, j) && ui.g.rel(i, j) >= 0 && !ui.g.nations[j].contracts.some(t => t.source === i && t.k === ui.commodity) && ui.g.nations[j].pp >= (ui.g.nations[j].office.staff[1] === 2 ? 20 : 40) && ui.g.factories(j)[0] >= 2);
-    const limit = (j) => ui.selling ? Math.min(12, ui.g.supplyLeft(i, ui.commodity), Math.max(0, Math.floor(ui.g.production(j).available - 1) * 3)) : Math.min(12, ui.g.supplyLeft(j, ui.commodity));
-    const choices = ui.selling ? buyers.filter(j => limit(j) > 0) : ui.g.market(i, ui.commodity).filter(j => !c.contracts.some(t => t.source === j && t.k === ui.commodity) && limit(j) > 0);
-    if (!choices.includes(ui.tradePartner))
-        ui.tradePartner = choices[0] || '';
-    const max = ui.tradePartner ? limit(ui.tradePartner) : 0;
-    ui.tradeQty = Math.max(1, Math.min(max, ui.tradeQty));
-    const fee = Math.ceil(ui.tradeQty / 3);
-    return btn('sell:0', '進口', ui.selling ? '' : 'on') + btn('sell:1', '出口', ui.selling ? 'on' : '') +
-        '<p>出口按實際產量扣除原料，每日每 3 單位可得 1 民廠工日，現有 +' + fixed(p.exportWork) + '。出口成本由買方負擔。</p>' +
-        (ui.selling ? '<p>僅列出有足夠政治點與民廠的友善買家。協議期限 180 天。</p>' : '<p>每份協議有效 180 天，需 ' + cost + ' 政治點。每 3 單位占用 1 民廠，不足 3 亦計 1，須保留 1 座民廠。開戰、關係轉負或產地全失時中止。</p>') +
-        '<div class="marketTabs">' + goods.map((x, k) => btn('product:' + k, x, k === ui.commodity ? 'on' : '')).join('') + '</div>' +
-        (max ? '<p>' + (ui.selling ? '買方' : '供應國') + ' <select id="supplier">' + choices.map(j => '<option value="' + j + '" ' + (j === ui.tradePartner ? 'selected' : '') + '>' + countryName(j) + ' · 最多 ' + limit(j) + '</option>').join('') + '</select>　每日 <select id="quantity">' + Array.from({ length: max }, (_, j) => '<option ' + (ui.tradeQty === j + 1 ? 'selected' : '') + '>' + (j + 1) + '</option>').join('') + '</select></p>' +
-            btn('contract', ui.selling ? '簽訂出口協議' : '簽約 · 占用 ' + fee + ' 民廠', 'solid', !ui.selling && (c.pp < cost || p.available < fee + 1)) : '<p>暫無可簽約的貿易夥伴。</p>') +
-        '<p>現有 ' + Math.floor(c.pp) + ' 政治點　可用民廠 ' + fixed(p.available) + '</p><h3>進口協議</h3>' +
-        (c.contracts.map((t, k) => '<p>' + countryName(t.source) + ' · ' + goods[t.k] + ' ' + fixed(ui.g.delivery(t.source, t.k, t.qty)) + '／日　剩 ' + (t.end - ui.g.day) + ' 天　' + btn('cancelDeal:' + k, '解約') + '</p>').join('') || '尚未簽約') + '<h3>出口協議</h3>' + (ui.g.sales(i).map((t, k) => '<p>' + countryName(t.buyer) + ' · ' + goods[t.k] + ' ' + fixed(ui.g.delivery(i, t.k, t.qty)) + '／日　剩 ' + (t.end - ui.g.day) + ' 天 ' + btn('cancelExport:' + k, '解約') + '</p>').join('') || '尚未簽約') + '<small>解約可釋出民廠，政治點不退還。</small>' + btn('balance', '查看收支');
+    const g=ui.g,i=g.player,c=g.nations[i],p=g.production(i),k=ui.commodity,kind=ui.deal;
+    const parties=j=>ui.selling?[j,i]:[i,j];
+    const partners=ids.filter(j=>j!==i&&g.active(j)&&(ui.selling?g.nations[j].mil>0:g.exportLimit(j,k)>0));
+    const options=partners.map(j=>{
+        const [a,b]=parties(j),t=g.terms(a,b,k,kind);
+        const cap=Math.min(t.quota,g.supplyLeft(b,k));
+        const reason=t.reason||(g.nations[a].contracts.some(x=>x.source===b&&x.k===k)?'已有合約':!cap?'無配額':'');
+        return {j,cap,reason};
+    }).sort((a,b)=>Number(!!a.reason)-Number(!!b.reason)||b.cap-a.cap);
+    const selected=options.find(x=>x.j===ui.tradePartner)||options[0];
+    ui.tradePartner=selected?.j||'';
+    const max=Math.max(1,selected?.cap||1);
+    ui.tradeQty=Math.max(1,Math.min(ui.tradeQty,max));
+    const qty=ui.tradeQty;
+    let offer='<p>此項物資暫無供應。</p>';
+    if(selected){
+        const [a,b]=parties(selected.j),q=g.quote(a,b,k,qty,kind);
+        const reason=selected.reason||q.reason;
+        offer='<p>'+(ui.selling?'買方':'供應國')+' <select id="supplier">'+options.map(x=>'<option value="'+x.j+'" '+(x===selected?'selected':'')+'>'+countryName(x.j)+' · '+(x.reason||'最多 '+x.cap)+'</option>').join('')+'</select> 每日 <select id="quantity">'+
+            Array.from({length:max},(_,j)=>'<option '+(qty===j+1?'selected':'')+'>'+(j+1)+'</option>').join('')+'</select></p>'+
+            '<p>雙邊好感 '+g.rel(a,b)+' · 買方信用 '+g.credit(a)+' · '+deals[kind][1]+' 天'+
+            (q.via?' · 經 '+countryName(q.via)+' 轉口':'')+'</p>'+
+            (reason?'<p class="critical">'+reason+'</p>':
+            '<p>運輸經過 '+q.route.name+' · 到貨率 '+Math.round(q.route.rate*100)+'% · 預計到貨 '+fixed(qty*q.route.rate)+'／日</p>'+
+            '<small>價格 ×'+q.price.toFixed(2)+' · 買方每日支付 '+(q.arms?fixed(q.arms*q.route.rate)+' 軍備':fixed(q.fee*q.route.rate)+' 民廠工日')+' · 簽約由'+countryName(q.payer)+'支付 '+q.cost+' 政治點</small>')+
+            btn('contract','簽訂'+deals[kind][0],'solid',!!reason);
+    }
+    const row=(t,index,selling)=>{
+        const buyer=selling?t.buyer:i,x=g.flow(buyer,t),type=t.kind||'normal';
+        return '<article><b>'+countryName(selling?buyer:t.source)+' · '+goods[t.k]+' ／ '+deals[type][0]+'</b>'+
+            '<small>剩 '+(t.end-g.day)+' 天 · '+(x.reason||x.road.name+(t.via?' · 轉口 '+countryName(t.via):''))+
+            '<br>每日約定 '+t.qty+'　發運 '+fixed(x.dispatched)+'　抵達 '+fixed(x.units)+'　運損 '+fixed(x.dispatched-x.units)+
+            '<br>'+(selling?'收入 ':'支出 ')+(type==='barter'?fixed(x.arms)+' 軍備':fixed(selling?x.work:x.fee)+' 民廠工日')+'</small>'+
+            btn((selling?'cancelExport:':'cancelDeal:')+index,'解約 · 信用 −'+(type==='long'?10:4))+'</article>';
+    };
+    return '<div class="tradeDesk"><p>世界緊張度 '+g.alert+'%　信用 '+g.credit(i)+'　可用民廠 '+fixed(p.available)+'　政治點 '+Math.floor(c.pp)+'</p>'+
+        '<details><summary>市場、信用與運輸規則</summary><p>戰略物資為石油、橡膠、鎢、鉻。緊張度 25% 起戰略品加價 10%，50% 起非盟國加價 20%、異陣營戰略品每日上限 6；75% 起加價 35%、異陣營停止戰略品交易；100% 時加價 50%、異陣營停止一般交易。盟友免緊張加價。</p>'+
+        '<p>信用低於 60 每點加價 1%。陸運全額抵達，海運按交戰國相關海區最低控制度估算，達 80／60／40／20% 時分別抵達 100／95／80／55%，更低為 25%。每 3 單位占用一座民廠，按到貨比例付款，簽約須保留一座民廠。</p></details>'+
+        btn('sell:0','進口',ui.selling?'':'on')+btn('sell:1','出口',ui.selling?'on':'')+
+        '<div class="marketTabs">'+goods.map((x,n)=>btn('product:'+n,x,n===k?'on':'')).join('')+'</div>'+
+        '<div class="marketTabs">'+Object.entries(deals).map(([id,d])=>btn('deal:'+id,d[0],id===kind?'on':'')).join('')+'</div>'+
+        '<small>'+deals[kind][3]+'</small>'+offer+'<h3>進口協議</h3>'+
+        (c.contracts.map((t,n)=>row(t,n,false)).join('')||'尚未簽約')+'<h3>出口協議</h3>'+
+        (g.sales(i).map((t,n)=>row(t,n,true)).join('')||'尚未簽約')+'</div>';
+}
+
+function creditPanel(a,i){
+    const g=ui.g;
+    return section('外交信用 · 我方 '+g.credit(a)+' ／ 對方 '+g.credit(i),
+        '<p>信用低於 40 無法請求保障。低於 60 提高進口費，信用每差 2 點約影響 1 點入盟意願。和平每月回升 1 點至 60，每日到貨至少八成累計達 90 日（短約 89 日）的合約到期雙方各 +2。</p>'+
+        '<small>未正當化宣戰 −20、撕約或攻擊受保障國 −25、共同戰時退盟 −12、提前解約 −4（長約 −10）。</small>'+
+        (g.creditLog.filter(x=>x.i===a||x.i===i).slice(0,6).map(x=>'<p>'+x.date+' '+countryName(x.i)+' '+x.reason+' '+(x.delta>0?'+':'')+x.delta+'</p>').join('')||'<p>尚無信用變動</p>'))+
+        btn('tradeWith:'+i,'洽談資源協議','choice')+
+        (g.boss(a)?btn('collective:'+i,g.underBoycott(a,i)?'集體禁運中':'集體禁運 180 天 · 50 政治點，緊張度需 50%，雙邊關係 −25','choice',g.alert<50||g.nations[a].pp<50||g.friendly(a,i)||g.underBoycott(a,i)):'');
+}
+
+function focusTime(i,f,k){
+    const c=ui.g.nations[i],rate=k?ui.g.auxRate(i):1;
+    return (k?'輔助 · ':'主要 · ')+f.title+' · '+(rate?'剩 '+Math.ceil((f.days-(k?c.secondDays:c.progress))/rate)+' 天':'穩定度不足，暫停');
 }
 
 function overview() {
@@ -470,9 +515,12 @@ function overview() {
         ui.metricText = '<h3>' + stats[+ui.popup.slice(6)][0] + '　' + stats[+ui.popup.slice(6)][1] + '</h3><p>' + stats[+ui.popup.slice(6)][2] + '</p>' + btn('metricGo:' + [7, 7, 7, 5, 2, 2, 5][+ui.popup.slice(6)], '前往管理', 'solid');
     const alerts = [];
     const alert = (action, label, level = '') => alerts.push(btn(action, label, 'notice ' + level));
+    const todo=Object.keys(ui.g.windowsOpen);
+    if(todo.length)alert('warRoom','戰略決策 '+todo.length+' · 剩 '+(Math.min(...Object.values(ui.g.windowsOpen))-ui.g.day)+' 天','warn');
     const free = 2 - Number(!!c.focus) - Number(!!c.second) - Number(!!ui.g.integration);
     if (free && tree(i).some(f => ui.g.can(i, f)))
-        alert('tab:1', '國策閒置 ' + free);
+        alert('tab:1', c.focus?'輔助國策閒置':free===2?'主輔國策閒置':'主要國策閒置');
+    if(c.second&&!ui.g.auxRate(i))alert('tab:1','輔助國策暫停，需穩定 30%');
     if (o.research < 0 && c.pp >= 25 && o.tech.some((v, k) => v < 7 && ui.g.techYear(i, k) <= +ui.g.date().slice(0, 4)))
         alert('go:4', '研究閒置');
     if (c.fuel < 20)
@@ -500,14 +548,14 @@ function overview() {
     const forecasts = ui.g.archive.slice(-150).filter(e => e.title.startsWith('30 天後進入') && e.date > ui.g.date(-30));
     if (forecasts.length)
         alert('go:7', forecasts[forecasts.length - 1].title.slice(6) + '將至');
-    return '<div class="overview"><div class="ledger">' + btn('home', nationalFlag(i) + (c.shortName || countryName(i)), 'home') + cells + '</div><div class="timebox"><b>' + ui.g.date().replaceAll('-', ' . ') + '</b><div>' + [0, 1, 2, 4].map(v => btn('speed:' + v, v ? v + '×' : '暫停', ui.speed === v ? 'on' : '')).join('') + '</div></div>' + btn('settings', '選單', 'menuKey') + '</div><div class="ticker"><strong>值勤簿</strong><button data-a="tension" title="' + alertSummary() + '">世界緊張度 ' + ui.g.alert + '%</button>' + (alerts.join('') || '<small>暫無待辦</small>') + '<em></em>' + btn('notices', '通知設定') + btn('finish', '結束推演並結算') + '</div>';
+    return '<div class="overview"><div class="ledger">' + btn('home', nationalFlag(i) + (c.shortName || countryName(i)), 'home') + cells + '</div><div class="timebox"><b>' + ui.g.date().replaceAll('-', ' . ') + (todo.length&&!ui.fastOrders&&ui.speed?' · 緩行':ui.slow?' · 半速':'') + '</b><div>' + [0, 1, 2, 4].map(v => btn('speed:' + v, v ? v + '×' : '暫停', ui.speed === v ? 'on' : '')).join('') + '</div></div>' + btn('settings', '選單', 'menuKey') + '</div><div class="ticker"><strong>值勤簿</strong><button data-a="tension" title="' + alertSummary() + '">世界緊張度 ' + ui.g.alert + '%</button>' + (alerts.join('') || '<small>暫無待辦</small>') + '<em></em>' + (todo.length?'':btn('warRoom','戰略決策'))+btn('notices', '通知設定') + btn('finish', '結束推演並結算') + '</div>';
 }
 
 function preferences() {
     return '<p>需你決定的外交與歷史事件會暫停。關閉下列暫停後，改以電報提示並存入日誌。</p>' + [['toggle', '決定性戰報', ui.g.autoPause], ['pauseIntel', '情報報告', ui.g.intelPause], ['pauseFall', '國家投降', ui.g.fallPause]].map(([cmd, name, on]) => btn(String(cmd), name + '　' + (on ? '暫停' : '電報'), 'choice')).join('');
 }
 
-const alertSteps = [[25, '自建陣營、廣泛徵兵'], [50, '戰時經濟、各國提高軍費'], [75, '無戰爭目標宣戰、共同敵人促成結盟'], [100, '主要 AI 國家軍備配置至少 70%']];
+const alertSteps = [[25, '自建陣營、廣泛徵兵、非盟國戰略品加價'], [50, '戰時經濟、提高軍費、集體禁運與戰略品限額'], [75, '無戰爭目標宣戰、共同敵人促成結盟、異陣營戰略品禁售'], [100, '主要 AI 國家軍備配置至少 70%、異陣營一般貿易封鎖']];
 
 function alertSummary() { return alertSteps.map(([n, t]) => n + '% ' + t + (ui.g.alert >= Number(n) ? ' ✓' : '')).concat(ui.g.alertLog.slice(-4).map(r => r.reason + ' ' + (r.delta > 0 ? '+' : '') + r.delta)).join(' ／ '); }
 
@@ -540,11 +588,11 @@ function dailyLedger() {
 
 function officersDesk() {
     const a = ui.g.player, c = ui.g.nations[a];
-    return section('軍事指揮部 · 戰時人選', '<small>代表將領依兵種各任命一人。人選跨越戰爭時期，任命時間與效果依劇本設定。</small>' + officers[a].map((name, k) => btn('commission:' + k, ['陸軍', '海軍', '空軍'][k] + ' · ' + name + '　' + (c.command[k] ? '已任命' : '30 政治點') + '<small>' + commandEffects[k] + '</small>', 'choice', c.command[k] || c.pp < 30)).join('') + '<p>戰損 · 本週 ／ 累計</p>' + c.wear.map((n, k) => '<small>' + ['步兵', '裝甲', '空軍', '海軍', '軍備'][k] + '　' + c.weekWear[k].toFixed(2) + ' ／ ' + n.toFixed(2) + '</small>').join(''), true);
+    return section('軍事指揮部 · 戰時人選', '<small>代表將領依兵種各任命一人。人選跨越戰爭時期，任命時間與效果依劇本設定。</small>' + officers[a].map((name, k) => btn('commission:' + k, ['陸軍', '海軍', '空軍'][k] + ' · ' + (k?name:ui.g.general(a)[0]) + '　' + (c.command[k] ? '已任命' : '30 政治點') + '<small>' + commandEffects[k]+' · 實戰 +'+ui.g.experience(a,k)+'%'+(k?'':' · '+ui.g.general(a)[1]+'／'+ui.g.general(a)[4]+'推進 +'+Math.round(ui.g.general(a)[3]*100)+'%')+'</small>', 'choice', c.command[k] || c.pp < 30)).join('') + alternative(ui.g,btn)+'<p>戰損 · 本週 ／ 累計</p>' + c.wear.map((n, k) => '<small>' + ['步兵', '裝甲', '空軍', '海軍', '軍備'][k] + '　' + c.weekWear[k].toFixed(2) + ' ／ ' + n.toFixed(2) + '</small>').join(''), true);
 }
 
 function fileMenu() {
-    return btn('lightMap', ui.lightMap ? '切換深色地圖' : '切換淺色地圖') + btn('guide', '說明') + btn('save', '存檔') + btn('exportSave', '匯出存檔') + btn('load', '快速讀檔') + btn('importSave', '匯入 JSON') + btn('reset', '重新開局');
+    return btn('warRoom','戰略決策')+btn('medals','勳章與成就')+btn('slowOrders','待決策時自動緩行 · '+(ui.fastOrders?'關':'開'))+btn('slow',ui.slow?'恢復正常速度':'啟用慢速推演（半速）')+btn('lightMap', ui.lightMap ? '切換深色地圖' : '切換淺色地圖') + btn('guide', '說明') + btn('save', '存檔') + btn('exportSave', '匯出存檔') + btn('load', '快速讀檔') + btn('importSave', '匯入 JSON') + btn('reset', '重新開局');
 }
 
 function editName(bloc = false) {
@@ -643,7 +691,7 @@ function domestic() {
         return btn('market', '資源貿易', 'solid') + btn('balance', '收支明細') + warehousePanel() + factoryGuide() + '<h3>工業調度</h3>民建 ' + (100 - o.allocation) + '% ／ 軍備 ' + o.allocation + '%<input aria-label="軍備重心" id="allocation" type="range" min="30" max="70" step="10" value="' + o.allocation + '"><small>每日建設 ' + fixed(p.build) + '　軍備 ' + p.stock.toFixed(2) + ' − 維護 ' + p.upkeep.toFixed(2) + ' ／ 庫存 ' + fixed(c.stock) + '</small>' +
             warning.map(t => '<p class="critical">' + t + '</p>').join('') +
             section('建設佇列 · ' + c.projects.length + '／3', c.projects.filter(Boolean).map(q => '<p>' + icon(resourceMarks[[4, 6, 5][q.k] ?? 4]) + ' ' + (reg(q.site)?.name || '待選址') + ' · ' + (factoryNames[q.k] || '待確認') + ' · ' + (p.build > 0 ? '需 ' + Math.ceil(q.left / p.build) + ' 天（不含等候）' : '無可用民廠') + '</p>').join('') + btn('tab:8', '選擇地區並建廠'), true) + dailyLedger() + resourceReport();
-    return (ui.g.foes(a).length ? seaStrip() + brief(a) + section('戰線駐軍與週損', deployment(), true) + planSummary(a) + section('戰役方針', planChoices(), !!offered().length) : '') +
+    return (ui.g.foes(a).length ? seaStrip() + brief(a) + section('戰線分配與週損', deployment(), true) + planSummary(a) + section('戰役方針', planChoices(), !!offered().length) : '') +
         officersDesk() + section('兵種擴編', '<p>每次擴編需要一批裝備，最多預備兩批。原料與軍工餘力決定備料進度，確認擴編時一次扣料。整訓期間不能重複擴編。</p><div class="recruit">' + army.map((n, j) => btn('build:' + [2, 3, 6, 7][j], ['步兵師團', '裝甲部隊', '空軍聯隊', '海軍艦隊'][j] + ' ' + fixed(n) + ' ＋' + [5, 3, 4, 3][j] + '<small>' + [3, .66, .56, .72][j] + ' 萬人 · ' + ui.g.expansion(a, j, p) + ' 軍備<br>' + equipmentCost[j].map((n, k) => n ? commodities[k + 1] + n : '').filter(Boolean).join('、') + (j ? '、燃料 5%' : '') + '<br>備妥 ' + c.kits[j].toFixed(2) + '／' + p.stores.kits + ' 批，日產 ' + ui.g.kitRate(a, j, p).toFixed(3) + ' 批<br>' + (ui.g.trainReason(a, j, p) || '整訓 ' + [10, 21, 18, 28][j] + ' 天') + '</small>', '', !!ui.g.trainReason(a, j, p))).join('') + '</div>', true) +
         section('後備與自動補員', peoplePanel());
 }
@@ -672,8 +720,8 @@ function foreign() {
         return [ui.g.war(a, j) ? '交戰' : ui.g.friendly(a, j) ? '盟友' : '和平', p > 0 ? '互不侵犯 ' + p + ' 天' : '', t > 0 ? '停戰 ' + t + ' 天' : '', ui.g.guarantees.includes(a + ':' + j) ? '我方保障對方' : '', ui.g.guarantees.includes(j + ':' + a) ? '對方保障我方' : '', ui.g.accessUntil[j] > ui.g.day ? '通行 ' + (ui.g.accessUntil[j] - ui.g.day) + ' 天' : ''].filter(Boolean).join(' ／ ');
     };
     return '<h3>' + ui.g.faction(a) + '</h3>' + (leader ? editName(true) : '') + choices(list, 'nation', i) + (i === 'su' ? northernTreaty() : '') + coalition(i) + '<div class="compare">' + compare + '</div>' + ui.g.faction(i) + ' · 好感 ' + ui.g.rel(a, i) + ' ／ ' + terms(i) + (goal === undefined ? '' : goal > ui.g.day ? ' · 正當化剩 ' + (goal - ui.g.day) + ' 天' : ' · 戰爭目標就緒') +
-        federalCard(i) + section('全球外交總表', '<table><tr><th>政府</th><th>陣營</th><th>好感</th><th>條約</th></tr>' + list.map(j => '<tr><td>' + btn('country:' + j, countryName(j)) + '</td><td>' + ui.g.faction(j) + '</td><td>' + ui.g.rel(a, j) + '</td><td>' + terms(j) + '</td></tr>').join('') + '</table>') +
-        section('外交行動', btn('sanction:' + i, ui.g.forcedSanction(a, i) ? '反霸權制裁期間不可變更' : ui.g.tradeBlocked(a, i) ? '解除雙向禁運' : '實施雙向禁運 · 25 政治點，關係 −15', 'choice', ui.g.forcedSanction(a, i) || !ui.g.tradeBlocked(a, i) && c.pp < 25) + ui.g.actions(i).map(([l, cost, ok, h], k) => btn('act:' + k, l + ' −' + cost + ' 政治點<small>' + h + '</small>', 'choice', !ok || c.pp < cost)).join(''), true) +
+        creditPanel(a,i)+federalCard(i) + section('全球外交總表', '<table><tr><th>政府</th><th>陣營</th><th>好感</th><th>條約</th></tr>' + list.map(j => '<tr><td>' + btn('country:' + j, countryName(j)) + '</td><td>' + ui.g.faction(j) + '</td><td>' + ui.g.rel(a, j) + '</td><td>' + terms(j) + '</td></tr>').join('') + '</table>') +
+        section('外交行動', btn('sanction:' + i, ui.g.underBoycott(a,i)?'集體禁運期間不可解除':ui.g.forcedSanction(a, i) ? '反霸權制裁期間不可變更' : ui.g.tradeBlocked(a, i) ? '解除雙向禁運' : '實施雙向禁運 · 25 政治點，關係 −15', 'choice', ui.g.underBoycott(a,i)||ui.g.forcedSanction(a, i) || !ui.g.tradeBlocked(a, i) && c.pp < 25) + ui.g.actions(i).map(([l, cost, ok, h], k) => btn('act:' + k, l + ' −' + cost + ' 政治點<small>' + h + '</small>', 'choice', !ok || c.pp < cost)).join(''), true) +
         section('陣營協同與議和', treaty(i) + (leader ? btn('call', '呼喚全體盟友參戰', 'choice', !ui.g.war(a, i)) + btn('joint', '聯合進攻此國 · 推進 +12%', 'choice', !ui.g.war(a, i)) + (ui.g.joint[c.bloc] ? '聯攻目標 ' + countryName(ui.g.joint[c.bloc]) : '') : '僅領袖可下達聯合指令')) +
         btn('tab:6', '對此國指派情報任務');
 }
@@ -700,6 +748,7 @@ function locate(id) {
 }
 
 function telegram() {
+    if(ui.playing)remember(ui.g);
     let stack = document.getElementById('telegrams');
     if (!stack) {
         stack = document.createElement('div');
@@ -708,7 +757,7 @@ function telegram() {
     }
     while (stack.children.length < 2 && ui.g.flashes.length) {
         const f = ui.g.flashes.shift(), b = document.createElement('button');
-        b.textContent = '【電報】' + f.text.split(' · 戰略區')[0].slice(0, 120);
+        b.textContent = (f.text.includes('★')?'【授勳】':'【電報】') + f.text.split(' · 戰略區')[0].slice(0, 120);
         if (f.id)
             b.dataset.a = 'locate:' + f.id;
         stack.append(b);
@@ -847,7 +896,7 @@ function dock() {
                 ui.rightPane = '';
             ui.lastWar = war;
         }
-        const panel = ui.rightPane === 'war' ? warDesk() : ui.rightPane === 'log' ? '<div class="journal">' + records() + '</div>' : ui.rightPane === 'region' ? (r ? '<b>' + r.name + '　／　' + countryName(ui.g.owners[ui.region]) + '</b><p>' + profile(ui.region) + '<br>' + ui.g.season(ui.region).text + '</p><small>駐軍 ' + guard(ui.region) + ' · 可用槽位 ' + ui.g.free(ui.region) + '／' + r.slots + '　' + r.cities.map(p => (p.capital ? '★ ' : '') + p.name).join('、') + '</small>' + (ui.g.damage[ui.region] > ui.g.day ? '<p>戰火損毀 · 工業半產，剩 ' + (ui.g.damage[ui.region] - ui.g.day) + ' 天</p>' : '') + occupation(ui.region) : '<b>區域檔案</b><p>點選地圖上的省區查閱資源、地形與駐軍。</p>') + (r ? btn('inspectGov:' + ui.g.owners[ui.region], '國家檔案') + btn('peaceDesk:' + ui.g.owners[ui.region], ui.g.owners[ui.region] === ui.g.player ? '本國外交' : '雙邊外交') : '') : '';
+        const panel = ui.rightPane === 'war' ? warDesk() : ui.rightPane === 'log' ? '<div class="journal">' + records() + '</div>' : ui.rightPane === 'region' ? (r ? '<b>' + r.name + '　／　' + countryName(ui.g.owners[ui.region]) + '</b><p>' + profile(ui.region) + '<br>' + ui.g.season(ui.region).text + '</p><small>全國平均兵力（非實際駐軍） ' + guard(ui.region) + ' · 可用槽位 ' + ui.g.free(ui.region) + '／' + r.slots + '　' + r.cities.map(p => (p.capital ? '★ ' : '') + p.name).join('、') + '</small>' + (ui.g.damage[ui.region] > ui.g.day ? '<p>戰火損毀 · 工業半產，剩 ' + (ui.g.damage[ui.region] - ui.g.day) + ' 天</p>' : '') + occupation(ui.region) : '<b>區域檔案</b><p>點選地圖上的省區查閱資源、地形與駐軍。</p>') + (r ? btn('inspectGov:' + ui.g.owners[ui.region], '國家檔案') + btn('peaceDesk:' + ui.g.owners[ui.region], ui.g.owners[ui.region] === ui.g.player ? '本國外交' : '雙邊外交') : '') : '';
         return '<div class="dockKeys">' + (war ? btn('pane:war', '戰況 ' + ui.g.foes(ui.g.player).length, ui.rightPane === 'war' ? 'on' : '') : '') + btn('pane:region', '區域', ui.rightPane === 'region' ? 'on' : '') + btn('pane:log', '日誌', ui.rightPane === 'log' ? 'on' : '') + '</div>' + (panel ? '<div class="dispatchDock"><section>' + panel + '</section></div>' : '');
     }
     return `<div class="sectionlabel">選擇執政國　${btn('strict', '嚴格史實決策 · ' + (ui.g.strict ? '開' : '關'))}</div><div class="cards">${majors.map(i => btn('pick:' + i, flag(i) + `<div>${countryName(i)}<small>${ui.g.faction(i)}</small></div>`, ui.sel === i ? 'picked' : '')).join('')}</div><div class="fine">1936 年 1 月 1 日　／　點選國家或地圖查閱情報。陣營、旗幟、疆界與數據均為推演簡化設定。</div>`;
@@ -898,15 +947,15 @@ function focusBook(a) {
         if (done(f.id))
             return a === 'cn' && ui.g.legacyAid.includes(f.id) ? '✓ 舊有援助 · 不鎖定路線' : '✓ 已完成';
         if (c.second === f.id)
-            return '推行中 · ' + c.secondDays + ' / ' + f.days + ' 天';
+            return focusTime(a,f,1);
         if (c.focus === f.id)
             return '推行中 · ' + c.progress + ' / ' + f.days + ' 天';
         if (denied(f))
             return '× 永久互斥';
         if (ui.g.can(a, f))
-            return '可推行 · ' + f.days + ' 天';
+            return c.focus&&ui.g.auxiliary(f)?'輔助 60% · '+Math.ceil(f.days/.6)+' 天':'主要 100% · '+f.days+' 天';
         const gate = ui.g.condition(a, f.id);
-        return gate ? '暫鎖 · ' + gate : missing(f).length ? '缺前置 ' + missing(f).length + ' 項' : '等待現行國策完成';
+        return gate ? '暫鎖 · ' + gate : missing(f).length ? '缺前置 ' + missing(f).length + ' 項' : c.focus&&!ui.g.auxiliary(f)?'僅限主槽':c.focus&&!ui.g.auxRate(a)?'輔槽暫停 · 需穩定 30%':'等待現行國策完成';
     };
     const change = {
         de: ['歐洲戰略', 'pact barb axis woo west'], uk: ['帝國與歐陸', 'appease rearm empire proposal'],
@@ -940,7 +989,7 @@ function focusBook(a) {
  <p>${[selected.desc, selected.year ? '' : bonus(selected.bonus)].filter(Boolean).join(' · ') || selected.category}</p>
  ${context}
  ${lost.length ? '<div class="lockWarning"><b>完成後永久封鎖 ' + lost.length + ' 項</b><p>' + lost.map(f => f.title).join('、') + '</p></div>' : ''}
- ${ui.g.can(a, selected) ? btn('focus:' + id, '開始推行 · ' + selected.days + ' 天', 'solid launch') : ''}
+ ${ui.g.can(a, selected) ? btn('focus:' + id, c.focus&&ui.g.auxiliary(selected)?'輔助推行 · '+Math.ceil(selected.days/.6)+' 天':'主要推行 · '+selected.days+' 天'+(c.focus?'（原項轉輔助，保留進度）':''), 'solid launch') : ''}
  ${selected.needs.length ? '<h4>必須全部完成</h4>' + selected.needs.map(k => jump(k, status(item(k)))).join('') : '<h4>無必修前置</h4>'}
  ${selected.any ? '<h4>另需擇一完成</h4>' + selected.any.map(k => jump(k, status(item(k)))).join('') : ''}
  ${!done(id) && ui.g.condition(a, id) ? '<p>局勢條件 · ' + ui.g.condition(a, id) + '</p>' : ''}
@@ -1002,6 +1051,9 @@ function focusBook(a) {
 function dialog() {
     const a = ui.g.player, c = ui.g.nations[a], e = ui.g.currentEvent();
     const box = (title, content, wide = false, lock = false) => `<div class="veil"><section role="dialog" aria-label="${title}" class="modal ${wide ? 'wide' : ''}">${lock ? '' : btn('close', '關閉 ×', 'close')}<small>${ui.g.date().replaceAll('-', ' . ')}　／　${e ? '特別號外' : '戰略推演局'}</small><h2>${title}</h2>${content}</section></div>`;
+    if(ui.playing&&ui.g.councils.length)return box(countryName(ui.g.councils[0].loser)+' · 戰後和平會議',councilView(ui.g,btn),true,true);
+    if(ui.popup==='warRoom')return box('戰略決策',warRoom(ui.g,btn));
+    if(ui.popup==='medals')return box('榮譽檔案 · 跨局成就',awards(ui.g),true);
     if (ui.playing && ui.g.civilChoice === 'pending')
         return box('內政危機 · 日本入侵', '<p>蘇援已中斷。是否暫緩整訓，集中力量抵抗入侵？</p>' + btn('civil:no', '先清內 · 政治點 +45，戰爭支持 −6', 'choice') + btn('civil:yes', '抗日統一戰線 · 穩定 +8，支持 +5，對蘇 +25，延後整訓 90 天', 'choice'), false, true);
     if (ui.playing && ui.g.dualPending)
@@ -1064,7 +1116,7 @@ function dialog() {
     if (ui.popup === 'market')
         return box('資源貿易', trading());
     if (ui.popup === 'fullTree')
-        return box(countryName(a) + ' · 國策路線', '<div class="treeHead"><div class="slotRow">' + [c.focus, c.second].map((id, k) => { const f = tree(a).find(q => q.id === id); return f ? btn('related:' + id, f.title + ' · 剩 ' + (f.days - (k ? c.secondDays : c.progress)) + ' 天') : k === 1 && ui.g.integration ? btn('tabUnity', '核心整合中') : btn('shelf:now', '槽位 ' + (k + 1) + ' · 閒置'); }).join('') + btn('tabUnity', '領土統一') + '</div><form id="findFocus"><input type="search" aria-label="搜尋國策" list="focusNames" placeholder="搜尋國策"><datalist id="focusNames">' + tree(a).map(f => '<option value="' + f.title + '"></option>').join('') + '</datalist><button>定位</button></form>' + btn('scale:out', '−') + btn('scale:reset', Math.round(ui.treeZoom * 100) + '%') + btn('scale:in', '＋') + '</div>' + focusBook(a), true);
+        return box(countryName(a) + ' · 國策路線', '<div class="treeHead"><div class="slotRow">' + [c.focus, c.second].map((id, k) => { const f = tree(a).find(q => q.id === id); return f ? btn('related:' + id, focusTime(a,f,k)) : k === 1 && ui.g.integration ? btn('tabUnity', '核心整合中') : btn('shelf:now', (k?'輔助 60%':'主要 100%')+' · 閒置'); }).join('') + btn('tabUnity', '領土統一') + '</div><small>大戰略限主槽。工業、軍備與開發可轉輔槽，保留進度。穩定度低於 30% 暫停輔槽。</small><form id="findFocus"><input type="search" aria-label="搜尋國策" list="focusNames" placeholder="搜尋國策"><datalist id="focusNames">' + tree(a).map(f => '<option value="' + f.title + '"></option>').join('') + '</datalist><button>定位</button></form>' + btn('scale:out', '−') + btn('scale:reset', Math.round(ui.treeZoom * 100) + '%') + btn('scale:in', '＋') + '</div>' + focusBook(a), true);
     if (ui.popup === 'unify')
         return box('領土統一與外交目標', unity() + northernTreaty() + btn('fullTree', '返回國策'));
     if (ui.popup === 'guide')
@@ -1159,7 +1211,12 @@ function render(auto = false) {
             el.setAttribute('open', ''); });
         journal.scrollTop = scrollLog;
     }
+    const councilScroll=app.querySelector('.modal:has([data-a="ratify"])')?.scrollTop;
     fill('overlay', dialog());
+    if(councilScroll&&ui.g.councils.length){
+        const modal=app.querySelector('.modal');
+        if(modal)modal.scrollTop=councilScroll;
+    }
     telegram();
     const rebuilt = ui.lastMap !== stamp;
     if (rebuilt) {

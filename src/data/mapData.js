@@ -56,10 +56,16 @@ mo su 莫斯科周邊 9 *莫斯科:37.62,55.75 史達林格勒:44.5,48.71| 31,55
 len su 列寧格勒州 5 列寧格勒:30.32,59.94| 28.1,59.5 29.8,59.95 30,60.2 32,61.5 37,63 46,63 46,59 35,57.5 31,55.1 27.4,57.6 / 31,63 30,70 37,69 41,67 34,65 37,63
 se se 瑞典 3 *斯德哥爾摩:18.07,59.33| 12,63 19.5,63 17.3,60.9 18.8,59.5 16.7,58.4 16.2,56.2 13,55.3 11.2,58.9 12.3,60 / 12,63 19.5,63 24,66 23,69 17,68
 no no 挪威 2 *奧斯陸:10.75,59.91| 12,63 12.3,60 11.2,58.9 10.7,59.85 8,58 6.5,58.2 5,59.6 5.5,61.6 8,63 / 8,63 12,63 17,68 23,69 30,70 25,71 16,69 12,65
-naf fr 法屬北非 4 阿爾及爾:3,36.7 奧蘭:-.6,35.7| -6,34 -5,35.7 -2,35 1,36.4 4,37 8,36.9 10,37.25 11,35 9,32 6,29 -6,29
+moroc fr 摩洛哥 1 拉巴特:-6.84,34| -10,29 -9,32 -6,35.8 -2,35 -2,29
+naf fr 阿爾及利亞 2 阿爾及爾:3,36.7 奧蘭:-.6,35.7| -2,35 1,36.4 4,37 8,36.9 8,32 6,29 -2,29
+tunis fr 突尼西亞 1 突尼斯:10.18,36.8| 8,36.9 10,37.25 11,35 9,32 8,32
 cau su 高加索油田 4 格羅茲尼:45,43.3| 37.6,45 39,47 46,46.8 46,41.3 42,42.8
 ural su 烏拉爾工業區 9 斯維爾德洛夫斯克:50,56| 46,59 51,62 54,60 53,54 54,49 50,46 46,46.8
-suez uk 埃及與蘇伊士 4 開羅:31,30 蘇伊士:32.5,30| 25,31.5 29,31 31.5,31.65 34.2,31.2 34,28 32.5,29.8 35,25 25,25
+alamein uk 阿拉曼防線 0 阿拉曼:28.9,30.83| 25,31.5 29.3,31 29,25 25,25
+alex uk 亞歷山卓 2 亞歷山卓:29.91,31.18| 29.3,31 31.5,31.65 31,30.3 29.15,28
+suez uk 開羅與蘇伊士 2 開羅:31,30 蘇伊士:32.5,30| 31.5,31.65 34.2,31.2 34,28 32.5,29.8 35,25 29,25 29.15,28 31,30.3
+malta uk 馬爾他 0 瓦勒他:14.51,35.9| 13.96,35.8 14.29,36.22 14.88,35.84 14.48,35.48
+gib uk 直布羅陀 0 直布羅陀:-5.35,36.14| -5.95,36 -5.31,36.43 -4.96,35.98 -5.53,35.88
 fi fi 芬蘭 2 *赫爾辛基:24.94,60.17| 21,63 21.4,60.5 23,59.8 27.3,60.55 30,60.2 32,61.5 31,63 / 21,63 31,63 30,70 23,69 24,66
 `,
     `
@@ -159,7 +165,7 @@ const edges = new Map();
 // 同一索引代表同一戰略區，各省保有獨立控制權。
 export const terrainTable = { plains: ['平原', 1.35, 1.1, 1, 1], forest: ['丘陵森林', .85, .9, 1, 1.15], mountain: ['山地叢林', .55, .7, .9, 1.25], urban: ['都市要塞', .7, .85, 1, 1.2] };
 export const zones = [
-    'brit scot wal ul', 'ie', 'nf norm als', 'bord sf', 'low be lu', 'rh han', 'core sax bav bad sil ep dan', 'poz pl kra lw vil', 'cz mor slk at ch', 'nor it nap', 'ib cat pt', 'hu ba ro bg al', 'gr', 'dk', 'lt lv ee', 'by len', 'ua crime', 'mo', 'se', 'no', 'fi', 'naf', 'cau', 'ural', 'suez',
+    'brit scot wal ul', 'ie', 'nf norm als', 'bord sf', 'low be lu', 'rh han', 'core sax bav bad sil ep dan', 'poz pl kra lw vil', 'cz mor slk at ch', 'nor it nap', 'ib cat pt', 'hu ba ro bg al', 'gr', 'dk', 'lt lv ee', 'by len', 'ua crime', 'mo', 'se', 'no', 'fi', 'naf moroc tunis', 'cau', 'ural', 'suez alex alamein malta gib',
     'nc sx sd he cha', 'sn nw', 'xin mong', 'scch yn gz', 'cc ah jx hn', 'ec zj', 'fj gx sc hk', 'tw twc tws', 'man jl hl', 'fe swest scentral baikal yakut', 'krn kr', 'hok toh jp chu kan hro shi kyu', 'ind saig lao siam', 'india', 'mal ph is', 'aus', 'nz',
     'cw alb pra', 'ce que nov', 'west cal', 'rock nv az nm tx', 'mid mn ia lake mi oh pa', 'ny ne east seus fl so', 'mxn mx', 'ak pac', 'green', 'carib', 'canal'
 ].map(s => s.split(' '));
@@ -184,7 +190,7 @@ export const regions = boards.flatMap((rows, t) => rows.trim().split('\n').filte
         });
     });
     const industry = Number(val), capital = cities.some(c => c.capital);
-    const oil = { core: 18, rh: 12, bav: 5, brit: 13, scot: 8, naf: 6, nf: 15, sf: 6, kyu: 8, jp: 19, hok: 4, scch: 16, nw: 6, mo: 6, ural: 15, cau: 15, tx: 17, is: 10, ro: 7, cal: 6, suez: 4, xin: 3, ua: 3, fe: 1, swest: 1 }[id] || 0;
+    const oil = { core: 18, rh: 12, bav: 5, brit: 13, scot: 8, naf: 4, moroc: 2, nf: 15, sf: 6, kyu: 8, jp: 19, hok: 4, scch: 16, nw: 6, mo: 6, ural: 15, cau: 15, tx: 17, is: 10, ro: 7, cal: 6, suez: 4, xin: 3, ua: 3, fe: 1, swest: 1 }[id] || 0;
     // 抽象產值，按劇本工業帶與產區配置
     const steel = { fe: 0, swest: 1, scentral: 1, baikal: 0, yakut: 0 }[id] ?? Math.ceil(industry * .45) + ('rh core se ural ua lake man'.split(' ').includes(id) ? 4 : 0);
     const rubber = 'mal ind is saig bur'.split(' ').includes(id) ? 6 : ('india tw yn gx ph nig eaf'.split(' ').includes(id) ? 2 : 0);
@@ -192,13 +198,13 @@ export const regions = boards.flatMap((rows, t) => rows.trim().split('\n').filte
     const tungsten = 'scch yn jx hn bur mal ural ep bav west krn'.split(' ').includes(id) ? 3 : 0;
     const chrome = 'cau ural ua suez sud rho india cal man nf scot'.split(' ').includes(id) ? 3 : 0;
     const strategic = 'no se fi green ural india aus nz ind canal carib man mal scch nw mong tw hl'.split(' ').includes(id) ? 4 : 1;
-    const vp = id === 'fe' ? 4 : capital ? Math.max(12, industry * 3) : 'ua cau ural is suez canal len fe green no india tw'.split(' ').includes(id) ? 12 : Math.max(2, industry * 2);
+    const vp = ({moroc:2,naf:4,tunis:2,libya:2,beng:2,tobruk:3,alamein:2,alex:3,suez:7,gib:3,malta:3})[id] ?? (id === 'fe' ? 4 : capital ? Math.max(12, industry * 3) : 'ua cau ural is suez canal len fe green no india tw'.split(' ').includes(id) ? 12 : Math.max(2, industry * 2));
     const zone = zones.findIndex(z => z.includes(id));
-    const terrain = capital || 'rh len lake ec ny'.split(' ').includes(id) ? 'urban' : 'no cau ch at scch yn gz xin nw sn ind lao mal is gr nap krn tw fe baikal yakut'.split(' ').includes(id) ? 'mountain' : 'se fi scot by lv ee lt ural scentral ce cw que alb man jl hl hn fj hok'.split(' ').includes(id) ? 'forest' : 'plains';
+    const terrain = capital || 'rh len lake ec ny tobruk alex malta gib'.split(' ').includes(id) ? 'urban' : 'no cau ch at scch yn gz xin nw sn ind lao mal is gr nap krn tw fe baikal yakut'.split(' ').includes(id) ? 'mountain' : 'se fi scot by lv ee lt ural scentral ce cw que alb man jl hl hn fj hok'.split(' ').includes(id) ? 'forest' : 'plains';
     return { terrain, slots: id === 'fe' ? 5 : Math.max(2, industry + 1), id, name, capital, owner, initialOwner: owner, mother: owner, vp, zone, resources: { industry, people: Math.max(1, industry * 2), oil, strategic, steel, rubber, aluminum, tungsten, chrome }, neighbors: [], industry, t, cities, pieces, x: cities[0].x, y: cities[0].y };
 }));
-export const routes = 'brit-naf east-naf is-kyu moz-mad mad-india br-waf za-aus brit-no scot-no se-ee se-lv dk-no no-green green-brit nov-green que-green gr-suez naf-suez suez-india suez-mal gr-nap naf-sf mal-is ph-is is-aus aus-nz nz-pac aus-pac west-canal cal-canal east-canal carib-canal fl-carib brit-nf brit-low ul-scot dk-se mo-crime tw-fj tw-kyu tws-ph kyu-kr kyu-ec tws-ind saig-is kyu-hro kyu-shi shi-kan shi-hro hok-toh'.split(' ').map(p => p.split('-')).concat([['ny', 'brit'], ['ny', 'norm'], ['pac', 'jp'], ['cal', 'pac'], ['pac', 'is'], ['ak', 'fe'], ['west', 'hok']]);
-export const links = [...Array.from(edges.values()).filter(a => a.length === 2), ...routes, ...worldLinks, ...'ural-swest xin-nw mong-baikal mong-xin se-fi fi-len no-se no-fi lv-ee cau-ua cau-mo india-yn india-mal fl-carib carib-canal mx-canal rh-nf kyu-ec tws-ind saig-is mo-swest ak-cw ul-scot brit-nf brit-low dk-se dan-ep mo-crime crime-ua tw-fj tw-kyu tws-ph kyu-kr kyu-hro kyu-shi shi-kan shi-hro hok-toh toh-chu krn-fe ph-is mal-is jp-kan'.split(' ').map(p => p.split('-'))].filter((a, i, l) => a[0] !== a[1] && l.findIndex(b => b.includes(a[0]) && b.includes(a[1])) === i);
+export const routes = 'brit-gib brit-moroc east-moroc gib-moroc gib-naf gib-malta malta-tunis malta-libya malta-nap malta-alex nap-tunis nap-libya nap-beng gr-tobruk gr-alex is-kyu moz-mad mad-india br-waf za-aus brit-no scot-no se-ee se-lv dk-no no-green green-brit nov-green que-green gr-suez suez-india suez-mal gr-nap naf-sf mal-is ph-is is-aus aus-nz nz-pac aus-pac west-canal cal-canal east-canal carib-canal fl-carib brit-nf brit-low ul-scot dk-se mo-crime tw-fj tw-kyu tws-ph kyu-kr kyu-ec tws-ind saig-is kyu-hro kyu-shi shi-kan shi-hro hok-toh'.split(' ').map(p => p.split('-')).concat([['ny', 'brit'], ['ny', 'norm'], ['pac', 'jp'], ['cal', 'pac'], ['pac', 'is'], ['ak', 'fe'], ['west', 'hok']]);
+export const links = [...Array.from(edges.values()).filter(a => a.length === 2), ...routes, ...worldLinks, ...'ib-gib alamein-alex alamein-suez alex-suez ural-swest xin-nw mong-baikal mong-xin se-fi fi-len no-se no-fi lv-ee cau-ua cau-mo india-yn india-mal fl-carib carib-canal mx-canal rh-nf kyu-ec tws-ind saig-is mo-swest ak-cw ul-scot brit-nf brit-low dk-se dan-ep mo-crime crime-ua tw-fj tw-kyu tws-ph kyu-kr kyu-hro kyu-shi shi-kan shi-hro hok-toh toh-chu krn-fe ph-is mal-is jp-kan'.split(' ').map(p => p.split('-'))].filter((a, i, l) => a[0] !== a[1] && l.findIndex(b => b.includes(a[0]) && b.includes(a[1])) === i);
 export const provinces = edges;
 for (const [a, b] of links) {
     regions.find(r => r.id === a).neighbors.push(b);

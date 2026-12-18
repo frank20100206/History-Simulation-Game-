@@ -1,9 +1,10 @@
 // 可序列化的玩家指令，呼叫端負責更新畫面。
-const commands = new Set(["appoint","resolveCivil","equip","negotiateEast","federate","sponsor","releaseLand","withdraw","startStrategy","stopStrategy","integrate","sanction","sign","mobilize","exitBloc","answerDual","launch","repair","policyChange","rename","officeAction","issue","updateModifiers","note","choose","decide","consent","delegateNews","agitation","reform","assign","diplomacy","record","act","start","resolve","tick"]);
+const commands = new Set(["draft","ratify","chooseOrder","commissionAlt","collective","appoint","resolveCivil","equip","negotiateEast","federate","sponsor","releaseLand","withdraw","startStrategy","stopStrategy","integrate","sanction","sign","mobilize","exitBloc","answerDual","launch","repair","policyChange","rename","officeAction","issue","updateModifiers","note","choose","decide","consent","delegateNews","agitation","reform","assign","diplomacy","record","act","start","resolve","tick"]);
 export function dispatch(g, {type, args = []}) {
     if (commands.has(type)) return g[type](...args);
     const [arg,target] = args;
     switch(type){
+        case 'partition': if(['de','su'].includes(g.player))g.partitionPlan=arg==='ask'?'':arg;break;
         case 'surplus': { g.nations[g.player].sellSurplus = !g.nations[g.player].sellSurplus; break; }
         case 'ration': { g.nations[g.player].priority = +arg; break; }
         case 'strict': { g.strict = !g.strict; break; }
@@ -14,15 +15,11 @@ export function dispatch(g, {type, args = []}) {
         case 'ackNews': { g.bulletins.shift(); break; }
         case 'ackExtra': { g.extras.shift(); break; }
         case 'cancelExport': {
-        const t = g.sales(g.player)[+arg];
-        if (t) {
-            const b = g.nations[t.buyer];
-            b.contracts = b.contracts.filter(q => q.source !== g.player || q.k !== t.k);
-            g.syncTrade(t.buyer);
-        } break; }
-        case 'cancelDeal': {
-        g.nations[g.player].contracts.splice(+arg, 1);
-        g.syncTrade(g.player); break; }
+            const sale=g.sales(g.player)[+arg];
+            if(sale)g.cancelContract(sale.buyer,g.nations[sale.buyer].contracts.find(t=>t.source===g.player&&t.k===sale.k));
+            break;
+        }
+        case 'cancelDeal': g.cancelContract(g.player,g.nations[g.player].contracts[+arg]); break;
         case 'reply': {
         if (arg === '1')
             g.lend(g.player, g.supportAsk);

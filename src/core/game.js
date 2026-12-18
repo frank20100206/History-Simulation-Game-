@@ -1,4 +1,5 @@
-import { CampaignState, init, ids } from './state.js';
+import { Campaign } from './campaign.js';
+import { init, ids } from './state.js';
 import { factoryNames, coreTargets, equipmentCost, officers } from '../data/command.js';
 import { localGovernments, blocs, countries, names, majors } from '../data/countries.js';
 import { strategies, commodities } from '../data/strategies.js';
@@ -46,7 +47,7 @@ export const preparations = [
     ['冬季物資儲備', '寒冬減免 +25%'], ['雨季補給準備', '雨季減免 +35%'],
     ['高寒地區適應訓練', '嚴寒減免 +25%'], ['遠征後勤準備', '遠距損失減少 35%'], ['戰區鐵路擴建', '調度損失減少 40%']
 ];
-export class Game extends CampaignState {
+export class Game extends Campaign {
     trained(i, k) { return !!this.learned[i]?.includes(k); }
     ready(i, k) { return (this.readyUntil[i + ':' + k] || 0) > this.day; }
     equip(k, prep = false, i = this.player) {
@@ -235,6 +236,7 @@ export class Game extends CampaignState {
             d.pool = prev.pool;
             d.customName = prev.customName;
             this.nations[j] = d;
+            delete this.treatyHomes[j];
             this.defeated = this.defeated.filter(x => x !== j);
             this.cease[pair(i, j)] = this.day + 180;
         }
@@ -380,6 +382,8 @@ export class Game extends CampaignState {
                 delete this.leaders[b];
             delete this.joint[b];
         }
+        if(this.foes(i).some(j=>ids.some(x=>x!==i&&this.friendly(x,i)&&this.war(x,j))))
+            this.reputation(i,-12,'共同作戰期間退出陣營');
         c.pp -= 50;
         c.bloc = 0;
         this.corridor = null;
@@ -485,11 +489,11 @@ export class Game extends CampaignState {
         const sum = (list, k) => list.reduce((n, q) => n + Number(q[k] || 0), 0) / 100;
         return { fuel: Math.max(.5, 1 + sum(own, 'oil')), upkeep: 1 + sum(own, 'upkeep') + Math.min(.45, sum(enemy, 'enemyUpkeep')), factory: 1 + sum(own, 'output'), recovery: 1 + sum(own, 'refill'), need: 1 + Math.min(.5, sum(enemy, 'enemySupply')) };
     }
-    tradeBlocked(i, j) { return !!this.deniedTrade[pair(i, j)] || this.forcedSanction(i, j); }
+    tradeBlocked(i, j) { return this.underBoycott(i,j) || !!this.deniedTrade[pair(i, j)] || this.forcedSanction(i, j); }
     forcedSanction(i, j) { return !this.friendly(i, j) && (this.embargoUntil[i] > this.day || this.embargoUntil[j] > this.day); }
     sanction(j) {
         const i = this.player, k = pair(i, j);
-        if (!this.active(j) || i === j || this.forcedSanction(i, j))
+        if (!this.active(j) || i === j || this.underBoycott(i,j) || this.forcedSanction(i, j))
             return;
         if (this.deniedTrade[k]) {
             delete this.deniedTrade[k];
@@ -697,7 +701,7 @@ export class Game extends CampaignState {
         const c = this.nations[a], d = this.nations[b], k = pair(a, b), rel = this.rel(a, b);
         const group = (i) => /民主|共和|議會/.test(countries[i][2]) ? 1 : /法西斯|軍國|國家社會/.test(countries[i][2]) ? 2 : /共產/.test(countries[i][2]) ? 3 : 0;
         const threat = ids.some(j => j !== a && j !== b && (this.claims[j + ':' + b] >= this.day || j === this.player && this.goals[b] != null) && this.power(j) > this.power(b) && this.land(b).some(r => r.neighbors.some(n => this.owners[n] === j)));
-        const parts = { 中立抗拒: -50, 好感: (rel - 35) * .8, 政體: countries[a][2] === countries[b][2] || group(a) && group(a) === group(b) ? 20 : group(a) && group(b) ? -35 : 0, 共同敵人: this.foes(a).some(j => this.war(b, j)) ? 40 : 0, 強鄰威脅: threat ? 25 : 0, 戰局劣勢: this.surrender(a) > 30 ? -30 : 0, 勝利點領先: this.total(a) >= Math.max(...ids.map(j => this.total(j))) ? 15 : 0, 滲透: this.buff(a, b, 2) ? 25 : 0 };
+        const parts = { 外交信用: Math.round((this.credit(a)-60)*.5), 中立抗拒: -50, 好感: (rel - 35) * .8, 政體: countries[a][2] === countries[b][2] || group(a) && group(a) === group(b) ? 20 : group(a) && group(b) ? -35 : 0, 共同敵人: this.foes(a).some(j => this.war(b, j)) ? 40 : 0, 強鄰威脅: threat ? 25 : 0, 戰局劣勢: this.surrender(a) > 30 ? -30 : 0, 勝利點領先: this.total(a) >= Math.max(...ids.map(j => this.total(j))) ? 15 : 0, 滲透: this.buff(a, b, 2) ? 25 : 0 };
         const reason = b === 'cn' && !this.chinaAccepts(c.bloc) ? '中方已有其他外交承諾' : !this.boss(a) ? '須為陣營領袖' : d.bloc ? '已有陣營' : this.war(a, b) || this.foes(b).some(j => this.friendly(a, j)) ? '仍與陣營交戰' : this.cease[k] > this.day ? '停戰期未滿' : rel < 35 ? '關係不足 +35' : c.pp < 35 ? '需 35 政治點' : this.cooldown[k] > this.day ? '冷卻 ' + (this.cooldown[k] - this.day) + ' 天' : '';
         return { reason, score: Math.round(Object.values(parts).reduce((s, v) => s + v, 0) * 10) / 10, detail: Object.entries(parts).map(([n, v]) => n + ' ' + v.toFixed(1)).join(' ／ '), refusal: parts.戰局劣勢 ? '忌憚我方戰局劣勢' : parts.政體 < 0 ? '政體對立' : '堅持中立路線' };
     }
@@ -854,7 +858,7 @@ export class Game extends CampaignState {
         const lead = allies.find(i => (this.nations[i].bloc === 1 || ['us', 'uk'].includes(i)) && this.war(i, 'jp') && this.nations[i].control[3] >= 55 && [o.is, o.tw === i || this.friendly(i, o.tw) ? o.tw : o.ec].every(j => i === j || this.friendly(i, j)));
         if (lead)
             this.requestOp('olympic', lead);
-        const land = allies.find(i => ['us', 'uk'].includes(i) && [o.naf, o.suez].some(j => this.nations[j].bloc === 2 && this.war(i, j)));
+        const land = allies.find(i => ['us', 'uk'].includes(i) && [o.naf,o.moroc,o.tunis,o.suez].some(j => this.nations[j].bloc === 2 && this.war(i, j)));
         if (land && this.foes('us').length && this.foes('uk').length)
             this.requestOp('torch', land);
         for (const [key, op] of Object.entries(this.operations)) {
@@ -875,7 +879,7 @@ export class Game extends CampaignState {
             x *= .5;
         if (this.activeOp('storm', 0, u) && ['man', 'jl', 'hl'].includes(r))
             x += 18;
-        if (this.activeOp('torch', 0, u) && ['naf', 'suez'].includes(r))
+        if (this.activeOp('torch', 0, u) && ['naf','suez','moroc','tunis'].includes(r))
             x += 16;
         if (v === 'jp' && this.core(r) === 'jp') {
             if (this.activeOp('olympic', 0, u))
@@ -1020,19 +1024,6 @@ export class Game extends CampaignState {
     exportLimit(j, k) {
         return Math.floor(this.land(j).reduce((n, r) => n + this.yields(r.id)[k] * this.extraction(j) * this.rate(r.id) * (this.damage[r.id] > this.day ? .5 : 1) * (k === 0 && ports.some((l, h) => l.includes(r.id) && this.nations[j].lost[h] >= 2) ? .5 : 1), 0));
     }
-    sign(i, j, k, qty) {
-        const c = this.nations[i], o = c.office, cost = o.staff[1] === 2 ? 20 : 40;
-        if (!Number.isInteger(k) || k < 0 || k > 5 || !Number.isInteger(qty) || qty < 1 || qty > 12 || !this.market(i, k).includes(j) || qty > this.supplyLeft(j, k))
-            return false;
-        if (c.pp < cost || c.contracts.some(t => t.source === j && t.k === k) || this.production(i).available < 1 + Math.ceil(qty / 3))
-            return false;
-        c.pp -= cost;
-        c.contracts.push({ source: j, k, qty, end: this.day + 180 });
-        this.change(i, j, 10);
-        this.syncTrade(i);
-        this.note(this.title(i) + '向' + this.title(j) + '進口' + commodities[k] + ' · 每日 ' + qty + '，期限 180 天');
-        return true;
-    }
     syncTrade(i) {
         const c = this.nations[i], t = c.contracts.find(t => !t.k);
         if (c.contracts.length)
@@ -1117,8 +1108,12 @@ export class Game extends CampaignState {
         }
         if (c.contracts.length) {
             c.contracts = c.contracts.filter(t => {
-                if (t.end > this.day && this.market(i, t.k).includes(t.source))
+                if (t.end > this.day && this.active(t.source) && !this.war(i,t.source) && this.rel(i,t.source)>=0)
                     return true;
+                if(t.end===this.day&&t.fulfilled>=(t.kind==='aid'||t.kind==='transit'?89:90)){
+                    this.reputation(i,2,'如期履行貿易協議');
+                    this.reputation(t.source,2,'如期履行貿易協議');
+                }
                 if (i === this.player)
                     this.note('進口協議結束 · ' + this.title(t.source) + ' · ' + commodities[t.k]);
                 return false;
@@ -1520,9 +1515,7 @@ export class Game extends CampaignState {
                 this.declare(i, j);
         if (id === 'north')
             this.declare(i, 'su');
-        if (id === 'south')
-            for (const j of ['us', 'uk'])
-                this.declare(i, j);
+        if (id === 'south')this.declare(i,'uk');
         switch (id) {
             case 'pact':
                 this.pact = true;
@@ -1530,6 +1523,7 @@ export class Game extends CampaignState {
                 this.change('de', 'su', 60);
                 break;
             case 'barb':
+                if(this.pacts['de:su']>this.day)this.reputation('de',-25,'撕毀蘇德互不侵犯條約');
                 delete this.pacts['de:su'];
                 this.declare('de', 'su');
                 break;
@@ -1558,7 +1552,7 @@ export class Game extends CampaignState {
                 break;
             case 'south':
                 for (const j of new Set(['ind', 'saig', 'lao', 'is'].map(r => this.owners[r])))
-                    if (j !== i && !this.friendly(i, j)) {
+                    if (j !== i && j!=='us' && !this.friendly(i, j)) {
                         this.declare(i, j);
                     }
                 break;
@@ -1644,7 +1638,9 @@ export class Game extends CampaignState {
     }
     total(i) { return this.land(i).reduce((s, r) => s + r.vp, 0); }
     surrender(i) {
-        const home = regions.filter(r => (this.liberated[r.id] || r.owner) === i);
+        const home = regions.filter(r => this.treatyHomes[i]
+            ? this.treatyHomes[i].includes(r.id) || this.liberated[r.id]===i
+            : (this.liberated[r.id] || r.owner) === i);
         if (!home.length)
             return 0;
         return Math.round(1000 * home.reduce((s, r) => s + (this.owners[r.id] === i ? 0 : r.vp), 0) / home.reduce((s, r) => s + r.vp, 0)) / 10;
@@ -1668,6 +1664,7 @@ export class Game extends CampaignState {
             this.peace(i, j);
         for (const id of remaining)
             this.transfer(id, victor, '投降移交');
+        this.openCouncil(i,winners,victor,remaining);
         const summary = winners.map(j => {
             const land = [...new Set([...(this.acquired[j + ':' + i] || []), ...(j === victor ? remaining : [])])].filter(id => this.owners[id] === j);
             return land.length ? this.title(j) + '取得 ' + this.spoils(j, land) : '';
@@ -1833,6 +1830,8 @@ export class Game extends CampaignState {
     }
     trainReason(i, j, p = this.production(i)) {
         const c = this.nations[i];
+        const treaty=this.settlements[i];
+        if(treaty?.terms==='demil'&&treaty.end>this.day)return '和平條約限制擴軍';
         if (c.trainUntil > this.day)
             return '整訓中，剩 ' + (c.trainUntil - this.day) + ' 天';
         if (p.short || p.upkeep + [.02, .06, .056, .054][j] > p.stock)
@@ -1929,9 +1928,9 @@ export class Game extends CampaignState {
         const incoming = [0, 0, 0, 0, 0, 0], outgoing = [0, 0, 0, 0, 0, 0];
         let exportWork = 0;
         for (const t of this.sales(i)) {
-            const n = this.delivery(i, t.k, t.qty);
-            outgoing[t.k] += n;
-            exportWork += n / 3;
+            const flow=this.flow(t.buyer,t);
+            outgoing[t.k]+=flow.dispatched;
+            exportWork+=flow.work;
         }
         oil -= outgoing[0];
         steel -= outgoing[1];
@@ -1942,8 +1941,9 @@ export class Game extends CampaignState {
         let tradeCost = 0;
         for (const t of c.contracts)
             if (this.day < t.end && !this.tradeBlocked(i, t.source) && !this.war(i, t.source) && this.rel(i, t.source) >= 0) {
-                incoming[t.k] += this.delivery(t.source, t.k, t.qty);
-                tradeCost += Math.ceil(t.qty / 3);
+                const flow=this.flow(i,t);
+                incoming[t.k]+=flow.units;
+                tradeCost+=flow.fee;
             }
         steel += incoming[1];
         rubber += incoming[2];
@@ -1966,7 +1966,7 @@ export class Game extends CampaignState {
         const stores = this.storage(i, holdings);
         const sales = [steel, rubber, aluminum, tungsten, chrome].map((n, k) => {
             const net = n - [steelUse, rubberUse, aluminumUse, tungstenUse, chromeUse][k];
-            return c.sellSurplus ? Math.max(0, Math.min(net, c.reserves[k] + net - .9 * stores.raw)) : 0;
+            return c.sellSurplus ? Math.max(0, Math.min(this.marketDemand(i,k+1),net, c.reserves[k] + net - .9 * stores.raw)) : 0;
         });
         const offeredUnits = sales.reduce((v, n) => v + n, 0);
         if (offeredUnits > 25)
@@ -2073,7 +2073,7 @@ export class Game extends CampaignState {
             const c = this.nations[i], p = this.production(i);
             return [i, sectors.map((_, k) => {
                     const bases = k < 5 ? ports[k].filter(r => this.owners[r] === i).length : this.land(i).filter(r => r.t === k - 5).length;
-                    return (k >= 5 && c.airDrill > this.day ? 1.2 : 1) * (c.command[k < 5 ? 1 : 2] ? 1.15 : 1) * this.sectorWeight(i, k) * this.efficiency(i) * (k < 5 ? c.navy * (1 + .1 * c.ship * (c.ship >= 2 ? 1 - .5 * p.tungstenGap : 1)) : c.air * (1 + .1 * c.fighter * (c.fighter >= 2 ? 1 - .5 * p.tungstenGap : 1)) * (1 - .25 * p.rubberGap * this.ration(i, 2))) * p.fuel * (.5 + Math.min(6, bases) * .3);
+                    return (k >= 5 && c.airDrill > this.day ? 1.2 : 1) * (c.command[k < 5 ? 1 : 2] ? 1.15 : 1) * this.theaterRate(i,'',k) * (1+this.experience(i,k<5?1:2)*.01) * this.sectorWeight(i, k) * this.efficiency(i) * (k < 5 ? c.navy * (1 + .1 * c.ship * (c.ship >= 2 ? 1 - .5 * p.tungstenGap : 1)) : c.air * (1 + .1 * c.fighter * (c.fighter >= 2 ? 1 - .5 * p.tungstenGap : 1)) * (1 - .25 * p.rubberGap * this.ration(i, 2))) * p.fuel * (.5 + Math.min(6, bases) * .3);
                 })];
         }));
         for (const i of ids) {
@@ -2166,6 +2166,7 @@ export class Game extends CampaignState {
         const incomingOil = this.volume(i), oldOil = this.volume(old), protection = this.storage(old).shield;
         const depot = (this.built[r] || []).slice(3).some(Boolean);
         this.owners[r] = i;
+        if(r==='nf'&&old==='fr')this.parisLost=true;
         delete this.occupations[r];
         if (depot) {
             this.setVolume(i, incomingOil);
@@ -2301,6 +2302,7 @@ export class Game extends CampaignState {
             count[j] = (count[j] || 0) + 1;
             return true;
         });
+        for (const i of Object.keys(count))this.commandWeek(i);
         const weekSupply = Object.fromEntries(Object.keys(count).map(i => [i, this.production(i)]));
         const forces = Object.fromEntries(Object.keys(count).map(i => [i, this.power(i)]));
         const positions = new Map(Object.keys(count).flatMap(i => this.deployments(i).map(f => [f.key, f])));
@@ -2328,7 +2330,7 @@ export class Game extends CampaignState {
                 if (c.army < 1 || !c.men && c.army < 4)
                     return 0;
                 const joint = this.joint[c.bloc] === v && this.war(this.leaders[c.bloc], v) ? 1.12 : 1;
-                const push = [1, .85, 0, 1.18][position(u).mode] * amount * this.wsMult(u) * joint *
+                const push = [1, .85, 0, 1.18][position(u).mode] * amount * this.commandRate(u,dest,sea) * this.theaterRate(u,dest) * this.wsMult(u) * joint *
                     (1 - .3 * p.short) * (p.thin ? .85 : 1) * (1 - .95 * p.gap * c.tanks / c.army) * (1 - p.gap * (sea ? .95 : .55)) * (1 - .55 * p.short) *
                     (!sea && control >= 60 ? 1.06 : 1) * (1 + (u === 'de' && v === 'su' ? this.mod(u, 'push') : 0)) * (this.threat(home) > 0 ? recovery(home) : 1);
                 const capped = Math.max(0, push * scale * (sea ? 1 : this.season(dest, u).factor) * (u === 'jp' && v === 'su' && !sea && this.has(u, 'kwan') ? 1.12 : 1));
@@ -2395,6 +2397,8 @@ export class Game extends CampaignState {
                 const share = c.tanks / Math.max(.001, c.army);
                 const airLoss = Math.min(c.air, loss * .08 * c.air / Math.max(1, c.army)), navyLoss = sea ? Math.min(c.navy, loss * .12) : 0;
                 const gear = Math.min(c.stock, loss * (2 + share * 5) + airLoss * 3 + navyLoss * 4);
+                const merit=v+':'+u;
+                this.merits[merit]=(this.merits[merit]||0)+airLoss+navyLoss;
                 c.air -= airLoss;
                 c.navy -= navyLoss;
                 c.stock -= gear;
@@ -2857,11 +2861,14 @@ export class Game extends CampaignState {
             this.nations[b].lastGain = this.day;
         if (pair(a, b) === 'de:su')
             this.pact = false;
+        this.merits[a+':'+b]=this.merits[b+':'+a]=0;
+        if([a,b].includes(this.player))this.peaceDays=0;
         this.losses[a + ':' + b] = this.losses[b + ':' + a] = 0;
         this.tension(call ? 8 : 3, this.title(a) + '對' + this.title(b) + '宣戰');
         this.grant(b, { ws: 15 });
         this.acquired[a + ':' + b] = [];
         this.acquired[b + ':' + a] = [];
+        if(this.guarantees.includes(a+':'+b))this.reputation(a,-25,'侵略受保障國');
         this.guarantees = this.guarantees.filter(k => k !== a + ':' + b && k !== b + ':' + a);
         if (a === this.player || b === this.player)
             delete this.accessUntil[a === this.player ? b : a];
@@ -2947,11 +2954,19 @@ export class Game extends CampaignState {
             }
         }
     }
+    auxiliary(f) {
+        return !!f && !f.scenario && !triggers[f.id] &&
+            (['i','ii','iii','m','mm','mmm','storage'].includes(f.id) ||
+            f.id.startsWith('development') || f.id.startsWith('long') && f.x<4);
+    }
+    auxRate(i) { return this.stability(i)<30?0:.6; }
     can(i, f) {
         const c = this.nations[i];
         const running = [c.focus, c.second].filter(Boolean);
         if (running.length + Number(i === this.player && !!this.integration) >= 2 || running.includes(f.id))
             return false;
+        if (c.focus && (!this.auxRate(i) ||
+            (!this.auxiliary(f) && !this.auxiliary(tree(i).find(q=>q.id===c.focus)))))return false;
         if (running.some(id => this.unavailable(i, f, id)))
             return false;
         return (!f.any || f.any.some(k => c.done.includes(k))) && !c.done.includes(f.id) && f.needs.every(k => c.done.includes(k)) && !this.blocked(i, f) && !this.condition(i, f.id);
@@ -2966,8 +2981,16 @@ export class Game extends CampaignState {
             c.progress = 0;
         }
         else {
-            c.second = id;
-            c.secondDays = 0;
+            // 先選建設再選大戰略時，將建設移至輔槽並保留進度。
+            if (!this.auxiliary(f)) {
+                c.second = c.focus;
+                c.secondDays = c.progress;
+                c.focus = id;
+                c.progress = 0;
+            } else {
+                c.second = id;
+                c.secondDays = 0;
+            }
         }
         return true;
     }
@@ -2980,7 +3003,7 @@ export class Game extends CampaignState {
             ['保證獨立', 25, ok && !this.guarantees.includes(a + ':' + i), '對方遭宣戰時自動介入'],
             ['正當化戰爭目標', 35, ok && !this.friendly(a, i) && g === undefined, '準備 30 天，雙邊關係 −30'],
             ['宣戰', 10, ok && this.day >= (this.pacts[pair(a, i)] || 0) && this.day >= (this.cease[pair(a, i)] || 0) && !this.friendly(a, i) && (this.alert >= 75 || g !== undefined && this.day >= g), '須完成正當化或緊張度 75%，不得違反條約或攻擊盟友'],
-            ['請求保障獨立', 25, ok && this.intervene(i, a) && !this.guarantees.includes(i + ':' + a) && this.rel(a, i) >= 40 && this.stability(i) >= 30 && !this.foes(a).some(j => this.friendly(i, j)), this.guarantees.includes(i + ':' + a) ? '已獲對方保障' : '好感至少 40、對方穩定至少 30%，不可與我方敵人結盟或受孤立政策限制。日後遇襲時對方將參戰，受既有條約與陣營限制。'],
+            ['請求保障獨立', 25, ok && this.credit(a)>=40 && this.intervene(i, a) && !this.guarantees.includes(i + ':' + a) && this.rel(a, i) >= 40 && this.stability(i) >= 30 && !this.foes(a).some(j => this.friendly(i, j)), this.guarantees.includes(i + ':' + a) ? '已獲對方保障' : '己方信用至少 40、好感至少 40、對方穩定至少 30%，不可與我方敵人結盟或受孤立政策限制。日後遇襲時對方將參戰，受既有條約與陣營限制。'],
             ['請求借道作戰', 20, ok && !this.friendly(a, i) && !(this.accessUntil[i] > this.day) && this.rel(a, i) >= 30 && this.stability(i) >= 30 && this.foes(a).some(j => this.war(i, j)), this.friendly(a, i) ? '盟友可直接借道' : this.accessUntil[i] > this.day ? '通行剩 ' + (this.accessUntil[i] - this.day) + ' 天' : '須有共同敵人、好感至少 30、對方穩定至少 30%。取得 180 天通行權。']
         ];
     }
@@ -3005,6 +3028,7 @@ export class Game extends CampaignState {
             this.change(a, i, -30);
         }
         if (k === 4) {
+            if(this.goals[i]===undefined||this.goals[i]>this.day)this.reputation(a,-20,'未完成正當化即宣戰');
             this.declare(a, i);
             delete this.goals[i];
         }
@@ -3022,6 +3046,14 @@ export class Game extends CampaignState {
         else
             delete this.scorched[r];
         this.transfer(r, i, '', source);
+        if(old==='pl'&&this.partitionPlan&&this.easternEvent('partition')){
+            const k=events.findIndex(e=>e.id==='partition');
+            if(!this.seen.includes(k)){
+                this.seen.push(k);
+                this.easternDecision('partition',this.partitionPlan==='yes'?0:1);
+                this.record('外交','瓜分波蘭 · 預案執行',this.partitionPlan==='yes'?'東部兩區交由蘇聯':'拒絕劃界');
+            }
+        }
         this.checkUnion();
         this.capitulate(old);
         if (!this.active(old))
@@ -3071,6 +3103,7 @@ export class Game extends CampaignState {
         this.updateModifiers();
     }
     monthly() {
+        for(const i of ids)if(this.active(i)&&!this.foes(i).length&&this.credit(i)<60)this.reputation(i,1,'和平恢復');
         this.movementMonth();
         this.monthEffects();
         this.askSupport();
@@ -3088,7 +3121,7 @@ export class Game extends CampaignState {
             const f = dual && !this.strict && this.can(i, dual) && Math.random() < (this.rel(i, 'cn') >= 20 ? .6 : .16) ? dual : tree(i).find(x => !['peace'].includes(x.id) && (x.id !== 'poland' || this.date() >= '1939-07') && (x.id !== 'invasion' || this.date() >= '1937-05') && !x.scenario && (!this.strict || !['rectify', 'congress'].includes(x.id)) && this.can(i, x) && !['woo', 'west', 'axis', 'china', 'north', 'sea', 'export', 'fortress', 'empire'].includes(x.id) && (x.id !== 'barb' || this.date() >= '1941-05') && (x.id !== 'south' || this.date() >= '1941-12') && (x.id !== 'lease' || this.date() >= '1941-03'));
             if (f)
                 this.start(i, f.id);
-            if (!c.second && majors.includes(i)) {
+            if (c.focus && !c.second && majors.includes(i)) {
                 const dev = tree(i).find(q => (q.id.startsWith('long') || ['i', 'ii', 'iii', 'm', 'mm', 'mmm'].includes(q.id)) && this.can(i, q));
                 if (dev)
                     this.start(i, dev.id);
@@ -3134,12 +3167,15 @@ export class Game extends CampaignState {
         }
     }
     tick() {
+        if(this.councils.length)return;
         this.delegateNews();
         if (this.civilChoice === 'pending' || this.dualPending || this.opQueue.length || this.bulletins.length || this.extras.length || this.vote || this.revolt || this.pending !== -1 || !this.active(this.player))
             return;
         this.day++;
         if (this.reinforceChina >= 0 && this.day > this.reinforceChina && (this.day - this.reinforceChina) % 60 === 0 && this.day - this.reinforceChina <= 300 && this.war('jp', 'cn'))
             this.grant('cn', { army: 3 });
+        this.settleBarter();
+        this.treatyDay();
         this.climateDay();
         this.finishIntegration();
         this.recall();
@@ -3178,7 +3214,9 @@ export class Game extends CampaignState {
                     clear();
                     continue;
                 }
-                if ((second ? ++c.secondDays : ++c.progress) >= f.days) {
+                if(second)c.secondDays=Math.round((c.secondDays+this.auxRate(i))*10)/10;
+                else c.progress++;
+                if ((second ? c.secondDays : c.progress) >= f.days) {
                     const reason = this.blocked(i, f) ? '與已完成國策互斥' : this.condition(i, f.id);
                     if (reason) {
                         this.note(f.title + '中止 · ' + reason);
@@ -3223,19 +3261,17 @@ export class Game extends CampaignState {
                         this.record('國策', this.title(i) + ' · ' + f.title, [f.desc, ...ids.map(j => { const diff = this.changes(j, before[j]); return diff ? this.title(j) + ' ' + diff : ''; })].filter(Boolean).join(' ／ ') || '國策進度 0 → 完成');
                 }
             }
-            if (!c.focus && c.second) {
-                c.focus = c.second;
-                c.progress = c.secondDays;
-                c.second = '';
-                c.secondDays = 0;
-            }
         }
         if (this.day % 7 === 0)
             this.weekly();
         const d = this.date();
         if (d.endsWith('-01'))
             this.monthly();
+        this.reviewOrders();
+        this.peaceDays=this.foes(this.player).length?0:this.peaceDays+1;
+        this.checkMedals();
         this.pending = events.findIndex((_, k) => this.eligible(k));
+        if(this.partitionPlan&&events[this.pending]?.id==='partition')this.resolve(this.partitionPlan==='yes'?0:1);
         this.delegateNews();
         if (this.day % 7 !== 0 && this.war('de', 'su') && [90, 150, 180].includes(this.day - this.since['de:su']))
             this.updateModifiers();
