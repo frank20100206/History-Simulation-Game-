@@ -591,6 +591,7 @@ function officersDesk() {
     return section('軍事指揮部 · 戰時人選', '<small>代表將領依兵種各任命一人。人選跨越戰爭時期，任命時間與效果依劇本設定。</small>' + officers[a].map((name, k) => btn('commission:' + k, ['陸軍', '海軍', '空軍'][k] + ' · ' + (k?name:ui.g.general(a)[0]) + '　' + (c.command[k] ? '已任命' : '30 政治點') + '<small>' + commandEffects[k]+' · 實戰 +'+ui.g.experience(a,k)+'%'+(k?'':' · '+ui.g.general(a)[1]+'／'+ui.g.general(a)[4]+'推進 +'+Math.round(ui.g.general(a)[3]*100)+'%')+'</small>', 'choice', c.command[k] || c.pp < 30)).join('') + alternative(ui.g,btn)+'<p>戰損 · 本週 ／ 累計</p>' + c.wear.map((n, k) => '<small>' + ['步兵', '裝甲', '空軍', '海軍', '軍備'][k] + '　' + c.weekWear[k].toFixed(2) + ' ／ ' + n.toFixed(2) + '</small>').join(''), true);
 }
 
+const releaseLabel = 'v0.8.0｜戰後秩序更新';
 function fileMenu() {
     return btn('warRoom','戰略決策')+btn('medals','勳章與成就')+btn('slowOrders','待決策時自動緩行 · '+(ui.fastOrders?'關':'開'))+btn('slow',ui.slow?'恢復正常速度':'啟用慢速推演（半速）')+btn('lightMap', ui.lightMap ? '切換深色地圖' : '切換淺色地圖') + btn('guide', '說明') + btn('save', '存檔') + btn('exportSave', '匯出存檔') + btn('load', '快速讀檔') + btn('importSave', '匯入 JSON') + btn('reset', '重新開局');
 }
@@ -871,7 +872,7 @@ function compassMark() { return `<svg viewBox="265 308 66 70">${compass}</svg>`;
 function top() {
     if (ui.playing)
         return overview();
-    return `<div class="mast"><div class="seal">${compassMark()}</div><div><small>戰 略 推 演 局　 /　劇 本 ０１</small><h1>風暴前夕</h1></div><div class="year">1936</div>${banner}<em></em>${btn('guide', '推演說明') + btn('load', '快速讀檔') + btn('importSave', '匯入 JSON')}</div>`;
+    return `<div class="mast"><div class="seal">${compassMark()}</div><div><small>戰 略 推 演 局　 /　劇 本 ０１</small><h1>風暴前夕</h1></div><div class="year">1936<small class="releaseLabel">${releaseLabel}</small></div>${banner}<em></em>${btn('guide', '推演說明') + btn('load', '快速讀檔') + btn('importSave', '匯入 JSON')}</div>`;
 }
 
 function warDesk() {
@@ -1102,7 +1103,7 @@ function dialog() {
     if (ui.popup === 'notices')
         return box('通知中心', preferences());
     if (ui.popup === 'settings')
-        return box('指揮室選單', fileMenu());
+        return box('指揮室選單', '<p class="releaseLabel">' + releaseLabel + '</p>' + fileMenu());
     if (ui.popup.startsWith('metric'))
         return box('資源明細', ui.metricText);
     if (ui.popup === 'balance')

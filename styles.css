@@ -567,3 +567,6 @@ body{background-color:#14231f}
 .fieldFile footer{position:sticky;bottom:0;background:#343b32;color:#ffe8b0;padding:9px;z-index:2}
 .fieldFile button.on{background:#465341;color:#fff4cc;outline:1px solid #c19e59}
 .fieldFile.honors{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:12px}
+
+.mast .year .releaseLabel,.modal .releaseLabel{display:block;font:600 12px/1.5 system-ui,sans-serif;letter-spacing:0;white-space:nowrap;color:var(--gold)}
+.modal .releaseLabel{margin:0 0 12px;color:inherit}
