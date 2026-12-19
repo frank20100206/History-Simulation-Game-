@@ -209,7 +209,7 @@ function national() {
     const hostile = majors.filter(i => i !== a && ui.g.active(i) && ui.g.rel(a, i) < -20);
     if (!hostile.includes(ui.denounce))
         ui.denounce = hostile[0] || '';
-    return section('特別決議', ui.g.decisions().map(([t, cost, ok], k) => btn('decision:' + k, t + ' · ' + cost + ' 政治點', 'choice', !ok || c.pp < cost)).join('') || '暫無決議') + '<h3>經濟與徵兵法案</h3>' + ['興建民廠 · 40 政治點，800 工作日，建設及補給增加', '興建軍廠 · 40 政治點，950 工作日，軍備與軍力提升', '擴編陸軍 · 軍力 +5，3 萬人、40 軍備', '擴編海空力量 · 海軍 +4、空軍 +6，3 萬人、40 軍備', economies[+c.econ] + ' → ' + economies[+!c.econ] + ' · 35 政治點，戰時經濟需緊張 50%、二階工業及支持 50%，軍備 +35%、建設 −15%', drafts[+c.draft] + ' → ' + drafts[+!c.draft] + ' · 35 政治點，廣泛徵兵需緊張 25%、二階軍改及支持 40%，核心徵兵 +40%、回補加倍、工廠產出 −5%'].map((l, k) => k < 4 ? '' : btn('build:' + k, l, 'choice', k < 2 ? c.pp < 40 || c.projects.length >= 3 : k < 4 ? c.men < 3 || c.stock < 40 : c.pp < 35 || (k === 4 ? !c.econ && (ui.g.alert < 50 || c.ws < 50 || !ui.g.has(a, 'ii')) : !c.draft && (ui.g.alert < 25 || c.ws < 40 || !ui.g.has(a, 'mm'))))).join('') + '<h3>安定與動員決議</h3>' + civic.map(([l, cost, d, cd, h], k) => (k === 3 && hostile.length ? choices(hostile, 'enemy', ui.denounce) : '') + btn('reform:' + k, l + ' · ' + cost + ' 政治點<small>' + h + ' ／ ' + d + ' 天，冷卻 ' + cd + ' 天<br>生效剩 ' + Math.max(0, c.ends[k] - ui.g.day) + ' 天 · 冷卻剩 ' + Math.max(0, c.cool[k] - ui.g.day) + ' 天</small>', 'choice', c.pp < cost || c.cool[k] > ui.g.day || k === 3 && !hostile.length)).join('');
+    return section('特別決議', ui.g.decisions().map(([t, cost, ok], k) => btn('decision:' + k, t + ' · ' + cost + ' 政治點', 'choice', !ok || c.pp < cost)).join('') || '暫無決議') + '<h3>經濟與徵兵法案</h3>' + ['興建民廠 · 40 政治點，800 工作日，建設及補給增加', '興建軍廠 · 40 政治點，950 工作日，補給與軍力提升', '擴編陸軍 · 軍力 +5，3 萬人、40 補給', '擴編海空力量 · 海軍 +4、空軍 +6，3 萬人、40 補給', economies[+c.econ] + ' → ' + economies[+!c.econ] + ' · 35 政治點，戰時經濟需緊張 50%、二階工業及支持 50%，補給 +35%、建設 −15%', drafts[+c.draft] + ' → ' + drafts[+!c.draft] + ' · 35 政治點，廣泛徵兵需緊張 25%、二階軍改及支持 40%，核心徵兵 +40%、回補加倍、工廠產出 −5%'].map((l, k) => k < 4 ? '' : btn('build:' + k, l, 'choice', k < 2 ? c.pp < 40 || c.projects.length >= 3 : k < 4 ? c.men < 3 || c.stock < 40 : c.pp < 35 || (k === 4 ? !c.econ && (ui.g.alert < 50 || c.ws < 50 || !ui.g.has(a, 'ii')) : !c.draft && (ui.g.alert < 25 || c.ws < 40 || !ui.g.has(a, 'mm'))))).join('') + '<h3>安定與動員決議</h3>' + civic.map(([l, cost, d, cd, h], k) => (k === 3 && hostile.length ? choices(hostile, 'enemy', ui.denounce) : '') + btn('reform:' + k, l + ' · ' + cost + ' 政治點<small>' + h + ' ／ ' + d + ' 天，冷卻 ' + cd + ' 天<br>生效剩 ' + Math.max(0, c.ends[k] - ui.g.day) + ' 天 · 冷卻剩 ' + Math.max(0, c.cool[k] - ui.g.day) + ' 天</small>', 'choice', c.pp < cost || c.cool[k] > ui.g.day || k === 3 && !hostile.length)).join('');
 }
 
 function agency() {
@@ -237,7 +237,7 @@ function historyData() {
     const dossier = ui.g.date() + '　' + title + ' ／ ' + ui.g.faction(a) + '　' + land.length + ' 省 · ' + ui.g.total(a) + ' 勝利點　民廠／軍廠 ' + labelIndustry(a) + '　軍力 ' + labelPower(a) + '　穩定 ' + fixed(ui.g.stability(a)) + '%　支持 ' + c.ws + '%　燃料 ' + fixed(c.fuel) + '%';
     const sections = [
         ['新世界秩序總論', '截至 ' + ui.g.date() + '，' + lead.name + '控制全球 ' + fixed(lead.percent) + '% 的勝利點。' + (lead.k ? '其影響力以工業中心與交通樞紐為基礎。' : '多數戰略要地仍分散在各自為政的政府手中。') + title + '掌握 ' + home + ' 個核心省份與 ' + (land.length - home) + ' 個佔領省份，' + (foes.length ? '戰事仍牽涉' + foes.join('、') + '。' : '目前已無交戰對象。')],
-        ['關鍵轉折與成敗復盤', start && turn ? '從「' + start.title + '」到「' + turn.title + '」，' + title + '的工業與兵源隨局勢調整。現役以外尚有 ' + fixed(c.men) + ' 萬人。' + (ui.g.production(a).short ? '軍工已不足以維持現有部隊，擴軍受到限制。' : c.fuel < 20 ? '低油料儲備使機動力量難以持久。' : '現有軍工足以負擔部隊維護。') : '推演尚未出現足以判斷成敗的轉折，初始部署仍是局勢的主要依據。'],
+        ['關鍵轉折與成敗復盤', start && turn ? '從「' + start.title + '」到「' + turn.title + '」，' + title + '的工業與兵源隨局勢調整。現役以外尚有 ' + fixed(c.men) + ' 萬人。' + (ui.g.production(a).short ? '彈藥與軍事補給不足，擴軍受到限制。' : c.fuel < 20 ? '低油料儲備使機動力量難以持久。' : '現有補給足以維持部隊。') : '推演尚未出現足以判斷成敗的轉折，初始部署仍是局勢的主要依據。'],
         ['戰後冷戰前瞻', rivals.length >= 2 ? rivals[0].name + '與' + rivals[1].name + '相差 ' + (rivals[0].v - rivals[1].v) + ' 點。若現有邊界延續，' + (rivals[0].v > rivals[1].v * 2 ? '較弱一方可能尋求新的安全協議。' : '雙方可能將競爭轉向中立地區及海上通道。') : '世界尚未形成兩大對峙集團。未來秩序將取決於各政府是否願意維持現有協議。']
     ];
     return { ranking, timeline, dossier, sections };
@@ -353,7 +353,7 @@ function sidebar() {
 
 const goods = commodities;
 
-const effectLabels = { push: '推進', guard: '防禦', losses: '戰損', recover: '收復進度', oil: '全國耗油', upkeep: '全國軍備維護', output: '全國工業產出', refill: '全國補員速度', recruit: '核心徵兵率', stability: '立即穩定度', enemySupply: '敵方補給需求', enemyUpkeep: '敵方軍備維護', enemyPush: '敵方推進', otherGuard: '其他戰線防禦', air: '制空優勢時推進', fatigue: '結束後重整', scorch: '失地收益', all: '全線推進' };
+const effectLabels = { push: '推進', guard: '防禦', losses: '戰損', recover: '收復進度', oil: '全國耗油', upkeep: '全國補給維護', output: '全國工業產出', refill: '全國補員速度', recruit: '核心徵兵率', stability: '立即穩定度', enemySupply: '敵方補給需求', enemyUpkeep: '敵方補給維護', enemyPush: '敵方推進', otherGuard: '其他戰線防禦', air: '制空優勢時推進', fatigue: '結束後重整', scorch: '失地收益', all: '全線推進' };
 
 function effectsOf(d) {
     return Object.entries(d).filter(([k]) => effectLabels[k]).map(([k, v]) => {
@@ -397,7 +397,7 @@ function quotas() {
     return '<h3>戰略物資配給</h3>' + priorities.map((t, k) => btn('ration:' + k, t, c.priority === k ? 'on' : '')).join(' ') +
         '<small>優先兵種的缺料加價與補充、空域懲罰減半，其餘兵種增加 15%。全國產出與世代加成另計。</small>' +
         ['鋼鐵 · 步兵、裝甲及海軍擴編加價', '橡膠 · 裝甲補員減緩、空域貢獻下降', '鋁 · 空軍擴編加價且補充量減少', '鎢 · 中後期世代加成最多減半', '鉻 · 裝甲與艦隊擴編加價'].map((t, k) => '<small class="' + (gaps[k] ? 'costInk' : '') + '">' + t + ' ／ 缺口 ' + fixed(gaps[k] * 100) + '%</small>').join('') +
-        '<small>實際擴編軍備成本　' + ['步', '裝', '空', '海'].map((n, j) => n + ' ' + ui.g.expansion(i, j, p)).join('　') + '</small>';
+        '<small>實際擴編補給成本　' + ['步', '裝', '空', '海'].map((n, j) => n + ' ' + ui.g.expansion(i, j, p)).join('　') + '</small>';
 }
 
 function focusSlots(i) {
@@ -439,15 +439,16 @@ function resourceReport() {
         return '<tr><th>' + label + '</th><td>' + fixed(n) + '<small>／' + max + '</small></td><td>' + fixed(income) + '</td><td>' + fixed(out) + '</td><td class="' + (net < 0 ? 'deficit' : 'surplus') + '">' + (net >= 0 ? '+' : '') + fixed(net) + '</td><td>' + (net < 0 ? (n <= 0 ? '已耗盡' : Math.ceil(n / -net) + ' 日') : n >= max ? '已滿' : '穩定') + '</td></tr>';
     };
     return '<div class="economy"><h3>國家資源與經濟總覽</h3><div class="stockSheet"><table><thead><tr><th>資源</th><th>庫存</th><th>日產</th><th>日耗</th><th>淨額</th><th>可撐</th></tr></thead><tbody>' +
-        row('燃料', fuel, cap, p.oil, p.burn + p.blockade) + row('軍備', c.stock, p.stores.stock, p.stock + (a === 'de' && ui.g.activeOp('typhoon', 1, a) ? 1 : 0), p.upkeep) +
+        row('燃料', fuel, cap, p.oil, p.burn + p.blockade) + row('彈藥補給', c.stock, p.stores.stock, p.stock, p.upkeep) +
         c.reserves.map((v, k) => row(goods[k + 1], v, p.stores.raw, [p.steel, p.rubber, p.aluminum, p.tungsten, p.chrome][k] - p.sales[k], [p.steelUse, p.rubberUse, p.aluminumUse, p.tungstenUse, p.chromeUse][k])).join('') +
         '</tbody></table></div><small>依現有規模估計，未含擴編、補員與一次性支出。日產已扣出口並含進口，庫滿後結餘不累加。</small>' +
         '<p>採集效率 ' + fixed(ui.g.extraction(a) * 100) + '% · 佔領壓力 −' + fixed(ui.g.occupationStress(a)) + '／月 · 低穩定回升 +' + fixed(ui.g.stabilizer(a)) + '／月</p>' +
         '<p>燃料 ' + fixed(c.fuel) + '%　' + (p.net >= 0 ? '+' : '') + (p.net * 100 / cap).toFixed(2) + ' 個百分點／日</p>' + bar(c.fuel) +
         '<small>產區與政策 ' + fixed(p.oil + p.exportOil - p.synthetic - p.imports - c.office.energy - 2 * c.office.tech[2]) + '　合成 ' + fixed(p.synthetic) + '　工程與科技 ' + (c.office.energy + 2 * c.office.tech[2]) + '　進口 ' + fixed(p.imports) + '　出口 ' + fixed(p.exportOil) + '<br>部隊 ' + fixed(p.burn) + (ui.g.foes(a).length ? '（戰時 ×1.5）' : '（平時）') + '　封鎖 ' + p.blockade + '</small>' +
-        '<p class="' + (p.short ? 'costInk' : 'gainInk') + '">軍工負荷 ' + (p.stock ? Math.round(p.upkeep / p.stock * 100) + '%' : '無產出') + ' · ' + (p.short ? '不足，無法擴編' : '足以維持現役') + ' ／ 每日差額 ' + (p.stock - p.upkeep).toFixed(2) + '</p>' +
+        '<p class="' + (p.short ? 'costInk' : 'gainInk') + '">軍工負荷 ' + (p.capacity ? Math.round(p.upkeep / p.capacity * 100) + '%' : '無產出') + ' · ' + (p.short ? '不足，無法擴編' : p.upkeep>p.stock?'動用儲備':'足以維持現役') + ' ／ 每日差額 ' + (p.stock - p.upkeep).toFixed(2) + '</p>' +
         '<p>可用人力 ' + fixed(c.men) + ' 萬　現役 ' + fixed(p.pop.active) + ' 萬<br>剩餘民廠 ' + fixed(p.available) + ' ／ ' + fixed(p.v) + '　軍廠 ' + fixed(p.m) + '<br>補給需求 ' + fixed(p.need) + ' ／ 上限 ' + fixed(p.supply) + '</p>' +
-        '<small>鋼鐵、橡膠、鋁、鎢、鉻缺口逐項折減軍備日產，最多 95%。目前扣減 ' + fixed((1 - p.industrial) * 100) + '%。增加軍備比重也會提高耗材。</small>' +
+        '<p>彈藥與軍事補給 · 用量 ×'+p.tempo.toFixed(2)+' ／ 滿載日產 '+p.capacity.toFixed(2)+'</p><small>和平 ×0.25、待命 ×0.6、固守 ×1、一般進攻 ×1.5、集中突破 ×2.2、大型攻勢 ×3。依各線兵力加權，庫存不足以支應當日缺口才扣戰力。</small>'+
+        '<small>每單位補給耗鋼鐵 4，庫滿只補日耗。剩餘材料供各兵種生產，缺料僅影響相關裝備。交戰部隊每週依強度消耗裝備零件，戰損另計。</small>' +
         btn('market', '資源貿易') + btn('synth', '合成燃料廠 · 40 PP', '', !ui.g.site(a) || c.pp < 40 || c.projects.length >= 3) +
         '<small>自動選址，需 1 槽、1,100 民廠工日。每日燃料 +4、橡膠 +1。也可在領土總覽指定地點。</small>' + colonies(a) + quotas() + '</div>';
 }
@@ -477,7 +478,7 @@ function trading() {
             (q.via?' · 經 '+countryName(q.via)+' 轉口':'')+'</p>'+
             (reason?'<p class="critical">'+reason+'</p>':
             '<p>運輸經過 '+q.route.name+' · 到貨率 '+Math.round(q.route.rate*100)+'% · 預計到貨 '+fixed(qty*q.route.rate)+'／日</p>'+
-            '<small>價格 ×'+q.price.toFixed(2)+' · 買方每日支付 '+(q.arms?fixed(q.arms*q.route.rate)+' 軍備':fixed(q.fee*q.route.rate)+' 民廠工日')+' · 簽約由'+countryName(q.payer)+'支付 '+q.cost+' 政治點</small>')+
+            '<small>價格 ×'+q.price.toFixed(2)+' · 買方每日支付 '+(q.arms?fixed(q.arms*q.route.rate)+' 補給':fixed(q.fee*q.route.rate)+' 民廠工日')+' · 簽約由'+countryName(q.payer)+'支付 '+q.cost+' 政治點</small>')+
             btn('contract','簽訂'+deals[kind][0],'solid',!!reason);
     }
     const row=(t,index,selling)=>{
@@ -485,7 +486,7 @@ function trading() {
         return '<article><b>'+countryName(selling?buyer:t.source)+' · '+goods[t.k]+' ／ '+deals[type][0]+'</b>'+
             '<small>剩 '+(t.end-g.day)+' 天 · '+(x.reason||x.road.name+(t.via?' · 轉口 '+countryName(t.via):''))+
             '<br>每日約定 '+t.qty+'　發運 '+fixed(x.dispatched)+'　抵達 '+fixed(x.units)+'　運損 '+fixed(x.dispatched-x.units)+
-            '<br>'+(selling?'收入 ':'支出 ')+(type==='barter'?fixed(x.arms)+' 軍備':fixed(selling?x.work:x.fee)+' 民廠工日')+'</small>'+
+            '<br>'+(selling?'收入 ':'支出 ')+(type==='barter'?fixed(x.arms)+' 補給':fixed(selling?x.work:x.fee)+' 民廠工日')+'</small>'+
             btn((selling?'cancelExport:':'cancelDeal:')+index,'解約 · 信用 −'+(type==='long'?10:4))+'</article>';
     };
     return '<div class="tradeDesk"><p>世界緊張度 '+g.alert+'%　信用 '+g.credit(i)+'　可用民廠 '+fixed(p.available)+'　政治點 '+Math.floor(c.pp)+'</p>'+
@@ -522,11 +523,11 @@ function overview() {
         ['穩定度', fixed(ui.g.stability(i)) + '%', '和平補給充足每月 +0.5，至 80% ／ 佔領每月 −' + fixed(ui.g.occupationStress(i)) + '，厭戰 −' + (o.fatigue >= 60 ? .25 : 0) + ' ／ 低穩定回升 +' + ui.g.stabilizer(i) + ' ／ 工廠倍率 ' + ratioText(p.output)],
         ['戰爭支持度', c.ws + '%', '遭宣戰 +15，奪取高勝利點 +4 ／ 失守 −5，僵持半年後每月 −1 ／ 推進 ×' + ui.g.wsMult(i).toFixed(2)],
         ['可用人力（萬）', fixed(c.men), '核心 ' + fixed(p.pop.home) + ' ×' + (c.draft ? 1.4 : 1) + ' ＋ 佔領 ' + fixed(p.pop.occupied) + ' ／ 現役 ' + fixed(p.pop.active) + '，耗損 ' + fixed(c.casualties) + (p.thin ? '，兵源枯竭' : '')],
-        ['民廠 ／ 軍廠 · ' + (p.short ? '超載' : '足額') + Math.round(100 * p.upkeep / Math.max(.001, p.stock)) + '%', fixed(p.v) + ' / ' + fixed(p.m), '建設 +' + fixed(p.build) + '，軍備 +' + p.stock.toFixed(2) + ' ／ 維護 −' + p.upkeep.toFixed(2) + '，貿易與工程占用 ' + p.used + ' 民廠' + (p.short ? '，裝備赤字' : '')],
+        ['民廠 ／ 軍廠 · ' + (p.short ? '短缺' : p.upkeep>p.stock?'動用儲備':'足額') + Math.round(100 * p.upkeep / Math.max(.001, p.capacity)) + '%', fixed(p.v) + ' / ' + fixed(p.m), '建設 +' + fixed(p.build) + '，補給 +' + p.stock.toFixed(2) + ' ／ 維護 −' + p.upkeep.toFixed(2) + '，貿易與工程占用 ' + p.used + ' 民廠' + (p.short ? '，補給短缺' : '')],
         ['燃料儲備' + (low ? ' ⚠ ' + eta : ''), fixed(c.fuel) + '% (' + (p.net >= 0 ? '+' : '') + (p.net * 100 / ui.g.capacity(i)).toFixed(2) + '%/日)', '控制區、科技與貿易 +' + fixed(p.oil) + ' ／ 每日消耗 ' + p.burn.toFixed(2) + '（步兵 ×0.05、裝甲 ×1.2、海空 ×0.8，戰時 ×1.5），封鎖 −' + p.blockade + (p.gap ? ' 油料赤字 ' + ratioText(p.gap) : '')]
     ];
-    stats.push(['軍備庫存', fixed(c.stock), '每日產出 ' + p.stock.toFixed(2) + ' ／ 維護 ' + p.upkeep.toFixed(2) + '，負荷 ' + Math.round(100 * p.upkeep / Math.max(.001, p.stock)) + '%']);
-    const cells = stats.map(([s, v, t], k) => '<button data-a="metric:' + k + '" class="cell ' + ((k === 5 && low || k === 6 && p.short || k === 3 && p.thin) ? 'warn' : '') + '" title="' + s + '　' + t + '"><small>' + icon(resourceMarks[k]) + ['政治點', '穩定度', '戰爭支持', '人力 · 萬', '民廠／軍廠', '燃料', '軍備'][k] + '</small><b>' + v + '</b></button>').join('');
+    stats.push(['彈藥與軍事補給', fixed(c.stock), '作戰用量 ×'+p.tempo.toFixed(2)+' ／ 每日產出 ' + p.stock.toFixed(2) + ' ／ 維護 ' + p.upkeep.toFixed(2) + '，負荷 ' + Math.round(100 * p.upkeep / Math.max(.001, p.capacity)) + '%']);
+    const cells = stats.map(([s, v, t], k) => '<button data-a="metric:' + k + '" class="cell ' + ((k === 5 && low || k === 6 && p.short || k === 3 && p.thin) ? 'warn' : '') + '" title="' + s + '　' + t + '"><small>' + icon(resourceMarks[k]) + ['政治點', '穩定度', '戰爭支持', '人力 · 萬', '民廠／軍廠', '燃料', '補給'][k] + '</small><b>' + v + '</b></button>').join('');
     if (ui.popup.startsWith('metric'))
         ui.metricText = '<h3>' + stats[+ui.popup.slice(6)][0] + '　' + stats[+ui.popup.slice(6)][1] + '</h3><p>' + stats[+ui.popup.slice(6)][2] + '</p>' + btn('metricGo:' + [7,7,7,'5:2',2,'2:1','2:1'][+ui.popup.slice(6)], '前往管理', 'solid');
     const alerts = [];
@@ -547,7 +548,7 @@ function overview() {
     if (c.fuel < 20)
         alert('fuelHelp', '燃料不足', 'danger');
     if (p.short)
-        alert('go:2:1', '軍備赤字', 'danger');
+        alert('go:2:1', '補給短缺', 'danger');
     if (p.thin)
         alert('menHelp', '兵員不足', 'danger');
     if ([p.steelGap, p.rubberGap, p.aluminumGap, p.tungstenGap, p.chromeGap].some(v => v > 0))
@@ -581,14 +582,14 @@ function preferences() {
     return '<p>需你決定的外交與歷史事件會暫停。關閉下列暫停後，改以電報提示並存入日誌。</p>' + [['toggle', '決定性戰報', ui.g.autoPause], ['pauseIntel', '情報報告', ui.g.intelPause], ['pauseFall', '國家投降', ui.g.fallPause]].map(([cmd, name, on]) => btn(String(cmd), name + '　' + (on ? '暫停' : '電報'), 'choice')).join('');
 }
 
-const alertSteps = [[25, '自建陣營、廣泛徵兵、非盟國戰略品加價'], [50, '戰時經濟、提高軍費、集體禁運與戰略品限額'], [75, '無戰爭目標宣戰、共同敵人促成結盟、異陣營戰略品禁售'], [100, '主要 AI 國家軍備配置至少 70%、異陣營一般貿易封鎖']];
+const alertSteps = [[25, '自建陣營、廣泛徵兵、非盟國戰略品加價'], [50, '戰時經濟、提高軍費、集體禁運與戰略品限額'], [75, '無戰爭目標宣戰、共同敵人促成結盟、異陣營戰略品禁售'], [100, '主要 AI 國家補給配置至少 70%、異陣營一般貿易封鎖']];
 
 function alertSummary() { return alertSteps.map(([n, t]) => n + '% ' + t + (ui.g.alert >= Number(n) ? ' ✓' : '')).concat(ui.g.alertLog.slice(-4).map(r => r.reason + ' ' + (r.delta > 0 ? '+' : '') + r.delta)).join(' ／ '); }
 
 function warehousePanel() {
     const i = ui.g.player, c = ui.g.nations[i], p = ui.g.production(i), s = p.stores;
-    return section('戰略倉儲 · 擴容與出口', '<p>原料各 ' + s.raw + '　燃料 ' + s.fuel + '<br>軍備 ' + s.stock + '　各兵種 ' + s.kits + ' 批</p>' +
-        factoryNames.slice(3).map((name, k) => '<p><b>' + name + ' × ' + s.counts[k] + '</b><small>' + ['五種原料各 +250', '燃料容量 +500，完工不附贈燃料', '軍備 +300，各兵種 +1 批', '每座減免 40% 繳獲與轟炸損失，最高 80%'][k] + '</small></p>').join('') +
+    return section('戰略倉儲 · 擴容與出口', '<p>原料各 ' + s.raw + '　燃料 ' + s.fuel + '<br>補給 ' + s.stock + '　各兵種 ' + s.kits + ' 批</p>' +
+        factoryNames.slice(3).map((name, k) => '<p><b>' + name + ' × ' + s.counts[k] + '</b><small>' + ['五種原料各 +250', '燃料容量 +500，完工不附贈燃料', '補給 +300，各兵種 +1 批', '每座減免 40% 繳獲與轟炸損失，最高 80%'][k] + '</small></p>').join('') +
         '<small>各區有兩個獨立倉儲槽。戰時丟失有倉庫的區域，敵軍可繳獲全國庫存的 12%。戰略打擊損失 20%。超過剩餘容量的物資無法保留。</small>' +
         '<p>戰略儲備國策 · ' + (ui.g.has(i, 'storage') ? '容量已提高 25%' : '完成第二項工業國策後可研究，容量 +25%') + '</p>' +
         btn('go:8', '選址興建 · 每座 40 政治點', 'solid') +
@@ -597,27 +598,27 @@ function warehousePanel() {
 }
 
 function factoryGuide() {
-    return section('建築與工業用途', '<p>民用工廠推動建設與修復、支付進口與公共工程。軍用工廠生產軍備，負擔維護、擴軍與補員。合成燃料廠每座提供石油 +4、橡膠 +1，受採掘、徵用與損毀影響。</p>' + btn('tab:8', '選址建廠'), true);
+    return section('建築與工業用途', '<p>民用工廠推動建設與修復、支付進口與公共工程。軍用工廠生產彈藥與軍事補給、四類裝備。合成燃料廠每座提供石油 +4、橡膠 +1，受採掘、徵用與損毀影響。</p>' + btn('tab:8', '選址建廠'), true);
 }
 
 function dailyLedger() {
     const i = ui.g.player, c = ui.g.nations[i], p = ui.g.production(i);
     const use = [p.steelUse, p.rubberUse, p.aluminumUse, p.tungstenUse, p.chromeUse];
-    return section('每日庫存收支', '<small>各項上限 ' + p.stores.raw + '。加成包含開發、採掘、徵用與損毀。擴編另扣一次性原料，戰損另計。</small>' + [p.steel, p.rubber, p.aluminum, p.tungsten, p.chrome].map((v, k) => {
+    return section('每日庫存收支', '<small>各項上限 ' + p.stores.raw + '。加成包含開發、採掘、徵用與損毀。生產時扣料，擴編不重扣。戰損另計。</small>' + [p.steel, p.rubber, p.aluminum, p.tungsten, p.chrome].map((v, k) => {
         let base = 0;
         for (const r of ui.g.land(i))
             base += [r.resources.steel, r.resources.rubber, r.resources.aluminum, r.resources.tungsten, r.resources.chrome][k];
         const add = k === 1 ? p.synthetic / 4 : 0, imp = p.incoming[k + 1], exp = p.outgoing[k + 1];
         return '<p><b>' + commodities[k + 1] + '　' + fixed(c.reserves[k]) + ' ／ 日淨額 ' + (v - use[k] - p.sales[k]).toFixed(2) + '</b><small>領地 ' + fixed(base) + '　加成 ' + fixed(v - base - add - imp + exp) + '　合成 ' + fixed(add) + '　進口 ' + fixed(imp) + '　出口 ' + fixed(exp) + '　自動售出 ' + fixed(p.sales[k]) + '　用料 ' + use[k].toFixed(2) + '</small></p>';
-    }).join('') + '<p>軍備 ' + fixed(c.stock) + ' ／ 日產 ' + p.stock.toFixed(2) + ' − 維護 ' + p.upkeep.toFixed(2) + ' ＋ 整補 ' + (ui.g.activeOp('typhoon', 1, i) ? 1 : 0) + '，自動補員另扣。</p>', true);
+    }).join('') + '<p>補給 ' + fixed(c.stock) + ' ／ 日產 ' + p.stock.toFixed(2) + ' − 維護 ' + p.upkeep.toFixed(2) + '，自動補員另扣。</p>', true);
 }
 
 function officersDesk() {
     const a = ui.g.player, c = ui.g.nations[a];
-    return section('軍事指揮部 · 戰時人選', '<small>代表將領依兵種各任命一人。人選跨越戰爭時期，任命時間與效果依劇本設定。</small>' + officers[a].map((name, k) => btn('commission:' + k, ['陸軍', '海軍', '空軍'][k] + ' · ' + (k?name:ui.g.general(a)[0]) + '　' + (c.command[k] ? '已任命' : '30 政治點') + '<small>' + commandEffects[k]+' · 實戰 +'+ui.g.experience(a,k)+'%'+(k?'':' · '+ui.g.general(a)[1]+'／'+ui.g.general(a)[4]+'推進 +'+Math.round(ui.g.general(a)[3]*100)+'%')+'</small>', 'choice', c.command[k] || c.pp < 30)).join('') + alternative(ui.g,btn)+'<p>戰損 · 本週 ／ 累計</p>' + c.wear.map((n, k) => '<small>' + ['步兵', '裝甲', '空軍', '海軍', '軍備'][k] + '　' + c.weekWear[k].toFixed(2) + ' ／ ' + n.toFixed(2) + '</small>').join(''), true);
+    return section('軍事指揮部 · 戰時人選', '<small>代表將領依兵種各任命一人。人選跨越戰爭時期，任命時間與效果依劇本設定。</small>' + officers[a].map((name, k) => btn('commission:' + k, ['陸軍', '海軍', '空軍'][k] + ' · ' + (k?name:ui.g.general(a)[0]) + '　' + (c.command[k] ? '已任命' : '30 政治點') + '<small>' + commandEffects[k]+' · 實戰 +'+ui.g.experience(a,k)+'%'+(k?'':' · '+ui.g.general(a)[1]+'／'+ui.g.general(a)[4]+'推進 +'+Math.round(ui.g.general(a)[3]*100)+'%')+'</small>', 'choice', c.command[k] || c.pp < 30)).join('') + alternative(ui.g,btn)+'<p>戰損 · 本週 ／ 累計</p>' + c.wear.map((n, k) => '<small>' + ['步兵', '裝甲', '空軍', '海軍', '補給'][k] + '　' + c.weekWear[k].toFixed(2) + ' ／ ' + n.toFixed(2) + '</small>').join(''), true);
 }
 
-const releaseLabel = 'v0.11.0｜AI 戰史推演';
+const releaseLabel = 'v0.12.0｜戰地補給與即時旁觀';
 function fileMenu() {
     return btn('warRoom','作戰計畫')+btn('medals','勳章與成就')+btn('slowOrders','待決策時自動緩行 · '+(ui.fastOrders?'關':'開'))+btn('slow',ui.slow?'恢復正常速度':'啟用慢速推演（半速）')+btn('lightMap', ui.lightMap ? '切換深色地圖' : '切換淺色地圖') + btn('guide', '說明') + btn('save', '存檔') + btn('exportSave', '匯出存檔') + btn('load', '快速讀檔') + btn('importSave', '匯入 JSON') + btn('reset', '重新開局');
 }
@@ -692,7 +693,7 @@ function climatePanel(prep = false) {
         return btn('weatherPrep:' + k, name + (end > 0 ? ' · 剩 ' + end + ' 天' : '') + '<small>' + info + '</small>', 'choice', end > 0 || c.pp < 30 || c.stock < 10);
     }).join('');
     if (prep)
-        return section('季節準備', '<p>每項 30 政治點與 10 軍備，立即生效 90 天。現有軍備 ' + fixed(c.stock) + '</p>' + supplies, true);
+        return section('季節準備', '<p>每項 30 政治點與 10 補給，立即生效 90 天。現有補給 ' + fixed(c.stock) + '</p>' + supplies, true);
     return section('環境適應科技' + (job ? ' · ' + climateStudies[job.k][0] + ' ' + (job.end - ui.g.day) + ' 天' : ''), '<h3>適應科技</h3><p>每項 45 政治點，研究 45 天，獨立一槽。氣候減免相加上限 90%。</p>' + studies, true);
 }
 
@@ -721,18 +722,18 @@ function lineReport(key) {
 function domestic() {
     const a = ui.g.player, c = ui.g.nations[a], p = ui.g.production(a), o = c.office;
     const army = [c.army - c.tanks, c.tanks, c.air, c.navy];
-    const warning = [p.short ? '裝備赤字，停止擴編，推進 −' + ratioText(1 - (1 - .3 * p.short) * (1 - .55 * p.short)) : '', p.thin ? '兵源枯竭，推進 −15%' : '', p.gap ? '油料赤字，裝甲 −' + ratioText(.95 * p.gap) + '，海空 −' + ratioText(.9 * p.gap) : ''].filter(Boolean);
+    const warning = [p.short ? '補給短缺，停止擴編，推進 −' + ratioText(.65 * p.short) : '', p.thin ? '兵源枯竭，推進 −15%' : '', p.gap ? '油料赤字，裝甲 −' + ratioText(.95 * p.gap) + '，海空 −' + ratioText(.9 * p.gap) : ''].filter(Boolean);
     const tab=ui.sub[ui.page]||0;
     if(ui.page===2&&tab===1)return btn('market','資源貿易','solid')+btn('balance','收支明細')+dailyLedger()+resourceReport();
     if(ui.page===2&&tab===2)return warehousePanel();
     if (ui.page === 2)
-        return btn('tab:8','選擇地區並建廠','solid') + factoryGuide() + '<h3>工業調度</h3>民建 ' + (100 - o.allocation) + '% ／ 軍備 ' + o.allocation + '%<input aria-label="軍備重心" id="allocation" type="range" min="30" max="70" step="10" value="' + o.allocation + '"><small>每日建設 ' + fixed(p.build) + '　軍備 ' + p.stock.toFixed(2) + ' − 維護 ' + p.upkeep.toFixed(2) + ' ／ 庫存 ' + fixed(c.stock) + '</small>' +
+        return btn('tab:8','選擇地區並建廠','solid') + factoryGuide() + '<h3>工業調度</h3>民建 ' + (100 - o.allocation) + '% ／ 補給 ' + o.allocation + '%<input aria-label="軍工重心" id="allocation" type="range" min="30" max="70" step="10" value="' + o.allocation + '"><small>每日建設 ' + fixed(p.build) + '　補給 ' + p.stock.toFixed(2) + ' − 維護 ' + p.upkeep.toFixed(2) + ' ／ 庫存 ' + fixed(c.stock) + '</small>' +
             warning.map(t => '<p class="critical">' + t + '</p>').join('') +
             section('建設佇列 · ' + c.projects.length + '／3', c.projects.filter(Boolean).map(q => '<p>' + icon(resourceMarks[[4, 6, 5][q.k] ?? 4]) + ' ' + (reg(q.site)?.name || '待選址') + ' · ' + (factoryNames[q.k] || '待確認') + ' · ' + (p.build > 0 ? '需 ' + Math.ceil(q.left / p.build) + ' 天（不含等候）' : '無可用民廠') + '</p>').join(''), true);
     if(tab===0)return (ui.g.foes(a).length ? brief(a)+section('戰線分配與週損',deployment(),true):'<p>尚未交戰。可先擴編部隊或任命將領。</p>')+btn('sub:1','查看作戰計畫')+section('海空控制',seaStrip());
     if(tab===1)return btn('warRoom','歷史行動與預案','solid')+planSummary(a)+section('限時戰役方針',planChoices()||'目前沒有待選方針',true);
     if(tab===3)return officersDesk();
-    return section('兵種擴編', '<p>每次擴編需要一批裝備，最多預備兩批。原料與軍工餘力決定備料進度，確認擴編時一次扣料。整訓期間不能重複擴編。</p><div class="recruit">' + army.map((n, j) => btn('build:' + [2, 3, 6, 7][j], ['步兵師團', '裝甲部隊', '空軍聯隊', '海軍艦隊'][j] + ' ' + fixed(n) + ' ＋' + [5, 3, 4, 3][j] + '<small>' + [3, .66, .56, .72][j] + ' 萬人 · ' + ui.g.expansion(a, j, p) + ' 軍備<br>' + equipmentCost[j].map((n, k) => n ? commodities[k + 1] + n : '').filter(Boolean).join('、') + (j ? '、燃料 5%' : '') + '<br>備妥 ' + c.kits[j].toFixed(2) + '／' + p.stores.kits + ' 批，日產 ' + ui.g.kitRate(a, j, p).toFixed(3) + ' 批<br>' + (ui.g.trainReason(a, j, p) || '整訓 ' + [10, 21, 18, 28][j] + ' 天') + '</small>', '', !!ui.g.trainReason(a, j, p))).join('') + '</div>', true) +
+    return section('兵種擴編', '<p>每次擴編使用一批裝備及整訓補給。裝備按日生產，批次滿倉即停產。整訓期間不能重複擴編。</p><div class="recruit">' + army.map((n, j) => btn('build:' + [2, 3, 6, 7][j], ['步兵師團', '裝甲部隊', '空軍聯隊', '海軍艦隊'][j] + ' ' + fixed(n) + ' ＋' + [5, 3, 4, 3][j] + '<small>' + [3, .66, .56, .72][j] + ' 萬人 · ' + ui.g.expansion(a, j, p) + ' 補給<br>每批生產用料 ／ ' + equipmentCost[j].map((n, k) => n ? commodities[k + 1] + n : '').filter(Boolean).join('、') + (j ? '、燃料 5%' : '') + '<br>備妥 ' + c.kits[j].toFixed(2) + '／' + p.stores.kits + ' 批，日產 ' + ui.g.kitRate(a, j, p).toFixed(3) + ' 批<br>' + (ui.g.trainReason(a, j, p) || '整訓 ' + [10, 21, 18, 28][j] + ' 天') + '</small>', '', !!ui.g.trainReason(a, j, p))).join('') + '</div>', true) +
         section('後備與自動補員', peoplePanel());
 }
 
@@ -744,7 +745,7 @@ function coalition(i) {
         (c.bloc ? btn('expedition', '請求盟軍支援 · 5 師／120 天', 'choice', ui.g.expedition[c.bloc] > ui.g.day || !ids.some(j => ui.g.canLend(j, a))) : '') +
         ui.g.corps.filter(q => [q.from, q.to].includes(a)).map(q => '<p>' + countryName(q.from) + ' → ' + countryName(q.to) + ' · 5 師，剩 ' + (q.until - ui.g.day) + ' 天</p>').join('') +
         (t ? '<p>借道 ' + countryName(t.via) + ' → ' + reg(t.dest).name + ' · ' + fixed(t.progress) + '%</p>' + btn('pass:stop', '中止借道') : '') +
-        ((ally || ui.g.accessUntil[i] > ui.g.day) && !t ? section('借道聯合作戰', '<p>通行國穩定度須達 30%，且與共同敵人陸地接壤。每週 5 軍備，同時限一條。取得地區由本國控制。</p>' + (ui.g.passage(i).map(r => btn('pass:' + r.id, '經 ' + countryName(i) + ' → ' + r.name)).join('') || '沒有合適的共同戰線'), true) : '');
+        ((ally || ui.g.accessUntil[i] > ui.g.day) && !t ? section('借道聯合作戰', '<p>通行國穩定度須達 30%，且與共同敵人陸地接壤。每週 5 補給，同時限一條。取得地區由本國控制。</p>' + (ui.g.passage(i).map(r => btn('pass:' + r.id, '經 ' + countryName(i) + ' → ' + r.name)).join('') || '沒有合適的共同戰線'), true) : '');
 }
 
 function pressureDesk(){
@@ -836,7 +837,7 @@ function seaStrip() {
 
 function taskPanel(k){
     const g=ui.g,i=g.player,n=g.task(i,k),list=g.missionList(k),r=g.sorties[i]?.[k];
-    const resource=k<5?'燃料':'軍備';
+    const resource=k<5?'燃料':'補給';
     return (g.sectorReach(i,k)?'':'<p class="critical">本區沒有基地，請先優先派遣或取得據點。</p>')+'<h3>區域任務 · 下週執行</h3><div class="taskOrders">'+list.map(([title,,,detail],j)=>
         btn('mission:'+k+':'+j,title+'<small>'+detail+'</small>',j===n?'on':'')).join('')+'</div>'+
         '<p>破交、轟炸與支援在控制度 40% 起半效、60% 起全效。投入 3 單位且油料充足時支援最高 +24%。</p>'+
@@ -870,7 +871,7 @@ function peoplePanel() {
     const can = c.army >= 15 && o.release <= ui.g.day;
     return `<div class="gazette"><h3>人力調度　${c.men < .1 ? '人力告急' : ''}</h3>
  <p>核心 ${fixed(p.pop.home)} 萬 × ${((c.draft ? 1.4 : 1) + p.pop.bonus / 100).toFixed(2)} ＋ 佔領徵兵 ${fixed(p.pop.occupied)} − 現役 ${fixed(p.pop.active)} − 未補耗損 ${fixed(c.casualties)} − 外派淨額 ${fixed(c.deployed)} 萬</p><p>可用 ${c.men.toFixed(2)} 萬　後備 ${c.reserve.toFixed(2)} 萬<br>下月新增後備 ${Math.round(ui.g.nextClass(i) * 10000)} 人　每日回補耗損 ${Math.round(p.men * 10000)} 人</p>
- <p>每月依保有的核心勝利點補入新兵，後備上限為開局人力的 40%。自動補員每補 1 軍力花費 0.6 萬人、0.2 批步兵裝備和 8 軍備。戰時軍工補員速度加倍，上限由初始兵力的 125% 提升至 170%。暫停可累積人力。</p>
+ <p>每月依保有的核心勝利點補入新兵，後備上限為開局人力的 40%。自動補員會預留 14 日補給，每補 1 軍力花費 0.6 萬人、0.2 批步兵裝備和 8 補給。戰時軍工補員速度加倍，上限由初始兵力的 125% 提升至 170%。暫停可累積人力。</p>
  ${btn('refill', o.refill ? '暫停自動補員' : '恢復自動補員')} ${btn('release', '部分復員 · 陸軍 −10，按兵種退還人力', '', !can)}
  <small>復員需 15 陸軍，冷卻 90 天。${o.release > ui.g.day ? '剩 ' + (o.release - ui.g.day) + ' 天' : ''}</small></div>`;
 }
@@ -1115,7 +1116,7 @@ function focusBook(a) {
 function dialog() {
     const a = ui.g.player, c = ui.g.nations[a], e = ui.g.currentEvent();
     const box = (title, content, wide = false, lock = false) => `<div class="veil"><section role="dialog" aria-label="${title}" class="modal ${wide ? 'wide' : ''}">${lock ? '' : btn('close', '關閉 ×', 'close')}<small>${ui.g.date().replaceAll('-', ' . ')}　／　${e ? '特別號外' : '戰略推演局'}</small><h2>${title}</h2>${content}</section></div>`;
-    if(ui.popup==='simulation')return box('AI 自動推演測試',labView(btn),true,lab.busy);
+    if(ui.popup==='simulation')return box('AI 自動推演測試',labView(btn,geography[0].inked),true,lab.busy);
     if(ui.playing&&ui.g.councils.length)return box(countryName(ui.g.councils[0].loser)+' · 戰後和平會議',councilView(ui.g,btn),true,true);
     if(ui.playing&&ui.g.crisis&&(!ui.g.crisis.seen||ui.popup==='ultimatum')){
         const q=ui.g.crisis;
@@ -1191,11 +1192,11 @@ function dialog() {
     if (ui.popup === 'market')
         return box('資源貿易', trading());
     if (ui.popup === 'fullTree')
-        return box(countryName(a) + ' · 國策路線', '<div class="treeHead"><div class="slotRow">' + [c.focus, c.second].map((id, k) => { const f = tree(a).find(q => q.id === id); return f ? btn('related:' + id, focusTime(a,f,k)) : k === 1 && ui.g.integration ? btn('tabUnity', '核心整合中') : btn('shelf:now', (k?'輔助 60%':'主要 100%')+' · 閒置'); }).join('') + btn('tabUnity', '領土統一') + '</div><small>大戰略限主槽。工業、軍備與開發可轉輔槽，保留進度。穩定度低於 30% 暫停輔槽。</small><form id="findFocus"><input type="search" aria-label="搜尋國策" list="focusNames" placeholder="搜尋國策"><datalist id="focusNames">' + tree(a).map(f => '<option value="' + f.title + '"></option>').join('') + '</datalist><button>定位</button></form>' + btn('scale:out', '−') + btn('scale:reset', Math.round(ui.treeZoom * 100) + '%') + btn('scale:in', '＋') + '</div>' + focusBook(a), true);
+        return box(countryName(a) + ' · 國策路線', '<div class="treeHead"><div class="slotRow">' + [c.focus, c.second].map((id, k) => { const f = tree(a).find(q => q.id === id); return f ? btn('related:' + id, focusTime(a,f,k)) : k === 1 && ui.g.integration ? btn('tabUnity', '核心整合中') : btn('shelf:now', (k?'輔助 60%':'主要 100%')+' · 閒置'); }).join('') + btn('tabUnity', '領土統一') + '</div><small>大戰略限主槽。工業、補給與開發可轉輔槽，保留進度。穩定度低於 30% 暫停輔槽。</small><form id="findFocus"><input type="search" aria-label="搜尋國策" list="focusNames" placeholder="搜尋國策"><datalist id="focusNames">' + tree(a).map(f => '<option value="' + f.title + '"></option>').join('') + '</datalist><button>定位</button></form>' + btn('scale:out', '−') + btn('scale:reset', Math.round(ui.treeZoom * 100) + '%') + btn('scale:in', '＋') + '</div>' + focusBook(a), true);
     if (ui.popup === 'unify')
         return box('領土統一與外交目標', unity() + northernTreaty() + btn('fullTree', '返回國策'));
     if (ui.popup === 'guide')
-        return box('推演說明', `<p>左側點選功能，再點一次收合。上方資源可查收支，值勤簿可直達待辦。國策可搜尋定位與縮放。下方切換陸、海、空作戰圖，右側查閱戰況與日誌。</p><p>地圖操作：按住拖移、滾輪縮放、雙擊放大。手機可雙指縮放。按歐洲、東亞或北美可快速移動到該區。星號為劇本首都，圓點為城市。搜尋後按定位，點倍率復位。</p><h3>戰線指揮</h3><p>交戰後，開啟戰線指揮，調整投入份額和防守方式。同一條線的接壤邊界越多，力量越分散。主動防守只會奪回敵軍已推進的部分。休整減少耗損，但防守較弱。停戰後清除該線命令。</p><h3>一、選擇政府</h3><p>點選七國之一並開始推演。選定國策，按 1×～5× 推進，每天約 2、1、0.5、0.25、0.1 秒。通知中心可調整自動降速。空白鍵暫停或繼續，彈窗期間時間凍結。</p><h3>二、維持工業與人力</h3><p>人力依控制區、徵兵法案、現役與耗損結算。陸軍擴編與補員都需要人力及軍備，每週交戰消耗兵力與人力。無建設排程時，每累積 1,200 民廠工作日自動增加一座工廠。國策可開闢新路線，其他政府每月決策。</p><h3>三、改變歷史</h3><p>點外國地區後開啟「外交」，正當化 30 天後可宣戰。與敵方接壤或有航線時，每週依軍力、戰爭支持、補給及控制區數量結算，推進滿 100% 即接管。失去的初始勝利點達投降門檻時，戰勝方接管餘下轄區。</p><p>戰役方針於開戰後選擇，戰略決議可提升裝備與空域控制。空域與海區每週重算，達六成掌握優勢，未達四成即喪失控制。自由推演無固定終局。快速存檔僅留在此瀏覽器、此網址，讀檔後暫停。跨裝置或跨網址時請先匯出存檔，再用「匯入 JSON」選取下載的檔案。匯入後按「存檔」才會更新本機快速存檔。</p>`);
+        return box('推演說明', `<p>左側點選功能，再點一次收合。上方資源可查收支，值勤簿可直達待辦。國策可搜尋定位與縮放。下方切換陸、海、空作戰圖，右側查閱戰況與日誌。</p><p>地圖操作：按住拖移、滾輪縮放、雙擊放大。手機可雙指縮放。按歐洲、東亞或北美可快速移動到該區。星號為劇本首都，圓點為城市。搜尋後按定位，點倍率復位。</p><h3>戰線指揮</h3><p>交戰後，開啟戰線指揮，調整投入份額和防守方式。同一條線的接壤邊界越多，力量越分散。主動防守只會奪回敵軍已推進的部分。休整減少耗損，但防守較弱。停戰後清除該線命令。</p><h3>一、選擇政府</h3><p>點選七國之一並開始推演。選定國策，按 1×～5× 推進，每天約 2、1、0.5、0.25、0.1 秒。通知中心可調整自動降速。空白鍵暫停或繼續，彈窗期間時間凍結。</p><h3>二、維持工業與人力</h3><p>人力依控制區、徵兵法案、現役與耗損結算。陸軍擴編與補員都需要人力及補給，每週交戰消耗兵力與補給。無建設排程時，每累積 1,200 民廠工作日自動增加一座工廠。國策可開闢新路線，其他政府每月決策。</p><h3>三、改變歷史</h3><p>點外國地區後開啟「外交」，正當化 30 天後可宣戰。與敵方接壤或有航線時，每週依軍力、戰爭支持、補給及控制區數量結算，推進滿 100% 即接管。失去的初始勝利點達投降門檻時，戰勝方接管餘下轄區。</p><p>戰役方針於開戰後選擇，戰略決議可提升裝備與空域控制。空域與海區每週重算，達六成掌握優勢，未達四成即喪失控制。自由推演無固定終局。快速存檔僅留在此瀏覽器、此網址，讀檔後暫停。跨裝置或跨網址時請先匯出存檔，再用「匯入 JSON」選取下載的檔案。匯入後按「存檔」才會更新本機快速存檔。</p>`);
     return '';
 }
 
@@ -1459,7 +1460,7 @@ function assessment(id){
             (g.war(a,i)?btn('direct:'+key,'檢視戰線與方針'):'')+'</article>';
     }).join('');
     return '<b>'+countryName(i)+' · '+(g.war(a,i)?'交戰中':'未交戰，僅供規劃')+'</b>'+
-        '<p>燃料 '+fixed(c.fuel)+'% · 軍備缺口 '+fixed(p.short*100)+'%'+(p.thin?' · 兵源不足':'')+'</p>'+
+        '<p>燃料 '+fixed(c.fuel)+'% · 補給缺口 '+fixed(p.short*100)+'%'+(p.thin?' · 兵源不足':'')+'</p>'+
         zone(air)+(approaches||'<p>沒有相鄰的本國據點或直達航線。請先取得前進基地。</p>')+
         '<p>每週更新。優先派遣會減少其他戰區的支援。'+(!ready?'開戰後才有交戰控制度。':'')+'</p>'+
         (g.known(i)?'敵情已掌握':btn('scout:'+i,'前往情報處指派偵察'));

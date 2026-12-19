@@ -13,7 +13,7 @@ const missions=[
      ['登陸支援',0.9,1.15,'制海評分 −10%，艦損 +15%，支援跨海攻勢']],
     [['爭奪制空',1.25,1.25,'制空評分 +25%，自身空損 +25%'],
      ['防空攔截',1,0.75,'空損 −25%，敵方轟炸損失 −70%'],
-     ['戰略轟炸',0.85,1.1,'制空評分 −15%，空損 +10%，摧毀敵方軍備庫存'],
+     ['戰略轟炸',0.85,1.1,'制空評分 −15%，空損 +10%，摧毀敵方補給庫存'],
      ['近距支援',0.9,1.15,'制空評分 −10%，空損 +15%，支援陸上攻勢']]
 ];
 export class WarCommand extends Campaign {
@@ -83,6 +83,7 @@ export class WarCommand extends Campaign {
                 const gear=Math.min(c.stock,row.loss*(sea?4:3));
                 c[unit]=Math.max(0,c[unit]-row.loss);
                 c.stock-=gear;
+                c.kits[index]=Math.max(0,c.kits[index]-row.loss/(sea?6:8));
                 c.casualties+=row.loss*(sea?.24:.14);
                 for(const wear of [c.weekWear,c.wear]){wear[index]+=row.loss;wear[4]+=gear;}
                 const foes=this.foes(i),sum=foes.reduce((s,j)=>s+force[j][k],0);
@@ -113,7 +114,7 @@ export class WarCommand extends Campaign {
         const report=results[own].map((r,k)=>{
             const hit=this.foes(own).reduce((s,j)=>s+results[j][k].loss*force[own][k]/Math.max(.01,this.foes(j).reduce((x,v)=>x+force[v][k],0)),0);
             r.hit=hit;
-            const resource=k<5?'燃料':'軍備';
+            const resource=k<5?'燃料':'補給';
             return sectors[k]+' '+this.missionList(k)[r.n][0]+' · 我損 '+r.loss.toFixed(2)+'／敵損 '+hit.toFixed(2)+' · '+resource+' 敵損 '+r.damage.toFixed(1)+'／我損 '+r.received.toFixed(1);
         });
         this.airSeaLog.unshift({date:this.date(),report});

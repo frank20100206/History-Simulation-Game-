@@ -1,3 +1,4 @@
+import {theater,paint,viewRegion} from './spectator.js';
 import {majors,countries} from '../data/countries.js';
 
 let worker;
@@ -9,9 +10,9 @@ function stop(){
     worker=null;
     lab.busy=false;
 }
-function start(render){
+function start(render,uiCountry){
     stop();
-    Object.assign(lab,{runs:[],busy:true,selected:0,year:9,error:'',date:'1936-01-01',run:1,day:0});
+    Object.assign(lab,{runs:[],busy:true,frame:null,country:uiCountry,paused:false,delay:0,selected:0,year:9,error:'',date:'1936-01-01',run:1,day:0});
     const fail=()=>{stop();lab.error='推演中斷。請重新整理頁面再試，已完成的局數仍可檢視。';render();};
     try{
         const task=new Worker(new URL('../core/observerWorker.js',import.meta.url),{type:'module'});
@@ -27,11 +28,12 @@ function start(render){
                 return;
             }
             Object.assign(lab,d);
+            paint(lab);
             const line=document.getElementById('labPulse'),bar=document.getElementById('labBar');
             if(line)line.textContent=progress();
             if(bar)bar.value=(d.run-1)*3652+d.day;
         };
-        task.postMessage({count:lab.count,strict:lab.strict});
+        task.postMessage({delay:lab.delay,count:lab.count,strict:lab.strict});
     }catch{fail();}
 }
 const progress=()=> '第 '+lab.run+' / '+lab.count+' 局　'+lab.date+'　已完成 '+lab.runs.length+' 局';
@@ -41,8 +43,20 @@ export function labAction(arg,ui,render){
         if(lab.strict!==ui.g.strict){lab.runs=[];lab.strict=ui.g.strict;lab.count=1;}
     }
     if(arg==='cancel')stop();
-    if(lab.busy)return;
-    if(arg==='start')start(render);
+    if(lab.busy){
+        if(arg.startsWith('see'))lab.country=arg.slice(3);
+        if(arg.startsWith('view'))viewRegion(+arg.slice(4));
+        if(arg==='pause'||arg.startsWith('rate')){
+            if(arg==='pause')lab.paused=!lab.paused;
+            else lab.delay=Number(arg.slice(4));
+            worker.postMessage({control:true,paused:lab.paused,delay:lab.delay});
+            document.querySelector('[data-a="lab:pause"]').textContent=lab.paused?'繼續':'暫停';
+            for(const b of document.querySelectorAll('[data-a^="lab:rate"]'))b.classList.toggle('on',b.dataset.a==='lab:rate'+lab.delay);
+        }
+        paint(lab);
+        return;
+    }
+    if(arg==='start')start(render,ui.g.player);
     if(arg==='mode'){lab.strict=!lab.strict;lab.count=1;lab.runs=[];lab.error='';}
     if(arg.startsWith('count'))lab.count=Number(arg.slice(5));
     if(arg.startsWith('run'))lab.selected=Number(arg.slice(3));
@@ -57,12 +71,14 @@ function grid(headers,rows){
     return '<div class="labGrid"><table><thead><tr>'+headers.split(' ').map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+
         rows.map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
 }
-export function labView(btn){
+export function labView(btn,inked){
     const pick=(a,label,on)=>btn('lab:'+a,label,on?'on':'');
     const n=lab.runs.length;
-    if(lab.busy)return '<div class="lab"><h3>七國全自動推演 · '+(lab.strict?'嚴格史實':'自由發展')+'</h3><p id="labPulse">'+progress()+'</p>'+
-        '<progress id="labBar" max="'+(3652*lab.count)+'" value="'+((lab.run-1)*3652+lab.day)+'"></progress><p>每週結算戰線與海空任務，每月由 AI 決策。停止會保留已跑完的局數。</p>'+btn('lab:cancel','停止推演')+'</div>';
-    let html='<div class="lab"><p>1936 年元旦至 1945 年底，七大國全由 AI 操作。獨立推演，不覆寫存檔。</p>'+
+    if(lab.busy)return '<div class="lab liveLab"><div class="watchTop"><strong id="labPulse">'+progress()+'</strong>'+
+        btn('lab:pause','暫停')+pick('rate800','慢速',false)+pick('rate300','標準',false)+pick('rate0','最快',true)+btn('lab:cancel','停止推演')+'</div>'+
+        '<progress id="labBar" max="'+(3652*lab.count)+'" value="0"></progress>'+theater(btn,inked)+
+        '<small>每週更新 · 點領土切換觀察國，拖曳平移、滾輪縮放。金點為本國交戰，紅點為其他戰線。停止後保留完整局數。</small></div>';
+    let html='<div class="lab"><p>1936 年元旦至 1945 年底，七大國全由 AI 操作。開始後可在地圖上切換觀察國，查看交戰狀態與已選國策，不覆寫存檔。</p>'+
         pick('mode','嚴格史實 · '+(lab.strict?'開':'關'),lab.strict)+
         (lab.strict?'':[1,3,5,10].map(x=>pick('count'+x,x+' 局',lab.count===x)).join(''))+
         btn('lab:start',n?'重新推演':'開始測試','solid')+

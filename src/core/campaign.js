@@ -81,11 +81,11 @@ export class Campaign extends TradeState {
         return '';
     }
     orderText(id,attack){
-        if(id==='italy')return attack?'消耗 10 軍備支援義大利，義大利對英宣戰，開闢北非戰線。':'保留軍備，穩定 +2，不要求義大利參戰。';
+        if(id==='italy')return attack?'消耗 10 補給支援義大利，義大利對英宣戰，開闢北非戰線。':'保留補給，穩定 +2，不要求義大利參戰。';
         if(id==='pearl')return attack?'消耗 10 燃料、對美宣戰。美艦隊 −18%、美方額外支持 +10，日本 60 天內西太平洋制海貢獻 +20%。':'不主動對美宣戰，穩定 +3，放棄奇襲機會。';
-        if(!attack)return '穩定 +2、軍備 +10，放棄本次攻勢。';
+        if(!attack)return '穩定 +2、補給 +10，放棄本次攻勢。';
         const effect=seaActions.includes(id)?'對應海區制海貢獻 +20%':id==='eagle'?'歐洲制空貢獻 +20%':id==='evac'?'烏拉爾新建軍廠一座':id==='dynamo'?'回收 5 萬人力':id==='korps'?'義軍獲援 4 師，北非推進 +20%':byId(id)[6].split(' ').map(r=>area[r].name).join('、')+'推進 +20%';
-        return '消耗 10 軍備，'+effect+(['evac','dynamo'].includes(id)?'':'，持續 60 天');
+        return '消耗 10 補給，'+effect+(['evac','dynamo'].includes(id)?'':'，持續 60 天');
     }
     canSpend(id){
         const c=this.nations[byId(id)[1]];

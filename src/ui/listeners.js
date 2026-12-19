@@ -78,7 +78,7 @@ export function bindListeners({loadLocal,loadFile}){
     function run(cmd) {
         const [op, arg, recipient] = cmd.split(':');
         if(ui.popup==='notices'&&!['autoSlow','pauseFocus','pauseIntel','pauseFall','toggle','notices'].includes(op))ui.popup='';
-        if(op==='lab'){labAction(arg,ui,render);render();return;}
+        if(op==='lab'){labAction(arg,ui,render);if(!lab.busy||arg==='start')render();return;}
         if(ui.popup==='simulation'&&lab.busy)return;
         if(op==='objective')send('concentrate',arg,recipient);
         if(op==='mission')send('assignMission',+arg,+recipient);
@@ -644,6 +644,10 @@ export function bindListeners({loadLocal,loadFile}){
     });
     app.addEventListener('pointerleave', () => tip.hidden = true);
     document.addEventListener('keydown', e => {
+        if(lab.busy){
+            if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();run('lab:pause');}
+            return;
+        }
         if (e.target.tagName === 'INPUT')
             return;
         if (e.key === 'Escape') {

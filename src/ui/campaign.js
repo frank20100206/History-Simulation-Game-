@@ -43,7 +43,7 @@ export function warRoom(g,btn){
             finished.push('<p>'+name+' · '+(r.attack?yes:no)+(r.attack&&days>0&&g.war(a,b)&&!['italy','dynamo','evac'].includes(id)?'　剩 '+days+' 天':'')+'</p><small>'+g.orderText(id,r.attack)+'</small>');
         }else if(g.windowsOpen[id]&&!g.reasonFor(id)){
             available.push('<article>'+name+' · 剩 '+(g.windowsOpen[id]-g.day)+' 天'+label('go',yes)+label('hold',no)+
-                (!g.canSpend(id)?'<small>'+(id==='pearl'?'需要 10 燃料及可用海空軍。':id==='evac'?'需要 10 軍備及烏拉爾建築槽位。':'需要 10 軍備。')+'</small>':'')+'</article>');
+                (!g.canSpend(id)?'<small>'+(id==='pearl'?'需要 10 燃料及可用海空軍。':id==='evac'?'需要 10 補給及烏拉爾建築槽位。':'需要 10 補給。')+'</small>':'')+'</article>');
         }else later.push('<p>'+name+' · '+(g.reasonFor(id)||'下日開放')+'</p>');
     }
     if(['de','su'].includes(a)){

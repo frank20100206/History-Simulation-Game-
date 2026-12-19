@@ -1,7 +1,9 @@
+import {consumption,manufacture} from './supply.js';
+const edges=new Map(regions.map(r=>[r.id,links.filter(pair=>pair.includes(r.id))]));
 import {historyDay,strictFocus,historicalAssault,historicalOrders} from './historyAI.js';
 import { WarCommand } from './warCommand.js';
 import { init, ids } from './state.js';
-import { factoryNames, coreTargets, equipmentCost, officers } from '../data/command.js';
+import { factoryNames, coreTargets, officers } from '../data/command.js';
 import { localGovernments, blocs, countries, names, majors } from '../data/countries.js';
 import { strategies, commodities } from '../data/strategies.js';
 import { terrainTable, profile, provinceIndex, routes, regions, links } from '../data/mapData.js';
@@ -526,10 +528,7 @@ export class Game extends WarCommand {
         const total = this.sales(i).reduce((n, t) => n + (t.k === k ? t.qty : 0), 0);
         return qty * Math.min(1, this.exportLimit(i, k) / Math.max(1, total));
     }
-    expansion(i, j, p = this.production(i)) {
-        const extra = [p.steelGap * .35, p.steelGap * .45 + p.chromeGap * .35, p.aluminumGap * .55, p.steelGap * .35 + p.chromeGap * .4][j];
-        return Math.ceil([20, 55, 40, 60][j] * (1 + extra * this.ration(i, j)));
-    }
+    expansion(i,j) { return [8,18,14,20][j]; }
     ration(i, j) {
         const priority = this.nations[i].priority;
         return !priority ? 1 : priority === j + 1 ? .5 : 1.15;
@@ -993,7 +992,7 @@ export class Game extends WarCommand {
         this.setVolume(i, oil);
         if (b)
             this.setVolume(to, loot);
-        const [stock, guns] = move('軍備', a.stock, cap.stock, b?.stock || 0, dest.stock);
+        const [stock, guns] = move('補給', a.stock, cap.stock, b?.stock || 0, dest.stock);
         a.stock = stock;
         if (b)
             b.stock = guns;
@@ -1080,7 +1079,7 @@ export class Game extends WarCommand {
         }
         if (op === 'allocate' && [30, 40, 50, 60, 70].includes(k)) {
             o.allocation = k;
-            label = '軍備分配 ' + k + '%';
+            label = '軍工分配 ' + k + '%';
         }
         if (op === 'trade')
             return this.sign(i, arg, 0, 6);
@@ -1290,7 +1289,7 @@ export class Game extends WarCommand {
             }
             else {
                 const works = this.has(i, 'alt_' + p.key + '_0');
-                this.record('事件', p.title + '章程生效', works ? '聯合生產 · 軍備日產 +12%' : '地方自治 · 佔領穩定壓力減半', '', true);
+                this.record('事件', p.title + '章程生效', works ? '聯合生產 · 補給日產 +12%' : '地方自治 · 佔領穩定壓力減半', '', true);
             }
             return;
         }
@@ -1828,10 +1827,7 @@ export class Game extends WarCommand {
         return true;
     }
     kitRate(i, j, p = this.production(i)) {
-        const c = this.nations[i], raw = [p.steel, p.rubber, p.aluminum, p.tungsten, p.chrome], use = [p.steelUse, p.rubberUse, p.aluminumUse, p.tungstenUse, p.chromeUse];
-        const materials = Math.min(1, ...equipmentCost[j].map((cost, k) => cost ? Math.max(0, c.reserves[k] + raw[k] - use[k]) / cost : 1));
-        const factor = c.priority === j + 1 ? 1.3 : c.priority ? .9 : 1;
-        return materials * factor * Math.min(1.5, Math.max(0, p.stock - p.upkeep)) / [10, 21, 18, 28][j];
+        return p.rates[j];
     }
     trainReason(i, j, p = this.production(i)) {
         const c = this.nations[i];
@@ -1839,8 +1835,7 @@ export class Game extends WarCommand {
         if(treaty?.terms==='demil'&&treaty.end>this.day)return '和平條約限制擴軍';
         if (c.trainUntil > this.day)
             return '整訓中，剩 ' + (c.trainUntil - this.day) + ' 天';
-        if (p.short || p.upkeep + [.02, .06, .056, .054][j] > p.stock)
-            return '軍工無法負擔新增維護費';
+        if (p.short)return '彈藥與軍事補給不足';
         if (c.kits[j] < 1)
             return '裝備未齊，至少需要一批';
         if (j && c.fuel < 5)
@@ -1848,8 +1843,8 @@ export class Game extends WarCommand {
         if (c.men < [3, .66, .56, .72][j] || p.thin)
             return '兵源不足';
         if (c.stock < this.expansion(i, j, p))
-            return '軍備不足';
-        return equipmentCost[j].some((n, k) => c.reserves[k] < n) ? '原料庫存不足' : '';
+            return '整訓補給不足';
+        return '';
     }
     mobilize(k, i = this.player, site = this.site(i)) {
         const c = this.nations[i];
@@ -1865,7 +1860,6 @@ export class Game extends WarCommand {
             const j = [2, 3, 6, 7].indexOf(k), cost = this.expansion(i, j), amount = [5, 3, 4, 3][j];
             if (this.trainReason(i, j))
                 return false;
-            equipmentCost[j].forEach((n, k) => c.reserves[k] -= n);
             c.kits[j] -= 1;
             c.trainUntil = this.day + [10, 21, 18, 28][j];
             if (j)
@@ -1962,13 +1956,13 @@ export class Game extends WarCommand {
         const blockade = i === 'uk' && this.activeOp('lion', 1) ? 3 : i === 'jp' && this.activeOp('olympic', 1) ? 4 : 0;
         const net = oil - burn - blockade, gap = c.fuel <= 0 && net < 0 ? Math.min(1, -net / Math.max(.001, burn + blockade)) : 0, fuel = 1 - .9 * gap;
         const used = tradeCost + (o.works >= 0 ? 4 : 0), available = Math.max(0, v - used);
-        const demand = m * o.allocation / 50 * (c.econ ? 1.35 : 1);
-        const steelUse = demand * .65, rubberUse = demand * .08, aluminumUse = demand * .25;
-        const tungstenUse = (c.armor >= 2 || c.infantry >= 2 || c.fighter >= 2 || c.ship >= 2) ? demand * .06 : 0;
-        const chromeUse = (c.tanks + c.navy) * .04;
-        const [steelGap, rubberGap, aluminumGap, tungstenGap, chromeGap] = [steelUse, rubberUse, aluminumUse, tungstenUse, chromeUse].map((d, k) => d ? Math.max(0, 1 - ([steel, rubber, aluminum, tungsten, chrome][k] + c.reserves[k]) / d) : 0);
-        const industrial = Math.max(.05, (1 - .75 * steelGap) * (1 - .3 * rubberGap) * (1 - .3 * aluminumGap) * (1 - .25 * tungstenGap) * (1 - .25 * chromeGap));
         const stores = this.storage(i, holdings);
+        const capacity = (this.legacy(i, 0) ? 1.12 : 1) * (this.has(i, 'autarky') ? 1.15 : 1) * m * output * (c.econ ? 1.35 : 1) * .1 * (o.allocation / 50) * (o.staff[0] === 2 ? 1.15 : 1) * (i === 'jp' && this.activeOp('olympic', 1) ? .65 : 1);
+        const {upkeep,tempo}=consumption(this,i,c,orders.upkeep);
+        const bonus=this.activeOp('typhoon',1,i)?1:0;
+        const {stock,short,rates,industrial,used:[steelUse,rubberUse,aluminumUse,tungstenUse,chromeUse],
+            gaps:[steelGap,rubberGap,aluminumGap,tungstenGap,chromeGap]}=
+            manufacture(c,stores,[steel,rubber,aluminum,tungsten,chrome],capacity,upkeep,bonus);
         const sales = [steel, rubber, aluminum, tungsten, chrome].map((n, k) => {
             const net = n - [steelUse, rubberUse, aluminumUse, tungstenUse, chromeUse][k];
             return c.sellSurplus ? Math.max(0, Math.min(this.marketDemand(i,k+1),net, c.reserves[k] + net - .9 * stores.raw)) : 0;
@@ -1979,11 +1973,9 @@ export class Game extends WarCommand {
         const extraWork = Math.min(5, offeredUnits / 5);
         exportWork += extraWork;
         const build = (rule === 'works' ? 1.18 : 1) * (available + exportWork) * output * (c.econ ? .85 : 1) * (2 - o.allocation / 50) * (1 + o.tech[1] * .05) * (o.staff[1] === 0 ? 1.12 : 1) * (o.staff[0] === 2 ? .9 : 1);
-        const stock = (this.legacy(i, 0) ? 1.12 : 1) * (this.has(i, 'autarky') ? 1.15 : 1) * industrial * m * output * (c.econ ? 1.35 : 1) * .1 * (o.allocation / 50) * (o.staff[0] === 2 ? 1.15 : 1) * (i === 'jp' && this.activeOp('olympic', 1) ? .65 : 1);
-        const pop = this.population(i), upkeep = ((c.army - c.tanks) * .004 + c.tanks * .020 + c.air * .014 + c.navy * .018) * orders.upkeep;
-        const short = upkeep > 0 ? Math.max(0, 1 - stock / upkeep) : 0, thin = c.men < pop.active * .1;
+        const pop=this.population(i), thin=c.men<pop.active*.1;
         const men = Math.min(c.reserve, c.casualties, people * .00024 * (c.draft ? 2 : 1));
-        return { stores, sales, extraWork, incoming, outgoing, steelGap, rubberGap, aluminumGap, tungstenGap, chromeGap, tungstenUse, chromeUse, tungsten, chrome, exportWork, exportOil: outgoing[0], available, used, industrial, steel, rubber, aluminum, steelUse, rubberUse, aluminumUse, synthetic, imports: incoming[0], pop, upkeep, short, thin, net, burn, gap, blockade, v, m, people, oil, materials, supply, need, fuel, build, stock, men, pp: (rule === 'cabinet' ? .35 : rule === 'pact' ? .15 * partners : 0) + 1.1 * this.character(i).pp * st * (o.staff[0] === 0 ? 1.15 : 1) + this.mod(i, 'pp'), output };
+        return { capacity,tempo,rates,stores, sales, extraWork, incoming, outgoing, steelGap, rubberGap, aluminumGap, tungstenGap, chromeGap, tungstenUse, chromeUse, tungsten, chrome, exportWork, exportOil: outgoing[0], available, used, industrial, steel, rubber, aluminum, steelUse, rubberUse, aluminumUse, synthetic, imports: incoming[0], pop, upkeep, short, thin, net, burn, gap, blockade, v, m, people, oil, materials, supply, need, fuel, build, stock, men, pp: (rule === 'cabinet' ? .35 : rule === 'pact' ? .15 * partners : 0) + 1.1 * this.character(i).pp * st * (o.staff[0] === 0 ? 1.15 : 1) + this.mod(i, 'pp'), output };
     }
     daily(i) {
         this.officeDay(i);
@@ -1995,7 +1987,7 @@ export class Game extends WarCommand {
         c.pp += p.pp;
         c.men += p.men;
         c.reserve = Math.max(0, c.reserve - p.men);
-        c.stock = Math.max(0, Math.min(p.stores.stock, c.stock + p.stock - p.upkeep + (this.activeOp('typhoon', 1, i) ? 1 : 0)));
+        c.stock = Math.max(0, Math.min(p.stores.stock, c.stock + p.stock - p.upkeep));
         const work = Math.max(0, p.build - c.debt);
         c.debt = Math.max(0, c.debt - p.build);
         const project = (c.projects ??= [])[0];
@@ -2026,7 +2018,7 @@ export class Game extends WarCommand {
         }
         const wartime = this.foes(i).length > 0;
         const refill = this.economicOrders(i).recovery * (1 - .45 * p.rubberGap * this.ration(i, 1) * c.tanks / Math.max(1, c.army));
-        const gain = !c.office.refill || p.short || p.thin ? 0 : Math.min(c.men / .6, c.stock / 8, c.kits[0] * 5, refill * ((wartime ? .004 : .002) * p.m + this.mod(i, 'restore')), Math.max(0, countries[i][6] * (wartime ? 1.7 : 1.25) - c.army));
+        const gain = !c.office.refill || p.short || p.thin ? 0 : Math.min(c.men / .6, Math.max(0,c.stock-14*p.upkeep) / 8, c.kits[0] * 5, refill * ((wartime ? .004 : .002) * p.m + this.mod(i, 'restore')), Math.max(0, countries[i][6] * (wartime ? 1.7 : 1.25) - c.army));
         c.kits[0] = Math.max(0, c.kits[0] - gain / 5);
         c.army += gain;
         c.men = Math.max(0, c.men - gain * .6);
@@ -2227,14 +2219,14 @@ export class Game extends WarCommand {
         }
     }
     frontKey(i, j, sea) { return i + '_' + j + '_' + (sea ? 'sea' : 'land'); }
-    deployments(i) {
+    deployments(i, assess=true) {
         const groups = new Map();
-        for (const [a, b] of links) {
+        for (const [a, b] of assess ? links : this.land(i).flatMap(r=>edges.get(r.id))) {
             const [home, away] = this.owners[a] === i ? [a, b] : [b, a], enemy = this.owners[away];
             if (this.owners[home] !== i || !this.war(i, enemy))
                 continue;
             const sea = routes.some(l => l.includes(a) && l.includes(b)), key = this.frontKey(i, enemy, sea);
-            const order = this.orders[key], threat = this.threat(home);
+            const order = this.orders[key], threat = assess ? this.threat(home) : 0;
             const f = groups.get(key) ?? { key, enemy, sea, lines: 0, home, threat, weight: order?.weight ?? (this.joint[this.nations[i].bloc] === enemy ? 4.5 : 3), mode: order?.mode ?? 0, share: 0 };
             f.lines++;
             if (threat > f.threat) {
@@ -2329,6 +2321,12 @@ export class Game extends WarCommand {
         });
         for (const i of Object.keys(count))this.commandWeek(i);
         const weekSupply = Object.fromEntries(Object.keys(count).map(i => [i, this.production(i)]));
+        // 在交戰接觸線上的現役部隊每週換修耗件，待命時免扣。
+        for(const [i,p] of Object.entries(weekSupply)){
+            const c=this.nations[i],work=Math.max(0,p.tempo-.6)*7;
+            const parts=[(c.army-c.tanks)*.00025,c.tanks*.001,c.air*.001,c.navy*.0007];
+            c.kits=c.kits.map((n,k)=>Math.max(0,n-parts[k]*work));
+        }
         const forces = Object.fromEntries(Object.keys(count).map(i => [i, this.power(i)]));
         const positions = new Map(Object.keys(count).flatMap(i => this.deployments(i).map(f => [f.key, f])));
         for(const f of positions.values()){
@@ -2379,8 +2377,8 @@ export class Game extends WarCommand {
                 const factors = [
                     ['海空支援',1+(this.sorties[u]?.[z]?.support||0)], ['戰線姿態',[1,.85,0,1.18][position(u).mode]], ['將領',this.commandRate(u,dest,sea)],
                     ['歷史行動',this.theaterRate(u,dest)], ['戰爭支持',this.wsMult(u)], ['協同',joint],
-                    ['軍備',1-.3*p.short], ['兵源',p.thin?.85:1], ['裝甲缺油',1-.95*p.gap*c.tanks/c.army],
-                    ['燃料',1-p.gap*(sea?.95:.55)], ['維護',1-.55*p.short], ['空優',!sea && control>=60?1.06:1],
+                    ['彈藥與軍事補給',1-.65*p.short], ['兵源',p.thin?.85:1], ['裝甲缺油',1-.95*p.gap*c.tanks/c.army],
+                    ['燃料',1-p.gap*(sea?.95:.55)], ['空優',!sea && control>=60?1.06:1],
                     ['東線後勤',1+(u==='de' && v==='su'?this.mod(u,'push'):0)], ['佔領政策',this.threat(home)>0?recovery(home):1],
                     ['作戰方針與整補',scale], ['季節',sea?1:this.season(dest,u).factor], ['北進',u==='jp'&&v==='su'&&!sea&&this.has(u,'kwan')?1.12:1]
                 ];
@@ -2459,6 +2457,8 @@ export class Game extends WarCommand {
                 const share = c.tanks / Math.max(.001, c.army);
                 const gear = Math.min(c.stock, loss * (2 + share * 5));
                 c.stock -= gear;
+                // 受損車輛消耗庫存零件，與陣亡人員、彈藥損失分開結算。
+                c.kits[1]=Math.max(0,c.kits[1]-loss*share/6);
                 [loss * (1 - share), loss * share, 0, 0, gear].forEach((v, k) => { c.weekWear[k] += v; c.wear[k] += v; });
                 c.tanks = Math.max(0, c.tanks - loss * share);
                 c.army = Math.max(0, c.army - loss);
@@ -2850,7 +2850,7 @@ export class Game extends WarCommand {
     decisions() {
         const a = this.player, c = this.nations[a];
         const out = [
-            ['空中協同演習 · 30 天制空貢獻 +20%，需 5% 燃料、10 軍備' + (c.airDrill > this.day ? '（剩 ' + (c.airDrill - this.day) + ' 天）' : ''), 45, c.airDrill <= this.day && c.air > 0 && c.fuel >= 5 && c.stock >= 10, () => { c.airDrill = this.day + 30; c.fuel -= 5; c.stock -= 10; }],
+            ['空中協同演習 · 30 天制空貢獻 +20%，需 5% 燃料、10 補給' + (c.airDrill > this.day ? '（剩 ' + (c.airDrill - this.day) + ' 天）' : ''), 45, c.airDrill <= this.day && c.air > 0 && c.fuel >= 5 && c.stock >= 10, () => { c.airDrill = this.day + 30; c.fuel -= 5; c.stock -= 10; }],
             ['更新裝甲與步砲世代', 60, c.armor < 3 || c.infantry < 3, () => { c.armor = Math.min(3, c.armor + 1); c.infantry = Math.min(3, c.infantry + 1); }]
         ];
         if (a === 'us')
@@ -2889,7 +2889,7 @@ export class Game extends WarCommand {
         if (!this.active(i))
             return 0;
         const c = this.nations[i], p = this.production(i);
-        return (i === 'cn' && this.has(i, 'rectify') && !this.has(i, 'incorporate') ? (this.has(i, 'unifyStaff') ? .95 : .90) : 1) * (c.command[0] ? 1.08 : 1) * (1 - .45 * p.short) * this.efficiency(i) * (1 - c.office.fatigue * .002) * (c.army - c.tanks + c.tanks * 1.8 * (1 - .95 * p.gap) + .12 * (c.navy + c.air) * p.fuel) * Math.min(1.1, p.supply / Math.max(1, p.need)) * (1 + .035 * (c.armor * (c.armor >= 2 ? 1 - .5 * p.tungstenGap : 1) + c.infantry * (c.infantry >= 2 ? 1 - .5 * p.tungstenGap : 1))) * (.85 + Math.min(.25, p.m / 160)) * (c.stock < 5 ? .75 : 1) * (c.bloc === 5 ? 1.15 : 1);
+        return (i === 'cn' && this.has(i, 'rectify') && !this.has(i, 'incorporate') ? (this.has(i, 'unifyStaff') ? .95 : .90) : 1) * (c.command[0] ? 1.08 : 1) * (1 - .45 * p.short) * this.efficiency(i) * (1 - c.office.fatigue * .002) * (c.army - c.tanks + c.tanks * 1.8 * (1 - .95 * p.gap) + .12 * (c.navy + c.air) * p.fuel) * Math.min(1.1, p.supply / Math.max(1, p.need)) * (1 + .035 * (c.armor * (c.armor >= 2 ? 1 - .5 * p.tungstenGap : 1) + c.infantry * (c.infantry >= 2 ? 1 - .5 * p.tungstenGap : 1))) * (.85 + Math.min(.25, p.m / 160)) * (c.bloc === 5 ? 1.15 : 1);
     }
     friendly(a, b) { return !!this.nations[a].bloc && this.nations[a].bloc === this.nations[b].bloc; }
     rel(a, b) { return this.relations[pair(a, b)] ?? (this.friendly(a, b) ? 55 : 0); }
@@ -3193,6 +3193,12 @@ export class Game extends WarCommand {
             }
             if(majors.includes(i)){
                 const p=this.production(i);
+                if(c.pp>=110&&p.available>=4&&c.contracts.length<3){
+                    const k=c.reserves.findIndex((n,k)=>n<15&&[p.steel,p.rubber,p.aluminum,p.tungsten,p.chrome][k]<1);
+                    if(k>=0)for(const j of ids){
+                        if(i!==j&&j!==this.player&&this.active(j)&&this.rel(i,j)>=0&&this.supplyLeft(j,k+1)>=2&&this.sign(i,j,k+1,2))break;
+                    }
+                }
                 if(p.net<0&&c.pp>=80&&c.projects.length<2)this.mobilize(8,i);
                 if(c.office.research<0&&c.pp>=75&&p.net<0)this.study(i,2);
                 if(this.foes(i).length){

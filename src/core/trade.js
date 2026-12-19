@@ -7,7 +7,7 @@ export const deals = {
     normal: ['一般貿易',180,0,'隨市場調整，每 3 單位占用 1 民廠。'],
     long: ['長期資源協定',365,20,'好感 20，鎖定簽約價格與出口配額，仍受禁運及運輸損失影響。'],
     pact: ['互不侵犯暨貿易',365,35,'好感 40、雙方信用 45，簽訂一年互不侵犯，免除陣營限額。解約不解除互不侵犯。'],
-    barter: ['軍備換物資',120,0,'好感 10，以軍備付款，每 3 單位每日交換 1 軍備，隨價格調整。'],
+    barter: ['補給換物資',120,0,'好感 10，以補給付款，每 3 單位每日交換 1 補給，隨價格調整。'],
     aid: ['盟友租借援助',90,0,'盟友間免民廠費。請求援助須好感 60、信用 50，限每日 3 單位。主動援助由提供國支付政治點。'],
     transit: ['中立國轉口',90,20,'經友好中立國轉運，運費加五成，只可繞過陣營限額，無法繞過交戰或明令禁運。']
 };
@@ -106,7 +106,7 @@ export class TradeState extends CampaignState {
         const route=this.route(i,j,t.via);
         const reason=t.reason||(this.nations[i].contracts.some(x=>x.source===j&&x.k===k)?'同資源協議已存在':
             qty>max?'供應量或配額不足':this.nations[t.payer].pp<t.cost?'簽約方政治點不足':
-            fee&&this.production(i).available<fee+1?'買方須保留 1 座民廠':arms>this.nations[i].stock?'買方軍備不足':'');
+            fee&&this.production(i).available<fee+1?'買方須保留 1 座民廠':arms>this.nations[i].stock?'買方補給不足':'');
         return {...t,reason,max,fee,arms,route};
     }
     sign(i,j,k,qty,kind='normal'){
@@ -125,7 +125,7 @@ export class TradeState extends CampaignState {
     flow(i,t){
         const j=t.source,kind=t.kind||'normal',q=this.terms(i,j,t.k,kind,t);
         const road=this.route(i,j,q.via);
-        if(t.unpaid)q.reason='軍備不足，暫停交換';
+        if(t.unpaid)q.reason='補給不足，暫停交換';
         const dispatched=q.reason?0:this.delivery(j,t.k,Math.min(q.quota,t.qty));
         const units=dispatched*road.rate;
         const price=units*q.price/3;
