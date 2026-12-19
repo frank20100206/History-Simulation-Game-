@@ -29,7 +29,7 @@ export function awards(g){
 }
 export function alternative(g,btn){
     const i=g.player,alt=g.commanders[i]?staff[i]:reserveStaff[i];
-    return btn('commissionAlt','改任 '+alt[0]+' · '+alt[1]+' ／ '+alt[4]+'推進 +'+Math.round(alt[3]*100)+'% · 30 政治點','choice',g.nations[i].pp<30)+
+    return btn('commissionAlt',(g.nations[i].command[0]?'改任 ':'任命 ')+alt[0]+' · '+alt[1]+' ／ '+alt[4]+'推進 +'+Math.round(alt[3]*100)+'% · 30 政治點','choice',g.nations[i].pp<30)+
         '<small>每累積 8 週戰線經驗，推進或海空貢獻 +1%，最高 +5%。陸軍經驗隨人保留。</small>';
 }
 export function warRoom(g,btn){

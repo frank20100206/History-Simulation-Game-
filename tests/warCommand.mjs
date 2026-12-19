@@ -1,0 +1,88 @@
+import assert from 'node:assert/strict';
+import {Game} from '../src/core/game.js';
+import {serialize,readCampaign} from '../src/core/state.js';
+import {dispatch} from '../src/core/actions.js';
+const start=()=>{
+    const g=new Game();
+    g.player='jp';
+    g.day=7;
+    g.declare('jp','cn',false);
+    return g;
+};
+const crisis=()=>{
+    const g=start();
+    g.alert=90;
+    g.gains.jp=[1,2,3,4,5];
+    g.checkCrisis();
+    assert.ok(g.crisis.signers.length>=2);
+    assert.ok(!g.crisis.signers.includes('de'));
+    return g;
+};
+const base=start(),attack=start();
+dispatch(attack,{type:'concentrate',args:['jp_cn_land','nc']});
+base.weekly();
+attack.weekly();
+assert.ok(attack.fronts['nc:man']<base.fronts['nc:man']);
+assert.ok(attack.fronts['cha:man']>base.fronts['cha:man']);
+assert.ok(attack.nations.jp.weekWear[2]>0&&attack.nations.jp.weekWear[3]>0);
+assert.equal(attack.sorties.jp[5].loss,0);
+assert.equal(attack.sorties.jp[0].deployed,0);
+assert.equal(attack.nations.jp.control[5],50);
+for(const k of [3,6]){
+    const g=start();
+    g.nations.jp.air=g.nations.jp.navy=28;
+    dispatch(g,{type:'assignMission',args:[k,2]});
+    g.weekly();
+    const r=g.sorties.jp[k];
+    assert.ok(r.damage>0);
+    assert.equal(r.damage,g.sorties.cn[k].received);
+    assert.equal(readCampaign(serialize(g),Game).task('jp',k),2);
+    const shield=start();
+    shield.nations.jp.air=shield.nations.jp.navy=28;
+    shield.nations.cn.control[k]=20;
+    shield.assignMission(k,2);
+    shield.weekly();
+    assert.ok(Math.abs(shield.sorties.jp[k].damage/r.damage-.3)<.001);
+    g.assignMission(k,3);
+    g.weekly();
+    assert.ok(g.sorties.jp[k].support>0);
+}
+const defense=start();
+defense.alert=95;
+defense.gains.cn=[1,2,3,4,5];
+defense.checkCrisis();
+assert.equal(defense.crisis,null);
+const saved=crisis();
+saved.tick();
+assert.equal(saved.day,7);
+saved.answerDemand('later');
+const accepted=readCampaign(serialize(saved),Game);
+accepted.declare('us','jp',false);
+accepted.answerDemand('yes');
+assert.equal(accepted.war('jp','cn'),false);
+assert.equal(accepted.cease['cn:jp'],187);
+assert.ok(accepted.war('jp','us'));
+accepted.declare('jp','cn',false);
+assert.equal(accepted.war('jp','cn'),false);
+for(const choice of ['no','timeout']){
+    const g=crisis();
+    const signers=g.crisis.signers.filter(i=>i!=='uk');
+    g.pacts['jp:uk']=200;
+    if(choice==='no')g.answerDemand('no');
+    else {g.answerDemand('later');g.day=21;g.checkCrisis();}
+    assert.equal(g.crisis,null);
+    assert.ok(!g.war('jp','uk'));
+    for(const j of signers)assert.ok(g.war('jp',j),j);
+}
+const withdrew=crisis();
+withdrew.peace('jp','cn');
+withdrew.checkCrisis();
+assert.equal(withdrew.crisis,null);
+const old=JSON.parse(serialize(start()));
+for(const field of ['crisis','deadlines','aggressors','airSeaLog','objectives','sorties'])delete old[field];
+delete old.nations.jp.tasks;
+const restored=readCampaign(JSON.stringify(old),Game);
+restored.weekly();
+assert.equal(restored.task('jp',3),0);
+assert.deepEqual(restored.expansionRisk('jp').wars,[]);
+console.log('主攻調兵、海空戰果、攔截護航、聯合干預與舊存檔測試通過');

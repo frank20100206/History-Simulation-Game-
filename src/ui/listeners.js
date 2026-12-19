@@ -1,4 +1,5 @@
 import { factoryNames } from '../data/command.js';
+import {lab,labAction} from './lab.js';
 import { Game, ids } from '../core/game.js';
 import { strategies, commodities } from '../data/strategies.js';
 import { profile, routes } from '../data/mapData.js';
@@ -77,6 +78,12 @@ export function bindListeners({loadLocal,loadFile}){
     function run(cmd) {
         const [op, arg, recipient] = cmd.split(':');
         if(ui.popup==='notices'&&!['autoSlow','pauseFocus','pauseIntel','pauseFall','toggle','notices'].includes(op))ui.popup='';
+        if(op==='lab'){labAction(arg,ui,render);render();return;}
+        if(ui.popup==='simulation'&&lab.busy)return;
+        if(op==='objective')send('concentrate',arg,recipient);
+        if(op==='mission')send('assignMission',+arg,+recipient);
+        if(op==='ultimatum')ui.popup='ultimatum';
+        if(op==='demand'){send('answerDemand',arg);ui.popup='';ui.speed=0;}
         if(op==='pauseFocus')ui.pauseFocus=!ui.pauseFocus;
         if(op==='autoSlow')ui.autoSlow=!ui.autoSlow;
         if(op==='slow')ui.slow=!ui.slow;
@@ -673,7 +680,7 @@ export function bindListeners({loadLocal,loadFile}){
     setInterval(() => {
         const deciding=!ui.fastOrders&&Object.keys(ui.g.windowsOpen).length>0;
 
-        if(ui.g.councils.length)return;
+        if(ui.g.councils.length||ui.g.crisis&&!ui.g.crisis.seen)return;
         if (document.activeElement?.matches("aside input,aside select") || pointers.size || !ui.playing || !ui.speed || ui.popup || ui.g.intelInbox.length || ui.g.pending >= 0 || !ui.g.active(ui.g.player) || app.matches(':active'))
             return;
         elapsed+=50;
@@ -685,7 +692,7 @@ export function bindListeners({loadLocal,loadFile}){
         send('tick');
         slowForWar();
         if(ui.pauseFocus&&player.done.length>done){ui.speed=0;say('國策完成，已暫停');}
-        if(ui.g.councils.length)ui.speed=0;
+        if(ui.g.councils.length||ui.g.crisis&&!ui.g.crisis.seen)ui.speed=0;
         else if(offered().length>count){ui.popup='plans';ui.speed=0;}
         else if(ui.g.civilChoice==='pending'||ui.g.bulletins.length||ui.g.opQueue.length||ui.g.dualPending||ui.g.extras.length||ui.g.vote||ui.g.revolt||ui.g.pending>=0||!ui.g.active(ui.g.player))ui.speed=0;
         render(true);

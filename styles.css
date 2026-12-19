@@ -599,3 +599,24 @@ body{background-color:#14231f}
 .frontReports summary b{color:#285344;font-size:15px}
 .frontReports summary small{color:#873f23;font-size:13px}
 .frontReports p{border-top:1px dotted #907f5d;padding-top:7px}
+
+.taskOrders{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:6px}
+.taskOrders button{text-align:left;padding:10px;font-size:15px;white-space:normal}
+.taskOrders button small{display:block;font-size:12px;margin-top:5px;line-height:1.6;color:inherit}
+.playing .modal .taskOrders button.on,.sortieSummary{background:#263f37;color:#f6e1ad;border:1px solid #93713c}
+.sortieSummary{padding:10px 14px;line-height:1.7}
+
+/* 戰史推演檔案 */
+.lab button{margin:2px}
+.lab progress{display:block;width:100%;height:16px;accent-color:#385843}
+.labGrid{overflow:auto;border:1px solid #957b54;margin:10px 0}
+.labGrid table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.labGrid th,.labGrid td{white-space:nowrap;text-align:right;padding:6px 9px}
+.labGrid th{background:#303f34;color:#fae8b9}
+.labGrid th:first-child,.labGrid td:first-child{text-align:left}
+.labGrid tbody tr:nth-child(even){background:#795a2712}
+.labGrid tbody tr:hover{background:#c1a56566}
+.labTerritory{display:flex;flex-wrap:wrap;gap:5px}
+.labTerritory span{padding:5px 8px;background:#faecca80;border:1px solid #a1885d}
+.labTerritory b{color:#405440;margin-left:4px}
+[data-a="lab:open"]{color:#ffe3a8;background:#364e41}

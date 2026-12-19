@@ -1,5 +1,5 @@
 // 可序列化的玩家指令，呼叫端負責更新畫面。
-const commands = new Set(["draft","ratify","chooseOrder","commissionAlt","collective","appoint","resolveCivil","equip","negotiateEast","federate","sponsor","releaseLand","withdraw","startStrategy","stopStrategy","integrate","sanction","sign","mobilize","exitBloc","answerDual","launch","repair","policyChange","rename","officeAction","issue","updateModifiers","note","choose","decide","consent","delegateNews","agitation","reform","assign","diplomacy","record","act","start","resolve","tick"]);
+const commands = new Set(["answerDemand","assignMission","concentrate","draft","ratify","chooseOrder","commissionAlt","collective","appoint","resolveCivil","equip","negotiateEast","federate","sponsor","releaseLand","withdraw","startStrategy","stopStrategy","integrate","sanction","sign","mobilize","exitBloc","answerDual","launch","repair","policyChange","rename","officeAction","issue","updateModifiers","note","choose","decide","consent","delegateNews","agitation","reform","assign","diplomacy","record","act","start","resolve","tick"]);
 export function dispatch(g, {type, args = []}) {
     if (commands.has(type)) return g[type](...args);
     const [arg,target] = args;

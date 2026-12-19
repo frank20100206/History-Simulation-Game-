@@ -1,4 +1,5 @@
 import {leader,portrait} from './leaders.js';
+import {lab,labView} from './lab.js';
 import {remember,awards,alternative,warRoom,councilView} from './campaign.js';
 import { deals } from '../core/trade.js';
 import { factoryNames, commandEffects, officers, equipmentCost } from '../data/command.js';
@@ -293,7 +294,7 @@ async function essay() {
 
 const tabs = ['國家', '國策', '經濟', '外交', '科技', '軍事', '情報', '決議', '領土', '統計'];
 
-const tabOrder = [0, 1, 4, 2, 5, 3, 6, 7, 8, 9];
+const tabOrder = [0, 1, 4, 2, 5, 3, 6, 7, 8];
 
 const deskMarks = ['M2 9L12 3L22 9ZM3 21H21M5 10V18M10 10V18M14 10V18M19 10V18M3 18H21', 'M9 2H15V8H9ZM12 8V12M5 15V12H19V15M2 15H8V21H2ZM16 15H22V21H16Z', 'M3 21V4H7L8 12L14 8V12L21 8V21ZM6 17H9M12 17H15', 'M3 12A9 9 0 1 0 21 12A9 9 0 1 0 3 12M3 12H21M12 3Q4 12 12 21Q20 12 12 3', 'M8 3H16M10 3V10L4 20H20L14 10V3M8 14H16', 'M12 2L21 6V11Q21 18 12 22Q3 18 3 11V6ZM8 13L12 9L16 13', 'M2 12Q12 -2 22 12Q12 26 2 12ZM8 12A4 4 0 1 0 16 12A4 4 0 1 0 8 12', 'M5 3H19V21H5ZM9 8H15M9 12H15M9 16H13', 'M2 5L9 2L15 5L22 2V19L15 22L9 19L2 22ZM9 2V19M15 5V22', 'M3 2V21H22M8 18V10M13 18V4M18 18V8'];
 
@@ -339,7 +340,7 @@ function sidebar() {
     const panels = [
         () => dossier(), () => '',
         () => k===3?officePanel(3):domestic(),
-        () => foreign(),
+        () => pressureDesk()+foreign(),
         () => k===0?officePanel(1):k===1?climatePanel():section('裝備與世代', units.map((u, k) => '<p>' + u + '　' + profiles[i][k + 1] + ' · ' + phases[Math.min(3, [c.infantry, c.armor, c.fighter, c.ship][k])] + '</p>').join('')),
         () => domestic(),
         () => k===0?agency():k===1?localRule(ui.agencyTarget, true):section('情報檔案', ui.g.archive.filter(e => e.group === '情報').reverse().map(e => section(e.date + ' ' + e.title, e.body)).join('') || '尚未收到回報'),
@@ -367,6 +368,13 @@ function activeLine(key) {
     return d ? d.name + ' · ' + (ui.g.directives[key].end - ui.g.day) + ' 天' : ui.g.restUntil[key] > ui.g.day ? '重整 · ' + (ui.g.restUntil[key] - ui.g.day) + ' 天' : '無方針';
 }
 
+function objectivePanel(f){
+    const g=ui.g,targets=g.objectivesFor(g.player,f.key),goal=g.objectives[f.key];
+    const extra=targets[goal]||0;
+    return '<h3>主攻地區</h3><p>同線兵力按接壤處分配。主攻地區每處權重加倍，其他方向兵力相應減少。下週結算生效。</p>'+
+        btn('objective:'+f.key+':','均分',!extra?'on':'')+
+        Object.entries(targets).map(([id,n])=>btn('objective:'+f.key+':'+id,reg(id).name+' '+ratioText(n*(id===goal?2:1)/(f.lines+extra)),id===goal?'on':'')).join('');
+}
 function strategyPanel() {
     const i = ui.g.player, f = ui.g.deployments(i).find(q => q.key === ui.lineKey);
     if (!f)
@@ -378,7 +386,7 @@ function strategyPanel() {
     }).join('');
     const national = pick(true);
     return '<p>' + countryName(i) + ' 對 ' + countryName(f.enemy) + (f.sea ? ' · 海運' : ' · 陸路') + '　可用政治點 ' + Math.floor(ui.g.nations[i].pp) + '</p><p>我方 ' + activeLine(ui.lineKey) + '　敵方 ' + activeLine(opposite) + '</p>' +
-        lineReport(ui.lineKey) + (active ? '<p>' + effectsOf(active) + '</p>' + btn('standDown', '提前取消 · 不退政治點') : '') +
+        objectivePanel(f)+lineReport(ui.lineKey) + (active ? '<p>' + effectsOf(active) + '</p>' + btn('standDown', '提前取消 · 不退政治點') : '') +
         '<p>同線限一項，同名方針全國共用冷卻。提前取消重整至少 14 天，期間攻守 −20%。戰線消失即結束。敵方補給與維護增幅上限為 50% 和 45%。</p>' +
         (national ? '<h3>本國專屬</h3><div class="strategyCards">' + national + '</div>' : '') + '<h3>通用方針</h3><div class="strategyCards">' + pick(false) + '</div>';
 }
@@ -412,7 +420,7 @@ function unity() {
         ui.g.targets(a).map(r => '<small>' + r.name + ' · ' + (ui.g.owners[r.id] !== a ? '由' + countryName(ui.g.owners[r.id]) + '控制' : !ui.g.occupied(r.id) ? '已是核心' : ui.g.war(a, ui.g.core(r.id)) ? '仍在交戰' : ui.g.day - (ui.g.entered[r.id] || 0) < 45 ? '尚需控制 ' + (45 - ui.g.day + (ui.g.entered[r.id] || 0)) + ' 天' : '符合條件') + '</small>').join('') +
         btn('unity:heritage', '整合宣稱地區 · ' + ui.g.claimsFor('heritage').length + ' 省', 'choice', !eligible || !ui.g.claimsFor('heritage').length || c.pp < 75) +
         (a !== 'it' ? '' : '<h3>重建羅馬帝國</h3>' + (ui.g.roman === a ? '已完成' : btn('unity:rome', '120 政治點 · ' + (needed.length ? '尚缺 ' + needed.map(id => reg(id).name).join('、') : '建立帝國'), 'choice', !eligible || needed.length > 0 || c.pp < 120 || !ui.g.claimsFor('rome').length)) +
-            '<small>可在戰時建立。將開工時持有的義大利、南法、北非、伊比利及東地中海指定省份納入核心，自訂國名優先。可整合 ' + (ui.g.claimsFor('rome').map(r => r.name).join('、') || '無') + '</small>'));
+            '<small>可在戰時建立。將開工時持有的義大利、南法、北非、伊比利及東地中海指定省份納入核心，自訂國名優先。可整合 ' + (ui.g.claimsFor('rome').map(r => r.name).join('、') || '無') + '</small>'), true);
 }
 
 function colonies(i) {
@@ -522,6 +530,7 @@ function overview() {
     if (ui.popup.startsWith('metric'))
         ui.metricText = '<h3>' + stats[+ui.popup.slice(6)][0] + '　' + stats[+ui.popup.slice(6)][1] + '</h3><p>' + stats[+ui.popup.slice(6)][2] + '</p>' + btn('metricGo:' + [7,7,7,'5:2',2,'2:1','2:1'][+ui.popup.slice(6)], '前往管理', 'solid');
     const alerts = [];
+    if(ui.g.crisis)alerts.push({rank:0,html:btn('ultimatum','聯合最後通牒 · 剩 '+(ui.g.crisis.until-ui.g.day)+' 天','notice danger')});
     const alert = (action,label,level='')=>{
         const rank=label==='首都危急'||label==='燃料不足'&&!c.fuel?0:level==='danger'||level==='warn'||action==='plans'?1:level==='info'?3:2;
         alerts.push({rank,html:btn(action,label,'notice '+['danger','warn','','info'][rank])});
@@ -608,7 +617,7 @@ function officersDesk() {
     return section('軍事指揮部 · 戰時人選', '<small>代表將領依兵種各任命一人。人選跨越戰爭時期，任命時間與效果依劇本設定。</small>' + officers[a].map((name, k) => btn('commission:' + k, ['陸軍', '海軍', '空軍'][k] + ' · ' + (k?name:ui.g.general(a)[0]) + '　' + (c.command[k] ? '已任命' : '30 政治點') + '<small>' + commandEffects[k]+' · 實戰 +'+ui.g.experience(a,k)+'%'+(k?'':' · '+ui.g.general(a)[1]+'／'+ui.g.general(a)[4]+'推進 +'+Math.round(ui.g.general(a)[3]*100)+'%')+'</small>', 'choice', c.command[k] || c.pp < 30)).join('') + alternative(ui.g,btn)+'<p>戰損 · 本週 ／ 累計</p>' + c.wear.map((n, k) => '<small>' + ['步兵', '裝甲', '空軍', '海軍', '軍備'][k] + '　' + c.weekWear[k].toFixed(2) + ' ／ ' + n.toFixed(2) + '</small>').join(''), true);
 }
 
-const releaseLabel = 'v0.9.0｜指揮體系革新';
+const releaseLabel = 'v0.11.0｜AI 戰史推演';
 function fileMenu() {
     return btn('warRoom','作戰計畫')+btn('medals','勳章與成就')+btn('slowOrders','待決策時自動緩行 · '+(ui.fastOrders?'關':'開'))+btn('slow',ui.slow?'恢復正常速度':'啟用慢速推演（半速）')+btn('lightMap', ui.lightMap ? '切換深色地圖' : '切換淺色地圖') + btn('guide', '說明') + btn('save', '存檔') + btn('exportSave', '匯出存檔') + btn('load', '快速讀檔') + btn('importSave', '匯入 JSON') + btn('reset', '重新開局');
 }
@@ -706,7 +715,7 @@ function lineReport(key) {
         const issue=lines.find(text=>text.startsWith('最大阻力')||text.includes('攻勢停滯')||text.includes('兵力不足'));
         return '<details><summary>'+title+'<b>'+net+'</b>'+(issue?'<small>'+issue+'</small>':'')+'</summary><p>'+lines.join('<br>')+'</p></details>';
     }).join('');
-    return section('戰線分析 · 上週結算','<p>總量 60% ／ 局部 40%。點選戰區可查看調度、戰術倍率與敵軍反推。</p><div class="frontReports">'+cards+'</div>',true);
+    return section('戰線分析 · 上週結算','<p>全國 25% ／ 局部 75%。點選戰區可查看調度、戰術倍率與敵軍反推。</p><div class="frontReports">'+cards+'</div>',true);
 }
 
 function domestic() {
@@ -738,6 +747,15 @@ function coalition(i) {
         ((ally || ui.g.accessUntil[i] > ui.g.day) && !t ? section('借道聯合作戰', '<p>通行國穩定度須達 30%，且與共同敵人陸地接壤。每週 5 軍備，同時限一條。取得地區由本國控制。</p>' + (ui.g.passage(i).map(r => btn('pass:' + r.id, '經 ' + countryName(i) + ' → ' + r.name)).join('') || '沒有合適的共同戰線'), true) : '');
 }
 
+function pressureDesk(){
+    const g=ui.g,i=g.player,{recent,occupied,wars}=g.expansionRisk(i);
+    const signers=g.signatories(i,wars);
+    return section('國際干預風險 · 近期佔領 '+recent+' 區',
+        '<p>世界緊張度 '+g.alert+'% ／ 75%　120 天內佔領 '+recent+' 區　非核心區 '+occupied+' 區</p>'+
+        '<p>每週檢查。主動開戰且近期佔領至少 5 區，或持有 10 個非核心區並有新佔領時，至少兩國可聯署要求停戰。收件後有 14 天答覆。</p>'+
+        '<p>主動戰爭　'+(wars.map(countryName).join('、')||'無')+'<br>可能干預　'+(signers.map(countryName).join('、')||'無')+'</p>'+
+        (g.crisis?btn('ultimatum','答覆最後通牒','solid'):g.deadlines[i]>g.day?'干預冷卻 '+(g.deadlines[i]-g.day)+' 天':''),!!g.crisis);
+}
 function foreign() {
     const a = ui.g.player, c = ui.g.nations[a], list = ids.filter(i => i !== a && ui.g.active(i));
     if (!list.length)
@@ -816,6 +834,16 @@ function seaStrip() {
     }).join('') + '</div>';
 }
 
+function taskPanel(k){
+    const g=ui.g,i=g.player,n=g.task(i,k),list=g.missionList(k),r=g.sorties[i]?.[k];
+    const resource=k<5?'燃料':'軍備';
+    return (g.sectorReach(i,k)?'':'<p class="critical">本區沒有基地，請先優先派遣或取得據點。</p>')+'<h3>區域任務 · 下週執行</h3><div class="taskOrders">'+list.map(([title,,,detail],j)=>
+        btn('mission:'+k+':'+j,title+'<small>'+detail+'</small>',j===n?'on':'')).join('')+'</div>'+
+        '<p>破交、轟炸與支援在控制度 40% 起半效、60% 起全效。投入 3 單位且油料充足時支援最高 +24%。</p>'+
+        (r&&g.foes(i).length?'<div class="sortieSummary"><b>上週 · '+list[r.n][0]+'</b>　出動 '+r.deployed.toFixed(2)+'　我損 '+r.loss.toFixed(2)+'　敵損 '+r.hit.toFixed(2)+
+        '<br>'+resource+'損失　我方 '+r.received.toFixed(1)+' ／ 敵方 '+r.damage.toFixed(1)+'　推進支援 +'+ratioText(r.support)+'</div>':'')+
+        section('近四週戰果',g.airSeaLog.map(x=>'<p>'+x.date+'　'+x.report[k]+'</p>').join('')||'尚無交戰紀錄');
+}
 function seaReport() {
     const i = ui.g.player, c = ui.g.nations[i], o = c.office, p = ui.g.production(i), k = ui.sector, isSea = k < 5, v = c.control[k], peace = !ui.g.foes(i).length;
     const bases = (u) => isSea ? ports[k].filter(r => ui.g.owners[r] === u) : ui.g.land(u).filter(r => r.t === k - 5).map(r => r.id);
@@ -827,10 +855,10 @@ function seaReport() {
     return seaStrip() + `<div class="gazette"><h3>${sectors[k]}${isSea ? ' · 制海權' : ' · 制空權'}　${peace ? '待命' : light(v) + ' ' + v + '%'}</h3>
  <div class="gauge"><i style="left:${peace ? 50 : v}%"></i></div><div class="scale"><span>失控　0–39%</span><span>爭奪　40–59%</span><span>優勢　60–100%</span></div>
  <p><b>${effect}</b>　${c.lost[k] ? '已連續失控 ' + c.lost[k] + ' 週' : ''}</p>
- <p>${note} ${link}</p>
+ ${taskPanel(k)}<p>${note} ${link}</p>
  <h3>控制度從哪裡來？</h3>
- <p>每週比較我方與所有交戰國的區域評分。我方佔總分的比例就是控制度。雙方各 100 分時為 50%，我方 150 分、敵方 100 分時為 60%。</p>
- <p>本國${isSea ? '海軍' : '空軍'} ${isSea ? c.navy : c.air}　海空油料倍率 ${ratioText(p.fuel)}　區域調配及科技 ×${ui.g.sectorWeight(i, k).toFixed(2)}　基地 ${myBases.length} 座（最多計 6 座）</p>
+ <p>沒有當地據點時需優先派遣才能遠程出擊。每週比較我方與所有交戰國的區域評分。我方佔總分的比例就是控制度。雙方各 100 分時為 50%，我方 150 分、敵方 100 分時為 60%。</p>
+ <p>本國${isSea ? '海軍' : '空軍'} ${fixed(isSea ? c.navy : c.air)}　海空油料倍率 ${ratioText(p.fuel)}　區域調配及科技 ×${ui.g.sectorWeight(i, k).toFixed(2)}　基地 ${myBases.length} 座（最多計 6 座）</p>
  <p>我方據點 · ${myBases.map(r => reg(r).name).join('、') || '無'}<br>交戰國 · ${ui.g.foes(i).map(countryName).join('、') || '無'}</p>
  <p>${fav === -1 ? '目前平均分配' : '已優先支援 ' + sectors[fav]}。選定一區使評分提高 40%，其餘${isSea ? '海區降低 10%' : '空域降低 20%'}。每週重算，距下次結算 ${7 - ui.g.day % 7} 天。</p>
  ${btn('priority:' + k, fav === k ? '撤回優先支援' : '優先支援 ' + sectors[k], 'solid')}
@@ -875,7 +903,7 @@ function officePanel(officeTab) {
         }).join('') + '</div>';
     }
     else if (officeTab === 2) {
-        body = '<p>每次任命花費 45 政治點。每類選一人，新任人選會取代原有加成。</p>' + staff.map(([type, ...names], x) => '<h3>' + type + '</h3><div class="policyGrid">' + names.map((n, y) => btn('appoint:' + (x * 3 + y), (o.staff[x] === y ? '◆ 在任 · ' : '') + n + '<small>' + staffEffects[x][y] + '</small>', 'choice', o.staff[x] === y || c.pp < 45)).join('') + '</div>').join('');
+        body = '<p>每個內閣職位首次任命免費。改任需 45 政治點，並取代前任加成。</p>' + staff.map(([type, ...names], x) => '<h3>' + type + '</h3><div class="policyGrid">' + names.map((n, y) => btn('appoint:' + (x * 3 + y), (o.staff[x] === y ? '◆ 在任 · ' : ui.g.cabinetCost(x) ? '改任 · 45 政治點 · ' : '免費任命 · ') + n + '<small>' + staffEffects[x][y] + '</small>', 'choice', o.staff[x] === y || c.pp < ui.g.cabinetCost(x))).join('') + '</div>').join('');
     }
     else {
         body = '<h3>公共建設</h3><p>60 政治點，占用 4 民廠 120 天，至少須有 5 座民廠。完工後可再次推行。</p>' + publicWorks.map((w, k) => btn('works:' + k, w + ' · ' + workEffects[k] + (o.works === k ? '　剩 ' + (o.due - ui.g.day) + ' 天' : ''), 'choice', o.works >= 0 || c.pp < 60 || p.available < 5)).join('') + btn('market', '資源貿易 · ' + c.contracts.length + ' 份協議');
@@ -907,7 +935,7 @@ function compassMark() { return `<svg viewBox="265 308 66 70">${compass}</svg>`;
 function top() {
     if (ui.playing)
         return overview();
-    return `<div class="mast"><div class="seal">${compassMark()}</div><div><small>戰 略 推 演 局　 /　劇 本 ０１</small><h1>風暴前夕</h1></div><div class="year">1936<small class="releaseLabel">${releaseLabel}</small></div>${banner}<em></em>${btn('guide', '推演說明') + btn('load', '快速讀檔') + btn('importSave', '匯入 JSON')}</div>`;
+    return `<div class="mast"><div class="seal">${compassMark()}</div><div><small>戰 略 推 演 局　 /　劇 本 ０１</small><h1>風暴前夕</h1></div><div class="year">1936<small class="releaseLabel">${releaseLabel}</small></div>${banner}<em></em>${btn('lab:open','AI 自動推演') + btn('guide', '推演說明') + btn('load', '快速讀檔') + btn('importSave', '匯入 JSON')}</div>`;
 }
 
 function warDesk() {
@@ -1087,7 +1115,16 @@ function focusBook(a) {
 function dialog() {
     const a = ui.g.player, c = ui.g.nations[a], e = ui.g.currentEvent();
     const box = (title, content, wide = false, lock = false) => `<div class="veil"><section role="dialog" aria-label="${title}" class="modal ${wide ? 'wide' : ''}">${lock ? '' : btn('close', '關閉 ×', 'close')}<small>${ui.g.date().replaceAll('-', ' . ')}　／　${e ? '特別號外' : '戰略推演局'}</small><h2>${title}</h2>${content}</section></div>`;
+    if(ui.popup==='simulation')return box('AI 自動推演測試',labView(btn),true,lab.busy);
     if(ui.playing&&ui.g.councils.length)return box(countryName(ui.g.councils[0].loser)+' · 戰後和平會議',councilView(ui.g,btn),true,true);
+    if(ui.playing&&ui.g.crisis&&(!ui.g.crisis.seen||ui.popup==='ultimatum')){
+        const q=ui.g.crisis;
+        return box('聯合最後通牒','<div class="gazette"><h3>限期停火 · 尚餘 '+(q.until-ui.g.day)+' 天</h3>'+
+            '<p>聯署國　'+q.signers.map(countryName).join('、')+'</p><p>要求與以下國家停火　'+q.wars.map(countryName).join('、')+'</p>'+
+            '<p>接受後保留目前控制區，簽署 180 天停戰協議，世界緊張度 −8。其他戰爭繼續。</p>'+
+            '<p class="critical">拒絕或期限屆滿未答覆，仍符合參戰條件的聯署國將立即宣戰。</p></div>'+
+            btn('demand:yes','接受現狀停戰','solid')+btn('demand:later','稍後答覆 · 從值勤簿重開')+btn('demand:no','拒絕並迎戰','choice'),false,true);
+    }
     if(ui.popup==='warRoom')return box('作戰計畫',warRoom(ui.g,btn));
     if(ui.popup==='medals')return box('榮譽檔案 · 跨局成就',awards(ui.g),true);
     if (ui.playing && ui.g.civilChoice === 'pending')
@@ -1459,7 +1496,7 @@ function commandBar() {
         return '<div class="resourceKey"><b>陸路戰線</b> ' + (ui.g.deployments(i).filter(f => !f.sea).map(f => '<div>' + countryName(f.enemy) + '　' + ratioText(f.share) + ' ' + btn('order:' + f.key + '-high', '主攻', f.mode === 3 ? 'on' : '') + btn('order:' + f.key + '-normal', '均衡', f.mode === 0 ? 'on' : '') + btn('order:' + f.key + '-low', '防守', f.mode === 1 ? 'on' : '') + btn('direct:' + f.key, activeLine(f.key) === '無方針' ? '分析與方針' : activeLine(f.key)) + '</div>').join('') || '目前沒有陸路交戰') + '</div>';
     const sea = ui.mode === 1, fav = sea ? o.seaFocus : o.airFocus;
     return '<div class="resourceKey">' + sectors.map((t, k) => (k < 5) !== sea ? '' : btn('zone:' + k, (fav === k ? '★ ' : '') + t + ' ' + (ui.g.foes(i).length ? c.control[k] + '%' : '待命'), ui.sector === k ? 'on' : '')).join('') +
-        '<div class="mapOrders"><b>' + sectors[ui.sector] + ' · ' + (ui.g.foes(i).length ? light(c.control[ui.sector]) : '和平待命') + '</b>　' + (sea ? '艦隊 ' : '聯隊 ') + fixed(sea ? c.navy : c.air) + '　基地 ' + (sea ? ports[ui.sector].filter(id => ui.g.owners[id] === i).length : ui.g.land(i).filter(r => r.t === ui.sector - 5).length) + '　' + btn('priority:' + ui.sector, fav === ui.sector ? '撤回支援' : '優先派遣 +40%', 'solid') + btn('watch:' + ui.sector, '戰況明細') +
+        '<div class="mapOrders"><b>' + sectors[ui.sector] + ' · ' + (ui.g.foes(i).length ? light(c.control[ui.sector]) : '和平待命') + '</b>　' + (sea ? '艦隊 ' : '聯隊 ') + fixed(sea ? c.navy : c.air) + '　基地 ' + (sea ? ports[ui.sector].filter(id => ui.g.owners[id] === i).length : ui.g.land(i).filter(r => r.t === ui.sector - 5).length) + '　' + btn('priority:' + ui.sector, fav === ui.sector ? '撤回支援' : '優先派遣 +40%', 'solid') + btn('watch:' + ui.sector, '任務與戰果 · '+ui.g.missionList(ui.sector)[ui.g.task(i,ui.sector)][0]) +
         '<small>其餘' + (sea ? '海區 −10%' : '空域 −20%') + ' · 每週結算</small></div>' +
         (sea ? ui.g.deployments(i).filter(f => f.sea).map(f => btn('direct:' + f.key, countryName(f.enemy) + ' · ' + activeLine(f.key))).join('') : '') + '</div>';
 }
@@ -1527,8 +1564,8 @@ function repaint(svg) {
             if (!visible(x, y))
                 return;
             const title = ([army.office.seaFocus, army.office.airFocus].includes(k) ? '★ ' : '') + sectors[k] + ' ' + (ui.g.foes(ui.g.player).length ? army.control[k] + '%' : '待命');
-            labels.push(`<g class="zoneMarker" data-a="zone:${k}" transform="translate(${x} ${y})"><rect x="-55" y="-12" width="110" height="24" rx="4" fill="${zoneInk(k)}" stroke="${ui.sector === k ? '#ffe298' : '#31342b'}" stroke-width="2"/><text text-anchor="middle" y="4" fill="white" font-size="12">${title}</text></g>`);
-            used.push([x - 55, y - 12, x + 55, y + 12]);
+            labels.push(`<g class="zoneMarker" data-a="zone:${k}" transform="translate(${x} ${y})"><rect x="-55" y="-12" width="110" height="39" rx="4" fill="${zoneInk(k)}" stroke="${ui.sector === k ? '#ffe298' : '#31342b'}" stroke-width="2"/><text text-anchor="middle" y="4" fill="white" font-size="12">${title}</text><text text-anchor="middle" y="20" fill="#fff2c1" font-size="11">${ui.g.missionList(k)[ui.g.task(ui.g.player,k)][0]}</text></g>`);
+            used.push([x - 55, y - 12, x + 55, y + 27]);
         });
     }
     if (Object.keys(ui.g.directives).length || Object.keys(ui.g.plans).length || Object.keys(ui.g.operations).length) {

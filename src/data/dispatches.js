@@ -5,7 +5,7 @@ export const agencies = ['偵察情報', '密碼破譯', '滲透煽動'];
 export const missions = [25, 40, 35], duration = [45, 60, 60];
 export const theatre = ['歐洲', '東亞', '北美'];
 export const sectors = ['北大西洋', '北海', '地中海', '西太平洋', '印度洋', ...theatre];
-export const ports = ['ny green brit nov que east', 'no brit scot low nf dk se', 'gr suez nap naf sf malta gib alex beng tobruk libya tunis moroc', 'tw jp is pac ak ph aus nz canal', 'india suez mal is ind'].map(s => s.split(' '));
+export const ports = ['ny green brit nov que east wal ne', 'no brit scot low nf dk se han len', 'crime gr suez nap naf sf malta gib alex beng tobruk libya tunis moroc', 'tw jp is pac ak ph aus nz canal ec sd fe kyu kr cal hk', 'india suez mal is ind'].map(s => s.split(' '));
 export const profiles = {
     de: ['總理', '機動軍團', '鋼鐵縱隊', '蒼鷹航空隊', '北海艦隊'],
     uk: ['首相', '遠征軍團', '皇家機動旅', '本土航空隊', '皇家艦隊'],

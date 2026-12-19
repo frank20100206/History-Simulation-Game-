@@ -24,9 +24,10 @@ export class Campaign extends TradeState {
         const i=this.player,c=this.nations[i];
         if(!reserveStaff[i]||c.pp<30)return;
         c.pp-=30;
+        const action=c.command[0]?'改任':'任命';
         c.command[0]=true;
         this.commanders[i]=!this.commanders[i];
-        this.record('事件','陸軍指揮交接',this.general(i)[0]+'接任，消耗 30 政治點');
+        this.record('事件','陸軍指揮官'+action,this.general(i)[0]+' · −30 政治點');
     }
     experience(i,k){
         return Math.min(5,Math.floor((this.service[i+':'+k+(k?'':Number(!!this.commanders[i]))]||0)/8));
@@ -47,6 +48,11 @@ export class Campaign extends TradeState {
     }
     reasonFor(id){
         const [,a,b,site,prior]=byId(id),o=this.owners;
+        if(this.strict&&a!==this.player){
+            const earliest={italy:'1940-06-10',compass:'1940-12',korps:'1941-02',siege:'1940-06',crusader:'1941-11',desert:'1942-10',
+                sicily:'1943-07',dynamo:'1940-05-26',eagle:'1940-07',uranus:'1942-11',bagration:'1944-06',burma:'1942',ichi:'1944-04',hunan:'1945-04',midway:'1942-06',leyte:'1944-10',cobra:'1944-07',france:'1940-06'};
+            if(this.date()<(earliest[id]||''))return '尚未到達史實行動時期';
+        }
         if(this.campaignsRun[id])return '已結案';
         if(this.defeated.includes(a)||this.defeated.includes(b)||!this.active(a)||!this.active(b))return '交戰方已退出';
         if(this.friendly(a,b))return '雙方同盟';

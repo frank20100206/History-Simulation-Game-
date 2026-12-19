@@ -9,6 +9,7 @@ export const ids = Object.keys(countries);
 export function init(i) {
     const [, , , bloc, civ, mil, army, men, st, ws] = countries[i];
     return {
+        tasks:Array(8).fill(0),
         credit: 60,
         sellSurplus: false,
         airDrill: 0,
@@ -223,6 +224,7 @@ export class CampaignState {
             }
         }
         g.nations = Object.fromEntries(ids.map(i => [i, { ...n[i], ...v.nations?.[i] }]));
+        for(const c of Object.values(g.nations))c.tasks=Array.from({length:8},(_,k)=>[0,1,2,3].includes(c.tasks?.[k])?c.tasks[k]:0);
         if (!v.legacyAid) {
             const cn = g.nations.cn;
             const chosen = cn.bloc ? chinaPaths.find(p => p.bloc === cn.bloc || (cn.bloc >= 6 && !p.bloc)) :
