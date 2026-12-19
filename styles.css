@@ -606,41 +606,9 @@ body{background-color:#14231f}
 .playing .modal .taskOrders button.on,.sortieSummary{background:#263f37;color:#f6e1ad;border:1px solid #93713c}
 .sortieSummary{padding:10px 14px;line-height:1.7}
 
-/* 戰史推演檔案 */
-.lab button{margin:2px}
-.lab progress{display:block;width:100%;height:16px;accent-color:#385843}
-.labGrid{overflow:auto;border:1px solid #957b54;margin:10px 0}
-.labGrid table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
-.labGrid th,.labGrid td{white-space:nowrap;text-align:right;padding:6px 9px}
-.labGrid th{background:#303f34;color:#fae8b9}
-.labGrid th:first-child,.labGrid td:first-child{text-align:left}
-.labGrid tbody tr:nth-child(even){background:#795a2712}
-.labGrid tbody tr:hover{background:#c1a56566}
-.labTerritory{display:flex;flex-wrap:wrap;gap:5px}
-.labTerritory span{padding:5px 8px;background:#faecca80;border:1px solid #a1885d}
-.labTerritory b{color:#405440;margin-left:4px}
-[data-a="lab:open"]{color:#ffe3a8;background:#364e41}
-
-/* 戰史推演觀察席 */
-#overlay .modal:has(.liveLab){width:96vw;max-width:1650px;max-height:96dvh;padding:14px 18px}
-.modal:has(.liveLab)>small,.modal:has(.liveLab)>h2{display:none}
-.watchTop,.watchFlags,.watchTools{display:flex;align-items:center;flex-wrap:wrap;gap:4px}
-.watchTop strong{margin-right:auto;font:700 16px monospace}
-.watchGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(285px,26%);height:calc(94dvh - 136px);gap:12px;min-height:325px}
-.watchMap{position:relative;background-color:#244748;background-image:linear-gradient(#ffffff09 1px,transparent 1px),linear-gradient(90deg,#ffffff09 1px,transparent 1px);background-size:28px 28px;border:3px double #968860;overflow:hidden}
-.watchTools{position:absolute;left:6px;bottom:6px;background:#212d24;padding:4px}
-#liveMap{width:100%;height:100%;touch-action:none;cursor:grab}
-#liveMap path{stroke:#25291f;stroke-width:.65;vector-effect:non-scaling-stroke;cursor:pointer}
-#liveMap path.watching{stroke:#ffe3a2;stroke-width:1.4;filter:brightness(1.16)}
-#liveMap path:hover{fill:#ecd999}
-.watchSide{display:flex;flex-direction:column;overflow:auto;gap:6px;font-size:13px}
-#liveCountry{overflow:auto;max-height:34%;flex-shrink:0}
-#liveCountry p,.watchSide h3{margin:5px 0}
-#livePolicy{overflow:auto;min-height:115px;flex:1}
-.watchNode{padding:6px 9px;margin-bottom:4px;border-left:3px solid #827047;background:#75613916}
-.watchNode:has(progress){background:#334338;color:#fff2ce}
-.watchNode small{display:block}
-.liveLab progress{width:100%;height:8px;accent-color:#a18548}
-@media(max-width:760px){.watchGrid{display:block;height:auto}.watchMap{height:42dvh}.watchSide{height:40dvh}.watchTools button{font-size:11px;padding:4px}}
-
-.watchLabels text{font-size:var(--label,40px);font-weight:700;fill:#fff2c8;stroke:#202a26;stroke-width:.18em;paint-order:stroke;text-anchor:middle}
+.reviewSwitch{display:flex;gap:6px;flex-wrap:wrap}
+.reviewSwitch button{flex:1;min-width:80px}
+.reviewSwitch button.on{background:#35493c;color:#ffe3a2;box-shadow:inset 0 0 0 2px #b7a06b}
+#reviewPanel details{max-height:200px;overflow:auto}
+#reviewPanel details div{border-bottom:1px solid #786a4c45;padding:4px}
+#essay{white-space:pre-wrap}

@@ -1,5 +1,4 @@
 import { factoryNames } from '../data/command.js';
-import {lab,labAction} from './lab.js';
 import { Game, ids } from '../core/game.js';
 import { strategies, commodities } from '../data/strategies.js';
 import { profile, routes } from '../data/mapData.js';
@@ -7,7 +6,7 @@ import { ports, sectors, policies } from '../data/dispatches.js';
 import { tree } from '../data/focuses.js';
 import {
     ui, app, tip, say, reg, countryName,
-    offered, historyData, report, essay, fieldValue, fixed,
+    offered, historyData, report, switchReview, essay, fieldValue, fixed,
     unity, locate, linkage, dossier, guard, top,
     focusPage, openLanes, render, select, homeView, cameras,
     map, clampMap, panel, repaint, refreshAll, magnify,
@@ -36,7 +35,7 @@ export function bindListeners({loadLocal,loadFile}){
             ui.popup = '';
             ui.zoom = -1;
             ui.mode = ui.page = ui.previousPage = -1;
-            ui.preview = ui.expandedNode = ui.logFilter = ui.target = ui.lineKey = ui.tradePartner = ui.deepText = ui.rightPane = ui.lastMap = ui.lastFront = ui.lastWar = '';
+            ui.preview = ui.expandedNode = ui.logFilter = ui.target = ui.lineKey = ui.tradePartner = ui.rightPane = ui.lastMap = ui.lastFront = ui.lastWar = '';
             ui.agencyTarget = ids.find(i => i !== ui.g.player && ui.g.active(i)) || 'fr';
             ui.unread = 0;
             ui.shelf = 'base';
@@ -78,8 +77,6 @@ export function bindListeners({loadLocal,loadFile}){
     function run(cmd) {
         const [op, arg, recipient] = cmd.split(':');
         if(ui.popup==='notices'&&!['autoSlow','pauseFocus','pauseIntel','pauseFall','toggle','notices'].includes(op))ui.popup='';
-        if(op==='lab'){labAction(arg,ui,render);if(!lab.busy||arg==='start')render();return;}
-        if(ui.popup==='simulation'&&lab.busy)return;
         if(op==='objective')send('concentrate',arg,recipient);
         if(op==='mission')send('assignMission',+arg,+recipient);
         if(op==='ultimatum')ui.popup='ultimatum';
@@ -265,9 +262,10 @@ export function bindListeners({loadLocal,loadFile}){
             if (!send('rename', arg, op === 'rename' ? fieldValue('newName') : '', op === 'rename' ? fieldValue('shortName') : '', op === 'rename' && !!app.querySelector('#shared')?.checked))
                 say('名稱限中文、英文、數字及空格');
             ui.lastMap = '';
-            ui.deepText = '';
+            ui.essays = {};
             document.getElementById('telegrams')?.replaceChildren();
         }
+        if(op==='review'){switchReview(arg);return;}
         if (op === 'generate') {
             void essay();
             return;
@@ -286,7 +284,7 @@ export function bindListeners({loadLocal,loadFile}){
                 return;
             }
             const h = historyData();
-            navigator.clipboard.writeText(h.dossier + '\n' + (ui.deepText || h.sections.map(x => x.join('\n')).join('\n'))).then(() => say('已複製戰史')).catch(() => say('無法存取剪貼簿，請手動複製'));
+            navigator.clipboard.writeText(h.dossier + '\n' + h.selection.label + ' · ' + h.selection.period + '\n' + (ui.essays[ui.reviewMode] || h.sections.map(x => x.join('\n')).join('\n'))).then(() => say('已複製戰史')).catch(() => say('無法存取剪貼簿，請手動複製'));
             return;
         }
         if (['home', 'begin', 'load', 'restart'].includes(op)) {
@@ -478,7 +476,7 @@ export function bindListeners({loadLocal,loadFile}){
         if (['finish', 'report'].includes(op)) {
             ui.popup = op;
             ui.speed = 0;
-            ui.deepText = '';
+            ui.essays = {};
         }
         if (op === 'filter') {
             if (arg === '情報')
@@ -644,10 +642,6 @@ export function bindListeners({loadLocal,loadFile}){
     });
     app.addEventListener('pointerleave', () => tip.hidden = true);
     document.addEventListener('keydown', e => {
-        if(lab.busy){
-            if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();run('lab:pause');}
-            return;
-        }
         if (e.target.tagName === 'INPUT')
             return;
         if (e.key === 'Escape') {
